@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "subjects": [
+  {
+   "id": "adab",
+   "title": "الآداب",
+   "lessons": 70,
+   "sections": 0,
+   "parts": [
+    "book/adab-1.json"
+   ]
+  },
+  {
+   "id": "adhkar",
+   "title": "الأذكار",
+   "lessons": 70,
+   "sections": 0,
+   "parts": [
+    "book/adhkar-1.json"
+   ]
+  },
+  {
+   "id": "akhlaq",
+   "title": "الأخلاق والسلوك",
+   "lessons": 70,
+   "sections": 0,
+   "parts": [
+    "book/akhlaq-1.json",
+    "book/akhlaq-2.json"
+   ]
+  },
+  {
+   "id": "aqeedah",
+   "title": "العقيدة",
+   "lessons": 100,
+   "sections": 9,
+   "parts": [
+    "book/aqeedah-1.json",
+    "book/aqeedah-2.json"
+   ]
+  },
+  {
+   "id": "fiqh",
+   "title": "الفقه",
+   "lessons": 111,
+   "sections": 11,
+   "parts": [
+    "book/fiqh-1.json",
+    "book/fiqh-2.json",
+    "book/fiqh-3.json"
+   ]
+  },
+  {
+   "id": "hadith",
+   "title": "الحديث",
+   "lessons": 100,
+   "sections": 10,
+   "parts": [
+    "book/hadith-1.json",
+    "book/hadith-2.json"
+   ]
+  },
+  {
+   "id": "seerah",
+   "title": "السيرة",
+   "lessons": 100,
+   "sections": 24,
+   "parts": [
+    "book/seerah-1.json",
+    "book/seerah-2.json"
+   ]
+  },
+  {
+   "id": "shamail",
+   "title": "شمائل النبي ﷺ",
+   "lessons": 70,
+   "sections": 0,
+   "parts": [
+    "book/shamail-1.json"
+   ]
+  },
+  {
+   "id": "stories",
+   "title": "القصص الإسلامية",
+   "lessons": 155,
+   "sections": 3,
+   "parts": [
+    "book/stories-1.json",
+    "book/stories-2.json",
+    "book/stories-3.json"
+   ]
+  },
+  {
+   "id": "tajweed",
+   "title": "التجويد",
+   "lessons": 70,
+   "sections": 10,
+   "parts": [
+    "book/tajweed-1.json",
+    "book/tajweed-2.json"
+   ]
+  }
+ ],
+ "tafsir": {
+  "index": "book/tafsir-index.json"
+ }
+}
