@@ -122,7 +122,10 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px sol
 .route-content{animation-fill-mode:backwards!important}
 
 /* assistant: one small floating side button, below dialogs */
-button.command-dock-action{z-index:30!important;position:fixed!important;width:46px!important;height:46px!important;min-height:46px!important;inset-inline:auto 14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #d4af3780!important;box-shadow:var(--shadow-2)!important}
+button.command-dock-action{z-index:30!important;position:fixed!important;width:44px!important;height:44px!important;min-height:44px!important;inset-inline:auto 6px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #d4af3780!important;box-shadow:var(--shadow-2)!important}
 button.command-dock-action span{display:none!important}
 button.command-dock-action svg{width:20px;height:20px}
 .app-bottom-nav:before{display:none!important}
+
+/* end-of-list clearance: bottom bar + safe area + side button + 12px */
+.route-content,#root>div>main,main{padding-bottom:calc(76px + env(safe-area-inset-bottom) + 44px + 12px + 16px)!important}
