@@ -7,9 +7,9 @@
   window.__nurStudentsGroup = true;
 
   var CSS = [
-    ".nur-sg-h td{background:#f7f1e3;color:#7a5c14;font-weight:700;font-size:12px;padding:8px 10px;border-radius:10px;border:0!important;text-align:right!important;padding-right:14px!important;white-space:nowrap}",
+    ".nur-sg-h td{background:#f7f1e3;color:#7a5c14;font-weight:700;font-size:12px;padding:8px 10px;border-radius:10px;border:0!important;text-align:right!important;padding-right:14px!important;white-space:nowrap;position:sticky!important;right:0!important;z-index:6}",
     ".nur-sg-h td .nur-sg-n{color:#a8842a;font-weight:700;margin-inline-start:6px}",
-    "@media(max-width:640px){.nur-sg-h{display:block!important;margin:14px 0 4px;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}.nur-sg-h td{display:block!important;border:0!important;background:#f7f1e3!important;border-radius:10px;padding:8px 12px}}"
+    "@media(max-width:640px){.nur-sg-h{display:block!important;margin:14px 0 4px;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}.nur-sg-h td{display:block!important;border:0!important;background:#f7f1e3!important;border-radius:10px;padding:8px 12px;text-align:right!important;position:sticky!important;right:0!important}}"
   ].join("\n");
 
   function injectCss() {
