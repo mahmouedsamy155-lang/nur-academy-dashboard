@@ -79,7 +79,7 @@ nav a {
 }
 nav a svg { width: 20px; height: 20px; }  /* ours: 23px */
 /* active item: gold rounded square behind the ICON only, white icon+label */
-nav a[data-active="true"] { color: oklch(0.99 0.006 85); }
+nav a[data-active="true"] { color: var(--gold); }
 nav a[data-active="true"] .nav-icon-box { background: var(--accent); border-radius: 14.4px; }
 /* ours wraps icon AND label in one gold pill - remove that wrapper */
 
@@ -170,7 +170,7 @@ th{background:transparent!important;font-weight:500!important;padding:0 8px!impo
 nav a{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;gap:2px!important}
 nav a svg{width:20px!important;height:20px!important;min-width:20px!important;flex:none!important;box-sizing:content-box!important;padding:8px!important;border-radius:14.4px!important;background:transparent!important;color:var(--muted-foreground)!important}
 nav a.gold-surface svg{background:var(--gold)!important;color:#fff!important;box-shadow:none!important}
-nav a.gold-surface span,nav a.gold-surface .compact-label{color:#fff!important;background:transparent!important}
+nav a.gold-surface span,nav a.gold-surface .compact-label{color:var(--gold)!important;background:transparent!important;font-weight:700!important}
 
 /* ==== الهيرو: زي القديم — لوجو كبير في النص فوق عنوان ذهبي في النص، كارت واحد طويل ==== */
 .home-hero>div{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:10px!important;padding:18px 16px!important}

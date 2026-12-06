@@ -32,7 +32,23 @@
     svg.setAttribute("data-nur-ico", name);
   }
 
+  /* ترتيب أيقونات الترويسة زي القديم: الحافظة يمين، وبعدها المشاركة، المزامنة، الحساب، الإعدادات شمال */
+  var ORDER = ["حفظ كل البيانات PDF", "مشاركة كل البيانات", "مزامنة البيانات", "الحساب", "الإعدادات"];
+
+  function orderHeader() {
+    var btns = document.querySelectorAll("header button");
+    if (!btns.length) return;
+    var rank = {};
+    for (var k = 0; k < ORDER.length; k++) rank[ORDER[k]] = k + 1;
+    for (var i = 0; i < btns.length; i++) {
+      var lbl = (btns[i].getAttribute("aria-label") || btns[i].title || "").trim();
+      var r = rank[lbl];
+      if (r) btns[i].style.order = String(r);
+    }
+  }
+
   function run() {
+    orderHeader();
     /* الترويسة: زر الحساب */
     var hb = document.querySelectorAll("header button");
     for (var i = 0; i < hb.length; i++) {
