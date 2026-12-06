@@ -63,13 +63,13 @@
     var wrap = ce("div", "nur-hs-wrap");
     var tbl = ce("table", "nur-hs-table");
     var thead = ce("thead"); var tr = ce("tr");
-    COLS.forEach(function (c) { tr.appendChild(ce("th", null, c)); });
+    COLS.forEach(function (c) { var th = ce("th", null, c); th.style.setProperty("white-space", "nowrap", "important"); tr.appendChild(th); });
     thead.appendChild(tr); tbl.appendChild(thead);
     var tbody = ce("tbody");
     S.students.forEach(function (s) {
       var r = ce("tr");
       var cells = [s.name || "", s.phone || "", s.guardian_name || "", s.guardian_phone || "", s.mother_name || "", s.mother_phone || "", nm(S.academies, s.academy_id), nm(S.teachers, s.teacher_id), s.nationality || "", s.total_lessons != null ? num(s.total_lessons) : "", s.memorized || "", s.start_date || ""];
-      cells.forEach(function (v) { r.appendChild(ce("td", null, v)); });
+      cells.forEach(function (v) { var td = ce("td", null, v); td.style.setProperty("white-space", "nowrap", "important"); r.appendChild(td); });
       var act = ce("td", "nur-hs-actions");
       var ed = ce("button", "nur-hs-ic", "تعديل"); ed.type = "button";
       ed.onclick = function () { location.hash = "#/academy"; };
@@ -97,7 +97,7 @@
       ".nur-hs-table td{display:table-cell!important;padding:8px;border-bottom:1px solid #f2ecdc;color:#3d3527;white-space:nowrap}",
       ".nur-hs-actions{text-align:center}",
       ".nur-hs-ic{height:28px;min-height:28px;border-radius:8px;border:1px solid #e2d7bd;background:#fff;font-size:11px;padding:0 8px;cursor:pointer;color:#7a5a2a}",
-      ".nur-hs-empty{color:#8a7f66;font-size:13px;text-align:center;padding:16px 0}"
+      ".nur-hs-table td::before,.nur-hs-table th::before{content:none!important;display:none!important}.nur-hs-table td,.nur-hs-table th{white-space:nowrap!important;min-width:96px;padding:8px 14px}.nur-hs-table td:first-child,.nur-hs-table th:first-child{min-width:150px}.nur-hs-empty{color:#8a7f66;font-size:13px;text-align:center;padding:16px 0}"
     ].join("");
     document.head.appendChild(st);
   }
