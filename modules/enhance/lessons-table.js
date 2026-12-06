@@ -49,6 +49,21 @@
     m = ((m % 1440) + 1440) % 1440;
     return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
   }
+  function isPhone() { return !!(window.matchMedia && window.matchMedia("(max-width:520px)").matches); }
+  /* على الموبايل البدء والانتهاء في خلية واحدة: «11:00 – 11:45 ص» */
+  function fmtRange(a, b) {
+    var s1 = fmtTime(a), e1 = fmtTime(b);
+    if (!a) return e1;
+    if (!b) return s1;
+    var sa = s1.split(" "), ea = e1.split(" ");
+    /* عزل ثنائي الاتجاه: «11:00–11:45» تفضل بترتيبها اللاتيني جوه نص عربي */
+    var LRI = "\u2066", PDI = "\u2069";
+    if (sa.length > 1 && ea.length > 1 && sa[sa.length - 1] === ea[ea.length - 1]) {
+      return LRI + sa[0] + "–" + ea[0] + PDI + " " + ea[ea.length - 1];
+    }
+    return LRI + s1 + "–" + e1 + PDI;
+  }
+
   function fmtTime(t) {
     if (!t) return "—";
     var p = String(t).split(":"), h = Number(p[0]), mi = Number(p[1]);
@@ -164,15 +179,16 @@
     ".nur-lb:disabled{opacity:.6;cursor:default}",
     ".nur-ltoast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #e3c158;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:100000;direction:rtl;font-family:Cairo,system-ui,sans-serif}",
     "@media(max-width:520px){",
+    "  #nur-lessons table{font-size:11px!important}",
     "  #nur-lessons .lt-card table th:nth-child(1),#nur-lessons .lt-card table td:nth-child(1){display:none!important}",
     "  #nur-lessons .lt-card table th:nth-child(3),#nur-lessons .lt-card table td:nth-child(3){display:none!important}",
     "  #nur-lessons .lt-att{gap:3px!important}",
-    "  #nur-lessons .lt-card table td:nth-child(8),#nur-lessons .lt-card table th:nth-child(8){width:112px!important;max-width:112px!important;min-width:112px!important}",
+    "  #nur-lessons .lt-card table td:nth-child(8),#nur-lessons .lt-card table th:nth-child(8){width:100px!important;max-width:100px!important;min-width:100px!important}",
     "  #nur-lessons .lt-card table th,#nur-lessons .lt-card table td{padding-left:6px!important;padding-right:6px!important}",
-    "  #nur-lessons .lt-attb{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important}",
+    "  #nur-lessons .lt-attb{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important}",
     "  #nur-lessons .lt-attb svg{width:12px!important;height:12px!important}",
 
-    "  #nur-lessons .lt-card table td:nth-child(4),#nur-lessons .lt-card table th:nth-child(4){min-width:100px!important;max-width:130px!important}",
+    "  #nur-lessons .lt-card table td:nth-child(4),#nur-lessons .lt-card table th:nth-child(4){width:104px!important;min-width:104px!important;max-width:104px!important;overflow:hidden}",
     "}",
   ].join("");
 
@@ -553,13 +569,20 @@
       heads.forEach(function (h) {
         tr.appendChild(ce("th", null, h));
       });
+      if (isPhone() && tr.children[1]) tr.children[1].textContent = "الوقت";
       thead.appendChild(tr); tb.appendChild(thead);
       var tbody = ce("tbody");
       rows.forEach(function (l) {
         var r = ce("tr");
         r.appendChild(ce("td", null, fmtDate(l.date)));
-        r.appendChild(ce("td", null, fmtTime(l.start_time)));
-        r.appendChild(ce("td", null, fmtTime(endTime(l.start_time, l.duration_min))));
+        var endT = endTime(l.start_time, l.duration_min);
+        if (isPhone()) {
+          r.appendChild(ce("td", null, fmtRange(l.start_time, endT)));
+          r.appendChild(ce("td", null, ""));
+        } else {
+          r.appendChild(ce("td", null, fmtTime(l.start_time)));
+          r.appendChild(ce("td", null, fmtTime(endT)));
+        }
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
         r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
