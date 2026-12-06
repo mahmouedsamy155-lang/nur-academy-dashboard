@@ -36,7 +36,11 @@
     var sel = (act.textContent || "").trim();
     if (!force && tl.__nurSel === sel) return;
     tl.__nurSel = sel;
+    /* scrollIntoView بيسحب كل الحاويات القابلة للسحب حوالين الشريط، ومنها جداولنا،
+       فبنسجّل مواضعها ونرجّعها زي ما كانت (الجدول لازم يفضل عند scroll 0 = أول عمود كامل) */
+    var others = Array.prototype.slice.call(document.querySelectorAll(".st-scroll,.nur-tscroll,.lt-scroll")).map(function (el) { return [el, el.scrollLeft]; });
     try { act.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { }
+    others.forEach(function (pair) { try { pair[0].scrollLeft = pair[1]; } catch (e) { } });
     edges(tl);
   }
 

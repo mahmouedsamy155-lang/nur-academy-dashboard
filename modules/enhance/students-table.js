@@ -255,6 +255,7 @@
     }
     tb.appendChild(tbody);
     sc.appendChild(tb);
+    sc.scrollLeft = 0;
     sc.onscroll = function () {
       var max = sc.scrollWidth - sc.clientWidth;
       var pos = Math.abs(sc.scrollLeft);
