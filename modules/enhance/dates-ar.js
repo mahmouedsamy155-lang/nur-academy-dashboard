@@ -11,7 +11,7 @@
     "input[type=number]{color:transparent!important;caret-color:var(--foreground,#1f1a10)}input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{color:transparent!important}" +
     "input[type=date]::-webkit-datetime-edit-fields-wrapper,input[type=time]::-webkit-datetime-edit-fields-wrapper{color:transparent!important}" +
     ".nur-dl{position:absolute;display:flex;align-items:center;pointer-events:none;padding-inline:14px;font:inherit;color:var(--foreground,#1f1a10);white-space:nowrap;overflow:hidden;z-index:1}" +
-    ".nur-dl.ph{color:var(--muted-foreground,#625c4e)}";
+    ".nur-dl.ph{color:var(--muted-foreground,#625c4e);font-size:11.5px!important;padding-inline:10px!important;text-overflow:clip!important}";
   document.head.appendChild(css);
   function fmt(inp) {
     var v = inp.value;
