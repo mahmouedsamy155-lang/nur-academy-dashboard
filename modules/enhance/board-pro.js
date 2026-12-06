@@ -27,7 +27,7 @@
     eraser: false,
     tool: "pen",
     bar: { dock: "left", layout: "2", size: "md", hidden: false },
-    grid: false,
+    grid: true,
     dark: false,
     focus: false,
     enabled: true,
@@ -107,7 +107,7 @@
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
-    ".bp-paper{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}",
+    ".bp-paper{position:absolute;top:12px;left:0;right:0;margin:0 auto;transform-origin:0 0;will-change:transform}",
     ".bp-vids{position:absolute;inset:0;pointer-events:none}",
     ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
@@ -153,9 +153,8 @@
     ".bp-bar-opt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}",
     ".bp-bar-opt button{border:1px solid rgba(0,0,0,.14);background:#fff;color:inherit;border-radius:9px;padding:7px 4px;font-size:12px;font-family:inherit;cursor:pointer}",
     ".bp-bar-opt button.on{border-color:#B78A2E;background:rgba(183,138,46,.14);font-weight:700}",
-    ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
-    ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
-    ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
+    ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#EFEDE4}",
+    ".bp-canvas{display:block;background:#FDFBF3;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.14),0 8px 22px rgba(0,0,0,.08);outline:1px solid rgba(36,48,36,.16);touch-action:none;max-width:none}",
     ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;padding:4px 2px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-foot span{white-space:nowrap}",
     ".bp-foot .bp-ib{width:26px;height:26px;min-width:0;min-height:0;padding:0}",
@@ -604,19 +603,23 @@
   }
   function paintGrid(ctx, W, H) {
     if (!S.grid) return;
-    var step = 28 * (W / 1200);
+    var dpr = window.devicePixelRatio || 1;
+    var step = Math.max(8, Math.round(18 * dpr));
+    var r = Math.max(0.8, 1.1 * dpr);
     ctx.save();
-    ctx.strokeStyle = "rgba(36,48,36,.12)";
-    ctx.lineWidth = 1;
-    for (var x = 0; x <= W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (var y = 0; y <= H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = "rgba(36,48,36,.16)";
+    for (var x = step / 2; x < W; x += step) {
+      for (var y = step / 2; y < H; y += step) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+      }
+    }
     ctx.restore();
   }
   function redraw() {
     var ctx = el.canvas.getContext("2d");
     var W = el.canvas.width, H = el.canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#FDFBF3";
     ctx.fillRect(0, 0, W, H);
     if (!cur()) return;
     var v = S.v;
@@ -626,7 +629,7 @@
       if (v !== S.v) return; // المستخدم بدأ يرسم — منمسحش شغله
       var c2 = el.canvas.getContext("2d");
       c2.setTransform(1, 0, 0, 1, 0, 0);
-      c2.fillStyle = "#fff";
+      c2.fillStyle = "#FDFBF3";
       c2.fillRect(0, 0, W, H);
       c2.drawImage(im, 0, 0, W, H);
       paintGrid(c2, W, H);
