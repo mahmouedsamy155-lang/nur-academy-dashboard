@@ -186,6 +186,23 @@
     ".bp-cert-color{width:44px;height:32px;padding:0;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:#fff}",
     ".bp-cert-act{width:32px;height:32px;padding:0;font-size:13px}",
     ".bp-cert-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}",
+    ".bp-cert-sections{display:flex;flex-direction:column;gap:6px;margin-top:10px}",
+    ".bp-cert-sec{font-size:12.5px;font-weight:700;margin:6px 0 0;opacity:.85}",
+    ".bp-cert-tplrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
+    ".bp-cert-tpl{width:96px;height:64px;padding:0;overflow:hidden;font-size:11.5px;line-height:1.2;white-space:normal}",
+    ".bp-cert-tpl.on{box-shadow:0 0 0 2px #B78A2E}",
+    ".bp-cert-tpl img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".bp-cert-tplbox{position:relative}",
+    ".bp-cert-tpldel{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#b3261e;color:#fff;font-size:11px;line-height:1;padding:0}",
+    ".bp-cert-note{font-size:11.5px;opacity:.65}",
+    ".bp-cert-hist{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}",
+    ".bp-cert-hrow{display:flex;align-items:center;gap:6px;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:4px 8px;font-size:12.5px}",
+    ".bp-cert-hname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".bp-cert-hdate{font-size:11.5px;opacity:.65}",
+    ".bp-cert-hopen{height:28px;font-size:12px;padding:0 8px}",
+    ".bp-cert-hdel{width:28px;height:28px;padding:0;color:#b3261e}",
+    ".bp-cert-bg{width:48px;height:32px;border-radius:6px;border:1px solid rgba(0,0,0,.18);padding:0}",
+    ".bp-cert-bg.on{box-shadow:0 0 0 2px #B78A2E}",
     ".bp-grp{display:flex;align-items:center;gap:1px}",
     ".bp-mp3desc{font-size:12.5px;opacity:.75;margin:0 0 8px}",
     ".bp-mp3row{flex-wrap:wrap}",
@@ -1769,7 +1786,54 @@
       { id: certId(), text: "التاريخ: ..........", x: 750, y: 600, size: 24, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false }
     ];
   }
-  var certState = { items: null, bg: CERT_BG[0][1], sel: null };
+  var certState = { items: null, bg: CERT_BG[0][1], sel: null, name: "", tplId: "", editingId: "", templates: [], history: [] };
+  var CDB = null;
+  function cdb(cb) {
+    if (CDB) return cb(CDB);
+    var rq = indexedDB.open("nurboard-certificates", 1);
+    rq.onupgradeneeded = function () {
+      var db = rq.result;
+      if (!db.objectStoreNames.contains("t")) db.createObjectStore("t", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("h")) db.createObjectStore("h", { keyPath: "id" });
+    };
+    rq.onsuccess = function () { CDB = rq.result; cb(CDB); };
+    rq.onerror = function () { toast("تعذر حفظ القوالب على الجهاز"); };
+  }
+  function cPut(store, val, cb) {
+    cdb(function (db) {
+      var tx = db.transaction(store, "readwrite");
+      tx.objectStore(store).put(val);
+      tx.oncomplete = function () { if (cb) cb(); };
+      tx.onerror = function () { toast("تعذر حفظ القوالب على الجهاز"); };
+    });
+  }
+  function cDel(store, id, cb) {
+    cdb(function (db) {
+      var tx = db.transaction(store, "readwrite");
+      tx.objectStore(store).delete(id);
+      tx.oncomplete = function () { if (cb) cb(); };
+    });
+  }
+  function cAll(store, cb) {
+    cdb(function (db) {
+      var r = db.transaction(store, "readonly").objectStore(store).getAll();
+      r.onsuccess = function () { cb(r.result || []); };
+      r.onerror = function () { cb([]); };
+    });
+  }
+  function shrinkImage(file, cb) {
+    var im = new Image();
+    im.onload = function () {
+      var sc = Math.min(1, 1600 / Math.max(im.width, im.height));
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * sc);
+      cv.height = Math.round(im.height * sc);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL("image/jpeg", 0.88));
+    };
+    im.onerror = function () { toast("تعذر قراءة الصورة"); };
+    im.src = URL.createObjectURL(file);
+  }
   function openCert() {
     var m = el.modal;
     m.innerHTML = "";
@@ -1789,26 +1853,190 @@
     card.appendChild(editor);
 
     var tools = ce("div", "bp-cert-tools");
-    var bNew = ce("button", "bp-btn", "نص جديد");
-    bNew.type = "button";
-    bNew.onclick = function () {
+    function tb(label, fn, main) {
+      var b = ce("button", "bp-btn" + (main ? " bp-btn-main" : ""), label);
+      b.type = "button";
+      b.onclick = fn;
+      tools.appendChild(b);
+      return b;
+    }
+    tb("نص جديد", function () {
       var it = { id: certId(), text: "نص جديد", x: 500, y: 520, size: 32, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false };
       certState.items.push(it); certState.sel = it.id; render();
-    };
-    tools.appendChild(bNew);
-    var bReset = ce("button", "bp-btn", "إعادة التصميم الافتراضي");
-    bReset.type = "button";
-    bReset.onclick = function () { certState.items = certDefaults(); certState.bg = CERT_BG[0][1]; certState.sel = null; render(); };
-    tools.appendChild(bReset);
-    var bInsert = ce("button", "bp-btn bp-btn-main", "إدراج في السبورة");
-    bInsert.type = "button";
-    bInsert.onclick = function () { insertCertPage(); };
-    tools.appendChild(bInsert);
-    var bClose = ce("button", "bp-btn", "إغلاق");
-    bClose.type = "button";
-    bClose.onclick = function () { m.classList.remove("on"); };
-    tools.appendChild(bClose);
+    });
+    var tplInput = ce("input");
+    tplInput.type = "file"; tplInput.accept = "image/*"; tplInput.style.display = "none";
+    card.appendChild(tplInput);
+    tb("قالب جديد", function () { tplInput.click(); });
+    var bSave = tb("حفظ في السجل", function () { saveCert(); });
+    tb("حفظ صورة", function () { saveCertImage(false); });
+    tb("مشاركة", function () { saveCertImage(true); });
+    tb("إعادة التصميم الافتراضي", function () {
+      certState.items = certDefaults(); certState.bg = CERT_BG[0][1]; certState.tplId = ""; certState.editingId = ""; certState.name = "";
+      render(); renderSections();
+    });
+    tb("إدراج في السبورة", function () { insertCertPage(); }, true);
+    tb("إغلاق", function () { m.classList.remove("on"); });
     card.appendChild(tools);
+
+    var sections = ce("div", "bp-cert-sections");
+    card.appendChild(sections);
+
+    tplInput.onchange = function () {
+      var f = tplInput.files && tplInput.files[0];
+      tplInput.value = "";
+      if (!f) return;
+      shrinkImage(f, function (dataUrl) {
+        var t = { id: certId(), name: (f.name || "قالب").replace(/\.[^.]+$/, ""), src: dataUrl };
+        certState.templates.unshift(t);
+        cPut("t", t, function () { certState.tplId = t.id; render(); renderSections(); toast("تمت إضافة القالب"); });
+      });
+    };
+
+    function renderSections() {
+      sections.innerHTML = "";
+      var tpls = certState.templates || [];
+
+      var h1 = ce("p", "bp-cert-sec", "قوالب فارغة (" + tpls.length + ")");
+      h1.setAttribute("data-keep-latin", "1");
+      sections.appendChild(h1);
+      var row1 = ce("div", "bp-cert-tplrow");
+      var builtin = ce("button", "bp-btn bp-cert-tpl" + (!certState.tplId ? " on" : ""), "التصميم المدمج");
+      builtin.type = "button";
+      builtin.onclick = function () { certState.tplId = ""; render(); renderSections(); };
+      row1.appendChild(builtin);
+      tpls.forEach(function (t) {
+        var box = ce("div", "bp-cert-tplbox");
+        var b = ce("button", "bp-btn bp-cert-tpl" + (certState.tplId === t.id ? " on" : ""));
+        b.type = "button"; b.title = t.name;
+        var im = document.createElement("img");
+        im.src = t.src; im.alt = t.name;
+        b.appendChild(im);
+        b.onclick = function () { certState.tplId = t.id; render(); renderSections(); };
+        var del = ce("button", "bp-cert-tpldel", "✕");
+        del.type = "button"; del.setAttribute("aria-label", "حذف القالب"); del.title = "حذف القالب";
+        del.onclick = function () {
+          if (!confirm("حذف القالب «" + t.name + "»؟ الشهادات المحفوظة لن تُحذف.")) return;
+          certState.templates = tpls.filter(function (x) { return x.id !== t.id; });
+          cDel("t", t.id, function () { if (certState.tplId === t.id) certState.tplId = ""; render(); renderSections(); });
+        };
+        box.appendChild(b); box.appendChild(del);
+        row1.appendChild(box);
+      });
+      if (!tpls.length) row1.appendChild(ce("span", "bp-cert-note", "اضغط «قالب جديد» لإضافة صورة شهادة فارغة من جهازك."));
+      sections.appendChild(row1);
+
+      var hist = certState.history || [];
+      if (hist.length) {
+        var hh = ce("p", "bp-cert-sec", "سجل الشهادات (" + hist.length + ")");
+        hh.setAttribute("data-keep-latin", "1");
+        sections.appendChild(hh);
+        var list = ce("div", "bp-cert-hist");
+        hist.forEach(function (h) {
+          var r = ce("div", "bp-cert-hrow");
+          r.appendChild(ce("span", "bp-cert-hname", h.name));
+          var d = new Date(h.at);
+          var ds = "";
+          try { ds = d.toLocaleDateString("ar-EG"); } catch (e) { ds = d.toISOString().slice(0, 10); }
+          var dd = ce("span", "bp-cert-hdate", ds);
+          dd.setAttribute("data-keep-latin", "1");
+          r.appendChild(dd);
+          var open = ce("button", "bp-btn bp-cert-hopen", "فتح للتعديل");
+          open.type = "button";
+          open.onclick = function () {
+            certState.items = (h.items || []).map(function (x) { var y = {}; for (var k in x) y[k] = x[k]; return y; });
+            certState.bg = h.bg || CERT_BG[0][1];
+            certState.tplId = h.tpl || "";
+            certState.editingId = h.id;
+            certState.name = h.name;
+            certState.sel = null;
+            render(); renderSections();
+            toast("فُتحت الشهادة للتعديل");
+          };
+          r.appendChild(open);
+          var del = ce("button", "bp-btn bp-cert-hdel", "🗑");
+          del.type = "button"; del.title = "حذف من السجل"; del.setAttribute("aria-label", "حذف من السجل");
+          del.onclick = function () {
+            if (!confirm("حذف هذه الشهادة من السجل؟")) return;
+            certState.history = hist.filter(function (x) { return x.id !== h.id; });
+            cDel("h", h.id, function () { renderSections(); });
+          };
+          r.appendChild(del);
+          list.appendChild(r);
+        });
+        sections.appendChild(list);
+      }
+
+      var nameLab = ce("p", "bp-cert-sec", "اسم الشهادة");
+      sections.appendChild(nameLab);
+      var nameInp = ce("input", "bp-cert-input bp-cert-name");
+      nameInp.value = certState.name || "";
+      nameInp.setAttribute("aria-label", "اسم الشهادة");
+      nameInp.oninput = function () { certState.name = nameInp.value; };
+      sections.appendChild(nameInp);
+
+      sections.appendChild(ce("p", "bp-cert-sec", "الخلفية (تدرج)"));
+      var brow = ce("div", "bp-cert-row");
+      CERT_BG.forEach(function (b) {
+        var bt = ce("button", "bp-cert-bg" + (certState.bg === b[1] && !certState.tplId ? " on" : ""));
+        bt.type = "button"; bt.title = b[0]; bt.style.background = b[1];
+        bt.onclick = function () { certState.bg = b[1]; certState.tplId = ""; render(); renderSections(); };
+        brow.appendChild(bt);
+      });
+      sections.appendChild(brow);
+    }
+
+    function currentSrc() {
+      if (!certState.tplId) return "";
+      var t = (certState.templates || []).filter(function (x) { return x.id === certState.tplId; })[0];
+      return t ? t.src : "";
+    }
+
+    function certName() {
+      if (certState.name && certState.name.trim()) return certState.name.trim();
+      var big = certState.items.filter(function (x) { return x.text && x.text !== "اسم الطالب" && x.size >= 40; })[0];
+      if (big) return big.text;
+      var any = certState.items.filter(function (x) { return x.text && x.text.trim(); })[0];
+      return any ? any.text : "شهادة";
+    }
+
+    function saveCert() {
+      var h = {
+        id: certState.editingId || certId(),
+        name: certName(),
+        at: new Date().toISOString(),
+        items: certState.items.map(function (x) { var y = {}; for (var k in x) y[k] = x[k]; return y; }),
+        bg: certState.bg,
+        tpl: certState.tplId || ""
+      };
+      var exists = (certState.history || []).some(function (x) { return x.id === h.id; });
+      certState.history = exists ? certState.history.map(function (x) { return x.id === h.id ? h : x; }) : [h].concat(certState.history || []);
+      certState.editingId = h.id;
+      certState.name = h.name;
+      cPut("h", h, function () { renderSections(); toast("حُفظت الشهادة في السجل"); });
+    }
+
+    function saveCertImage(share) {
+      withFonts(function () { saveCertImageNow(share); });
+    }
+    function saveCertImageNow(share) {
+      var cv = renderCertCanvas();
+      var name = "شهادة تقدير.jpg";
+      cv.toBlob(function (blob) {
+        if (!blob) { toast("تعذر إنشاء الصورة"); return; }
+        var file;
+        try { file = new File([blob], name, { type: "image/jpeg" }); } catch (e) { file = null; }
+        if (share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "شهادة تقدير" }).catch(function () {});
+          return;
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+      }, "image/jpeg", 0.85);
+    }
 
     m.appendChild(card);
 
@@ -1822,12 +2050,21 @@
 
     function render() {
       var sc = scaleNow();
-      surface.style.background = certState.bg;
+      var tplSrc = certState.tplId ? ((certState.templates || []).filter(function (x) { return x.id === certState.tplId; })[0] || {}).src : "";
+      if (tplSrc) {
+        surface.style.background = "#fff";
+        surface.style.backgroundImage = "url(" + tplSrc + ")";
+        surface.style.backgroundSize = "100% 100%";
+        surface.style.backgroundPosition = "center";
+      } else {
+        surface.style.backgroundImage = "";
+        surface.style.background = certState.bg;
+      }
       surface.innerHTML = "";
-      var frame = ce("div", "bp-cert-frame");
-      surface.appendChild(frame);
-      var frame2 = ce("div", "bp-cert-frame2");
-      surface.appendChild(frame2);
+      if (!tplSrc) {
+        surface.appendChild(ce("div", "bp-cert-frame"));
+        surface.appendChild(ce("div", "bp-cert-frame2"));
+      }
       certState.items.forEach(function (it) {
         var d = ce("div", "bp-cert-item" + (certState.sel === it.id ? " on" : ""), it.text || " ");
         d.style.left = it.x + "px"; d.style.top = it.y + "px";
@@ -1979,6 +2216,9 @@
     }
 
     function insertCertPage() {
+      withFonts(insertCertPageNow);
+    }
+    function insertCertPageNow() {
       var cv = renderCertCanvas();
       var tmp = document.createElement("canvas");
       tmp.width = 1200; tmp.height = PH;
@@ -1998,6 +2238,14 @@
 
     m.classList.add("on");
     render();
+    cAll("t", function (rows) {
+      certState.templates = rows.slice().reverse();
+      cAll("h", function (hs) {
+        certState.history = hs.slice().sort(function (a, b) { return (b.at || "").localeCompare(a.at || ""); });
+        renderSections();
+        if (!certState.name && certState.history[0]) {}
+      });
+    });
   }
 
   function certParseGrad(css) {
@@ -2014,6 +2262,11 @@
   function gradStop(stops, i) {
     if (stops[i].pct != null) return stops[i].pct / 100;
     return stops.length === 1 ? 0 : i / (stops.length - 1);
+  }
+  function withFonts(fn) {
+    var f = document.fonts;
+    if (f && f.ready && f.ready.then) { f.ready.then(function () { fn(); }).catch(function () { fn(); }); }
+    else fn();
   }
   function renderCertCanvas() {
     var cv = document.createElement("canvas");
