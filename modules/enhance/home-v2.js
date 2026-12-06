@@ -89,7 +89,7 @@
       if (e.childNodes.length !== 1) continue;
       var n = e.firstChild;
       if (n && n.nodeType === 3 && (n.nodeValue || "").trim() === "البيانات العامة للطلاب") {
-        n.nodeValue = "البيانات العامة";
+        n.nodeValue = "البيانات العامة للطلاب";
       }
     }
   }
