@@ -30,16 +30,13 @@
     tl.classList.toggle("nur-at-end", pos >= max - 2);
   }
 
-  function center(tl) {
+  function center(tl, force) {
     var act = tl.querySelector('[aria-selected="true"]');
     if (!act) return;
-    var sel = (act.textContent || "").trim() + "|" + act.getBoundingClientRect().left;
-    if (tl.__nurSel === sel) return;
+    var sel = (act.textContent || "").trim();
+    if (!force && tl.__nurSel === sel) return;
     tl.__nurSel = sel;
-    var tr = act.getBoundingClientRect(), lr = tl.getBoundingClientRect();
-    var delta = (tr.left + tr.width / 2) - (lr.left + lr.width / 2);
-    var rtl = getComputedStyle(tl).direction === "rtl";
-    tl.scrollLeft = tl.scrollLeft + (rtl ? -delta : delta);
+    try { act.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { }
     edges(tl);
   }
 
@@ -51,6 +48,7 @@
     if (!tl.__nurScrollBound) {
       tl.__nurScrollBound = true;
       tl.addEventListener("scroll", function () { edges(tl); }, { passive: true });
+      tl.addEventListener("click", function () { setTimeout(function () { center(tl, true); }, 60); }, true);
     }
     center(tl);
   }
