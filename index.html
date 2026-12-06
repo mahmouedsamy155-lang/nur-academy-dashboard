@@ -28,6 +28,13 @@
     <link rel="modulepreload" crossorigin href="./app-router.js">
     <link rel="stylesheet" crossorigin href="./app.css">
     <link rel="stylesheet" href="./modules/enhance/design-pass.css">
+    <script>
+      /* العملة: الدولار في كل الشاشات — بنصلّح أي قيمة قديمة متخزنة على الجهاز */
+      try {
+        var c = localStorage.getItem("dh_currency");
+        if (!c || c.indexOf("\u062c") > -1) localStorage.setItem("dh_currency", "$");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <script src="./modules/auth-sync/google-config.js"></script>
@@ -40,6 +47,7 @@
     <script src="./modules/enhance/links-pro.js" defer></script>
     <script src="./modules/enhance/students-cards.js" defer></script>
     <script src="./modules/enhance/home-pro.js" defer></script>
+    <script src="./modules/enhance/home-v2.js" defer></script>
     <script src="./modules/enhance/games-art.js" defer></script>
     <script src="./modules/enhance/fab-inline.js" defer></script>
     <script src="./modules/enhance/dates-ar.js" defer></script>

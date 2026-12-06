@@ -22,7 +22,7 @@
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function money(n) { return num(Math.round(Number(n || 0))) + " ج.م"; }
+  function money(n) { return num(Math.round(Number(n || 0))) + " $"; }
   function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
   function fmtDate(d) {
     if (!d) return "—";
