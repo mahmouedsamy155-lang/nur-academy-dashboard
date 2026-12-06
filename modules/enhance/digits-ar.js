@@ -74,7 +74,11 @@
     st.textContent = ".nur-dt{font-family:Tajawal,Thmanyah Sans,Cairo,sans-serif!important}";
     document.head.appendChild(st);
   }
+  /* خط التطبيق (Cairo) بيرسم الصفر العربي-هندي نقطة، فالتواريخ والأوقات بترجع لاتيني
+     لحد ما خط القديم (Thmanyah Sans / Tajawal) يبقى هو خط التطبيق. */
+  var DATES_LATIN = true;
   function arabizeDates(s) {
+    if (DATES_LATIN) return String(s);
     return String(s).replace(DATE_TIME, function (t) { return arabize(t); });
   }
 
