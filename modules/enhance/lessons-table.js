@@ -83,11 +83,11 @@
 
   var CSS = [
     "#nur-lessons{font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2b2419}",
-    "#nur-lessons .lt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
-    "#nur-lessons select,#nur-lessons .lt-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:9px 11px;min-height:40px;cursor:pointer}",
+    "#nur-lessons .lt-bar{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;margin:0 0 10px;overflow-x:auto;padding-bottom:2px}",
+    "#nur-lessons select,#nur-lessons .lt-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:11.5px;padding:7px 9px;min-height:36px;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
     "#nur-lessons .lt-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
     "#nur-lessons .lt-seg{display:inline-flex;border:1px solid #e2d7bd;border-radius:10px;overflow:hidden;background:#fff}",
-    "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:12.5px;padding:9px 12px;min-height:40px;cursor:pointer;color:#5c5340}",
+    "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:11.5px;padding:7px 9px;min-height:36px;cursor:pointer;color:#5c5340;white-space:nowrap}",
     "#nur-lessons .lt-seg button.on{background:#f7f1e3;color:#7a5c14;font-weight:700}",
     "#nur-lessons .lt-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-lessons .lt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to left,#000 88%,transparent);-webkit-mask-image:linear-gradient(to left,#000 88%,transparent)}",

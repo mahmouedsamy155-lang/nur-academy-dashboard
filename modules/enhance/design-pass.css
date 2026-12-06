@@ -192,3 +192,7 @@ body.nur-modal .command-dock-action,body.nur-modal div.fixed.bottom-24.start-4{d
  table.nur-sal-table td:nth-child(9){padding:.2rem .15rem!important;overflow:hidden}
  table.nur-sal-table td:nth-child(9) button{width:100%!important;max-width:100%!important;min-width:0!important;padding:.25rem .1rem!important;font-size:10.5px!important;white-space:normal!important;line-height:1.25!important;height:auto!important;display:inline-block!important;overflow-wrap:normal!important;word-break:keep-all!important}
 }
+
+/* نافذة منبثقة: الفوتر يفضل ثابت تحت والنموذج بيسكرول جواه (بند ٢٠) */
+[role="dialog"] div.flex.justify-end:last-child{position:sticky;bottom:-1px;z-index:3;background:#fffdf7;padding:.6rem .2rem .5rem;border-top:1px solid #eee3ca;margin-top:.35rem}
+@media (prefers-color-scheme:dark){[role="dialog"] div.flex.justify-end:last-child{background:#1c1a16}}

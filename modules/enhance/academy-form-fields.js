@@ -12,7 +12,7 @@
   window.__nurAcademyFormFields = true;
 
   var FIELDS = [
-    { k: "color", l: "لون الأكاديمية", t: "color" },
+    { k: "color", l: "لون الأكاديمية", t: "swatch" },
     { k: "hourly_price", l: "سعر الساعة", t: "number" },
     { k: "package_price", l: "سعر الباقة", t: "number" },
     { k: "package_lessons", l: "عدد الحصص في الباقة", t: "number" },
@@ -21,6 +21,13 @@
     { k: "halaqa_system", l: "نظام الحلقة", t: "textarea" },
     { k: "academy_terms", l: "شروط الأكاديمية", t: "textarea" }
   ];
+  var PALETTE = ["#0f766e","#15803d","#166534","#16a34a","#22c55e","#4ade80","#84cc16","#65a30d","#a3e635","#bef264",
+    "#0e7490","#06b6d4","#22d3ee","#2dd4bf","#14b8a6","#0ea5e9","#3b82f6","#2563eb","#1d4ed8","#1e40af",
+    "#312e81","#4c1d95","#6d28d9","#7c3aed","#8b5cf6","#a78bfa","#c084fc","#be185d","#9d174d","#db2777",
+    "#ec4899","#f472b6","#f9a8d4","#dc2626","#b91c1c","#991b1b","#ef4444","#f87171","#fca5a5","#c2410c",
+    "#ea580c","#f97316","#fb923c","#fdba74","#a16207","#ca8a04","#eab308","#facc15","#e2b714","#f0c419",
+    "#8b5e00","#a67c00","#b8860b","#c9a227","#ac822a","#d4af37","#c2a878","#d9c7a3","#efe0bb","#7f6a3c",
+    "#6b4f1d","#78350f","#92400e","#9a3412","#111827","#1f2937","#334155","#475569","#64748b","#94a3b8"];
   var vals = {}, pendingName = null, writing = false, box = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -51,7 +58,10 @@
     ".nur-af label{display:block;font-size:11.5px;color:#7a7059;margin:0 0 4px}",
     ".nur-af input,.nur-af textarea{width:100%;border:1px solid #e2d7bd;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;background:#fff;min-height:38px}",
     ".nur-af textarea{min-height:64px;resize:vertical}",
-    ".nur-af .full{grid-column:1/-1}"
+    ".nur-af .full{grid-column:1/-1}",
+    ".nur-af-swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:100%}",
+    ".nur-af-sw{width:100%;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0;min-height:0}",
+    ".nur-af-sw.on{outline:2px solid #ac822a;outline-offset:2px;box-shadow:0 0 0 2px #fff inset}"
   ].join("");
 
   function injectCSS() {
@@ -72,18 +82,39 @@
     injectCSS();
     box = ce("div", "nur-af");
     FIELDS.forEach(function (f) {
-      var wrap = ce("div", /textarea/.test(f.t) ? "full" : "");
+      var wrap = ce("div", /textarea|swatch/.test(f.t) ? "full" : "");
       wrap.appendChild(ce("label", null, f.l));
-      var inp = ce(f.t === "textarea" ? "textarea" : "input");
-      if (f.t !== "textarea") inp.type = f.t;
-      if (f.t === "number") { inp.min = "0"; inp.step = "1"; }
-      inp.oninput = function () { vals[f.k] = inp.value; };
-      inp.onchange = function () { vals[f.k] = inp.value; };
-      wrap.appendChild(inp);
+      if (f.t === "swatch") {
+        var grid = ce("div", "nur-af-swatches");
+        PALETTE.forEach(function (c) {
+          var b = ce("button", "nur-af-sw");
+          b.type = "button";
+          b.style.background = c;
+          b.title = c;
+          b.onclick = function () {
+            vals.color = c;
+            Array.prototype.slice.call(grid.children).forEach(function (x) { x.classList.remove("on"); });
+            b.classList.add("on");
+          };
+          grid.appendChild(b);
+        });
+        wrap.appendChild(grid);
+      } else {
+        var inp = ce(f.t === "textarea" ? "textarea" : "input");
+        if (f.t !== "textarea") inp.type = f.t;
+        if (f.t === "number") { inp.min = "0"; inp.step = "1"; }
+        inp.oninput = function () { vals[f.k] = inp.value; };
+        inp.onchange = function () { vals[f.k] = inp.value; };
+        wrap.appendChild(inp);
+      }
       box.appendChild(wrap);
     });
-    var footer = d.querySelector("button") ? d.lastElementChild : null;
-    d.appendChild(box);
+    var content = d.querySelector("div.space-y-3") || d;
+    var footer = null;
+    Array.prototype.slice.call(content.children).forEach(function (c) {
+      if (c.classList && c.classList.contains("justify-end")) footer = c;
+    });
+    if (footer) content.insertBefore(box, footer); else content.appendChild(box);
   }
 
   function readName(d) {
