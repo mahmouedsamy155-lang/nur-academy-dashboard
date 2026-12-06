@@ -930,7 +930,7 @@
       if (!state.account) return Promise.reject(new Error('مش مسجّل دخول'));
       if (state.busy) return Promise.resolve(getStatus());
       if (!navigator.onLine) {
-        log('في انتظار النت — المزامنة هتحصل أول ما يرجع');
+        log('في انتظار الاتصال — تُنفَّذ المزامنة أول ما يعود');
         setStatus('offline');
         return Promise.resolve(getStatus());
       }
@@ -963,11 +963,11 @@
                   st.updated +
                   ' محدّث، ' +
                   st.conflicts +
-                  ' تعارض اتحل لصالح الأحدث'
+                  ' تعارض حُسم لصالح الأحدث'
               );
               return drive.push(merged, remoteFileId).then(function (fileId) {
                 remoteFileId = fileId;
-                log('اترفعت نسخة للسحابة');
+                log('رُفعت نسخة إلى السحابة');
                 return merged;
               });
             });
@@ -1300,7 +1300,7 @@
 
     global.addEventListener('online', function () {
       if (!state.account) return;
-      log('النت رجع — مزامنة تلقائية');
+      log('عاد الاتصال — مزامنة تلقائية');
       if (cfg.syncOnOnline) syncNow('رجوع النت').catch(function () {});
     });
 
