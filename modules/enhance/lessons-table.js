@@ -83,11 +83,11 @@
 
   var CSS = [
     "#nur-lessons{font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2b2419}",
-    "#nur-lessons .lt-bar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin:0 0 10px;padding-bottom:2px}",
-    "#nur-lessons select,#nur-lessons .lt-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:11px;padding:6px 7px;min-height:34px;cursor:pointer;white-space:nowrap;flex:0 0 auto;max-width:96px;text-overflow:ellipsis;overflow:hidden}",
+    "#nur-lessons .lt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}","@media(min-width:720px){#nur-lessons .lt-bar{flex-wrap:nowrap}}",
+    "#nur-lessons select,#nur-lessons .lt-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12px;padding:8px 10px;min-height:38px;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
     "#nur-lessons .lt-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
     "#nur-lessons .lt-seg{display:inline-flex;border:1px solid #e2d7bd;border-radius:10px;overflow:hidden;background:#fff}",
-    "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:10.5px;padding:6px 6px;min-height:34px;cursor:pointer;color:#5c5340;white-space:nowrap}",
+    "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:12px;padding:8px 10px;min-height:38px;cursor:pointer;color:#5c5340;white-space:nowrap}",
     "#nur-lessons .lt-seg button.on{background:#f7f1e3;color:#7a5c14;font-weight:700}",
     "#nur-lessons .lt-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-lessons .lt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-lessons .lt-scroll::-webkit-scrollbar{height:8px}","#nur-lessons .lt-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-lessons .lt-scroll::-webkit-scrollbar-track{background:#f4efe2}",
