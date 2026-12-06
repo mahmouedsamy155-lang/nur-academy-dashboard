@@ -511,6 +511,8 @@
     barLoad();
     applyBar();
     sync();
+    try { resizeCanvas(); } catch (e) { if (window.console) console.error("bp-init-resize", e); }
+    try { label(); } catch (e) { if (window.console) console.error("bp-init-label", e); }
     renderVideos();
   }
 
@@ -541,11 +543,12 @@
       b.classList.toggle("on", !S.eraser && Number(b.dataset.w) === S.width);
     });
     if (show) {
-      var st = el.canvas.parentNode;
+      var st = el.stage || el.canvas.parentNode;
       var w = st ? st.clientWidth : 0;
-      if (!el.canvas.width || w !== el._lastW) {
+      var dpr = window.devicePixelRatio || 1;
+      if (w && el.canvas.width !== Math.round(w * dpr)) {
         el._lastW = w;
-        resizeCanvas();
+        try { resizeCanvas(); } catch (e) { if (window.console) console.error("bp-sync-resize", e); }
       }
     }
   }
@@ -662,6 +665,15 @@
   function label() {
     if (el.pageSel) {
       var want = String(S.i);
+      if (!S.pages.length) {
+        el.pageSel.textContent = "";
+        var only = document.createElement("option");
+        only.value = "0"; only.textContent = "1 / 1";
+        el.pageSel.appendChild(only);
+        el.pageSel.value = "0";
+        renderPdfBar(); renderVideos();
+        return;
+      }
       if (el.pageSel.options.length !== S.pages.length) {
         el.pageSel.textContent = "";
         for (var k = 0; k < S.pages.length; k++) {
