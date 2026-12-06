@@ -37,7 +37,8 @@
     redo: [],
     drawing: false,
     v: 0,
-    dirty: false
+    dirty: false,
+    paperW: 0, paperH: 0
   };
 
   /* خطوط الصفحات كعناصر (مرحلة 2): كل صفحة ليها مصفوفة خطوط في إحداثيات
@@ -50,7 +51,8 @@
   }
   function pagePt(p) {
     var c = el.canvas;
-    return { x: Math.round(p.x * 1200 / (c ? c.width : 1200)), y: Math.round(p.y * PH / (c ? c.height : PH)) };
+    var k = 1200 / (c ? c.width : 1200);
+    return { x: Math.round(p.x * k), y: Math.round(p.y * k) };
   }
 
   var el = {}; // عناصر الواجهة
@@ -729,8 +731,10 @@
     }
     var sw = (stage.clientWidth - pad) || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
     if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); S.noGrid.push(false); }
+    /* الصفحة بتملا المساحة كلها تحت الشريط — مش مستطيل ٣:٢ في النص */
     var w = sw;
-    var h = Math.round(w * PH / 1200);
+    var h = Math.max(220, Math.round(sh - 16));
+    S.paperW = w; S.paperH = h;
     el.canvas.style.width = w + "px";
     el.canvas.style.height = h + "px";
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
@@ -746,6 +750,11 @@
     renderVideos();
     applyZoom();
     layoutBars();
+  }
+  /* ارتفاع الصفحة بوحدات ١٢٠٠ عرض (بيتبع مقاس الشاشة) */
+  function pageUnitsH() {
+    var w = S.paperW || 1200, h = S.paperH || PH;
+    return Math.max(PH, Math.round(1200 * h / w));
   }
   var imgCache = {};
   function getImg(src) {
@@ -770,7 +779,7 @@
     var ctx = el.canvas.getContext("2d");
     var W = el.canvas.width, H = el.canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#FDFBF3";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
     if (!cur()) return;
     var v = S.v;
@@ -780,10 +789,11 @@
       if (v !== S.v) return; // المستخدم بدأ يرسم — منمسحش شغله
       var c2 = el.canvas.getContext("2d");
       c2.setTransform(1, 0, 0, 1, 0, 0);
-      c2.fillStyle = "#FDFBF3";
+      c2.fillStyle = "#ffffff";
       c2.fillRect(0, 0, W, H);
-      c2.drawImage(im, 0, 0, W, H);
       if (!S.noGrid[S.i]) paintGrid(c2, W, H);
+      var ih = (im.naturalHeight && im.naturalWidth) ? Math.round(W * im.naturalHeight / im.naturalWidth) : H;
+      c2.drawImage(im, 0, 0, W, ih);
     };
     if (img.complete && img.naturalWidth) {
       paint(img);
@@ -1016,12 +1026,13 @@
   }
   function persist() {
     if (!cur()) return;
-    // نُخزّن بنفس دقة 1200×800
+    /* بنخزّن الورقة كلها بارتفاعها الحالي، مش نافذة ١٢٠٠×٨٠٠ */
+    var H = pageUnitsH();
     var tmp = document.createElement("canvas");
-    tmp.width = 1200; tmp.height = PH;
+    tmp.width = 1200; tmp.height = H;
     var x = tmp.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, PH);
-    x.drawImage(el.canvas, 0, 0, 1200, PH);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, H);
+    x.drawImage(el.canvas, 0, 0, 1200, H);
     S.pages[S.i] = tmp.toDataURL("image/png");
     autosave();
   }
@@ -2617,7 +2628,7 @@
     return out;
   }
   function pageRecord(i) {
-    return { img: S.pages[i] || null, els: pageEls(i) };
+    return { img: S.pages[i] || null, h: pageUnitsH(), els: pageEls(i) };
   }
   /* بيقرا صفحات v2 (كائنات فيها img و els) وصفحات v1 (نصوص صور) */
   function readPages(list) {
