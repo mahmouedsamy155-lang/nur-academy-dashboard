@@ -315,7 +315,7 @@
       var ul2 = ce("ul", "gpx-log");
       log.slice(0, 6).forEach(function (r) {
         var d = new Date(r.at);
-        ul2.appendChild(ce("li", "", toAr(r.pct) + "٪ — " + toAr(r.right) + "/" + toAr(r.total) + " · " + d.toLocaleDateString("ar-EG")));
+        ul2.appendChild(ce("li", "", toAr(r.pct) + "٪ — " + toAr(r.right) + "/" + toAr(r.total) + " · " + (function(x){var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];return x.getDate()+" "+M[x.getMonth()];})(d)));
       });
       card.appendChild(ul2);
     }

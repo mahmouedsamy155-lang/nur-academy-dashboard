@@ -33,14 +33,16 @@
       });
     });
   }
+  var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  /* أرقام لاتينية دايمًا في السجل والتواريخ — القاعدة: عربي بس جوه المصحف والتسميع وMP3 */
   function fmt(at) {
     if (!at) return "";
     var d = new Date(at);
     if (isNaN(d.getTime())) return String(at);
-    try {
-      return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " · " +
-        d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
-    } catch (e) { return d.toISOString().slice(0, 10); }
+    var h = d.getHours(), m = d.getMinutes();
+    var hh = h % 12; if (hh === 0) hh = 12;
+    var mm = (m < 10 ? "0" : "") + m;
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " · " + hh + ":" + mm + " " + (h < 12 ? "ص" : "م");
   }
   function iconFor(t) {
     if (/حضور/.test(t)) return "ح";
