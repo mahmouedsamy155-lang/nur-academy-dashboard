@@ -162,3 +162,4 @@ table td{vertical-align:middle}
 @media (max-width:639px){table:not(.nur-scards):not(.nur-acad) td,table:not(.nur-scards):not(.nur-acad) th{padding:.55rem .7rem!important}}
 div.overflow-x-auto:has(>table){-webkit-mask-image:linear-gradient(to left,#000 86%,transparent 100%);mask-image:linear-gradient(to left,#000 86%,transparent 100%)}
 @font-face{font-family:"NurZero";src:url("https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC5xLhLFw4Q.woff2") format("woff2");unicode-range:U+0660;size-adjust:70%;font-display:swap}
+
