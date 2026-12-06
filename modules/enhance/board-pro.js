@@ -2554,8 +2554,34 @@
   }
 
   /* ---------- حفظ/فتح/تلقائي ---------- */
+  /* عناصر الصفحة: الصورة المرسومة (طبقة احتياطية دايمًا موجودة) + أي عناصر
+     حقيقية فوقها (فيديو دلوقتي). الرسم لسه بيتحول صورة وقت الحفظ. */
+  var PAGE_W = 1200, PAGE_H = PH;
+  function pageEls(i) {
+    var out = [];
+    if (S.pages[i]) out.push({ t: "image", x: 0, y: 0, w: PAGE_W, h: PAGE_H });
+    (S.vids[i] || []).forEach(function (v) {
+      out.push({ t: "video", id: v.id, x: Math.round(v.x), y: Math.round(v.y), w: Math.round(v.w), h: Math.round(v.h) });
+    });
+    return out;
+  }
+  function pageRecord(i) {
+    return { img: S.pages[i] || null, els: pageEls(i) };
+  }
+  /* بيقرا صفحات v2 (كائنات فيها img و els) وصفحات v1 (نصوص صور) */
+  function readPages(list) {
+    var imgs = [], vids = {};
+    (list || []).forEach(function (p, i) {
+      if (typeof p === "string") { imgs.push(p); return; }
+      if (!p || typeof p !== "object") { imgs.push(null); return; }
+      imgs.push(p.img || null);
+      var vs = (p.els || []).filter(function (e) { return e && e.t === "video" && e.id; });
+      if (vs.length) vids[i] = vs.map(function (e) { return { id: e.id, x: e.x, y: e.y, w: e.w, h: e.h }; });
+    });
+    return { pages: imgs, vids: vids };
+  }
   function saveFile() {
-    var data = { v: 1, app: "noor-board", pages: S.pages };
+    var data = { v: 2, app: "noor-board", pages: S.pages.map(function (_, i) { return pageRecord(i); }) };
     var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
     var a = ce("a");
     a.href = URL.createObjectURL(blob);
@@ -2575,7 +2601,9 @@
         try {
           var d = JSON.parse(fr.result);
           if (!d || !d.pages || !d.pages.length) throw new Error("bad");
-          S.pages = d.pages.slice(0, MAX_PAGES);
+          var rd = readPages(d.pages);
+          S.pages = rd.pages.slice(0, MAX_PAGES).map(function (p) { return p || newPage(1200, PH); });
+          S.vids = rd.vids;
           S.pdfTags = S.pages.map(function () { return null; });
           S.i = 0; S.undo = []; S.redo = [];
           redraw(); label(); autosave();
@@ -2615,7 +2643,7 @@
     autoT = setTimeout(function () {
       autoT = null;
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, pages: S.pages, pdfTags: S.pdfTags, vids: S.vids, i: S.i }));
+        localStorage.setItem(LS_KEY, JSON.stringify({ v: 2, pages: S.pages.map(function (_, i) { return pageRecord(i); }), pdfTags: S.pdfTags, i: S.i }));
       } catch (e) {
         toast("تعذر الحفظ التلقائي (المساحة ممتلئة)");
       }
@@ -2627,10 +2655,11 @@
       if (raw) {
         var d = JSON.parse(raw);
         if (d && d.pages && d.pages.length) {
-          S.pages = d.pages.slice(0, MAX_PAGES);
+          var rd = readPages(d.pages);
+          S.pages = rd.pages.slice(0, MAX_PAGES).map(function (p) { return p || newPage(1200, PH); });
           S.pdfTags = (d.pdfTags || []).slice(0, MAX_PAGES);
           while (S.pdfTags.length < S.pages.length) S.pdfTags.push(null);
-          S.vids = d.vids || {};
+          S.vids = Object.keys(rd.vids).length ? rd.vids : (d.vids || {});
           S.i = Math.min(d.i || 0, S.pages.length - 1);
         }
       }
