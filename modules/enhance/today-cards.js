@@ -175,8 +175,8 @@
     var hs = document.querySelectorAll("h1,h2,h3,h4");
     for (var i = 0; i < hs.length; i++) {
       if ((hs[i].textContent || "").trim() === "جدول اليوم بالكامل") {
-        var card = hs[i];
-        for (var k = 0; k < 3; k++) card = card.parentElement || card;
+        /* الكارت نفسه، مش الحاوية اللي فيها أقرب حصة كمان */
+        var card = hs[i].closest("div.rounded-xl") || hs[i].parentElement;
         return card;
       }
     }
