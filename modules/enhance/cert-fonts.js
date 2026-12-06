@@ -141,6 +141,8 @@
 
     setInterval(function () { el.fab.classList.toggle("on", onCertPage()); }, 900);
 
+    window.addEventListener("hashchange", function () { if (el.wrap) el.wrap.classList.remove("on"); });
+
     current = localStorage.getItem(KEY) || "";
     if (current) { ensureFonts(); setTimeout(function () { apply(current); watch(); }, 800); }
   }
