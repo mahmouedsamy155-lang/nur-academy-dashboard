@@ -1,4 +1,4 @@
-const CACHE = "nur-v141";
+const CACHE = "nur-v142";
 const CORE = [
   "./",
   "./index.html",
@@ -29,6 +29,7 @@ const CORE = [
   "./apple-touch-icon.png",
   "./favicon-32.png",
   "./logo-hero.png",
+  "./modules/enhance/students-cards.js",
 ];
 
 self.addEventListener("install", (event) => {
