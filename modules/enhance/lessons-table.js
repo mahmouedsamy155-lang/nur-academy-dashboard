@@ -64,8 +64,19 @@
   }
   // القديم: حاضر · غائب · غياب بأجر · انتظار  (present / absent / absent_paid / pending)
   function attLabel(a) {
-    return { present: "حاضر", absent: "غائب", absent_paid: "غياب بأجر", paid_absent: "غياب بأجر", pending: "انتظار" }[a] || "—";
+    return { present: "حاضر", absent: "غائب", unpaid_absent: "غائب", absent_paid: "غياب باجر", paid_absent: "غياب باجر", pending: "انتظار", waiting: "انتظار" }[a] || "—";
   }
+  /* حالة الحضور بتتحفظ في نفس سجل الحصة (lessons:<id>) وبعدها بنعيد الرسم */
+  function setAtt(l, val) {
+    db().then(function (d) {
+      var tx = d.transaction("rows", "readwrite");
+      var rec = { key: "lessons:" + l.id, table: "lessons", value: l };
+      rec.value.attendance = val || "";
+      tx.objectStore("rows").put(rec);
+      tx.oncomplete = function () { l.attendance = val || ""; render(); };
+    });
+  }
+
   function calcLabel(c) { return c === "package" ? "بالباقة" : c === "free" ? "مجانية" : "بالساعة"; }
 
   function weekStart() {
@@ -108,6 +119,14 @@
     "#nur-lessons .lt-badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px}",
     "#nur-lessons .lt-badge.ok{background:#eaf5ec;color:#1f6b3a}",
     "#nur-lessons .lt-badge.mut{background:#f4f1ea;color:#7a7059}",
+    "#nur-lessons .lt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}",
+    "#nur-lessons .lt-title{font-size:18px;font-weight:700;color:#2b2419;margin:0}",
+    "#nur-lessons .lt-att{display:flex;align-items:center;gap:4px}",
+    "#nur-lessons .lt-attb{width:27px;height:27px;border-radius:999px;border:1px solid #e2d7bd;background:#fff;color:#8a7a55;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}",
+    "#nur-lessons .lt-attb svg{width:14px;height:14px}",
+    "#nur-lessons .lt-attb.on{background:#c9a227;border-color:#c9a227;color:#fff}",
+    "#nur-lessons .lt-attb.ok.on{background:#2f7d5b;border-color:#2f7d5b}",
+    "#nur-lessons .lt-attb.bad.on{background:#b4463a;border-color:#b4463a}",
     "#nur-lessons .lt-badge.gold{background:#f7f1e3;color:#7a5c14}",
     "#nur-lessons .lt-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
     "#nur-lessons .lt-note{margin:8px 0 0;font-size:11.5px;color:#7a7059}",
@@ -141,6 +160,10 @@
   var ICON = {
     pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    xmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-.9-1.7-1.5-3-1.5-1.9 0-3 .9-3 2s1.1 1.7 3 2 3 .9 3 2-1.1 2-3 2c-1.3 0-2.4-.6-3-1.5"/><path d="M12 6v12"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     calX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m17 22 5-5"/><path d="m17 17 5 5"/></svg>'
   };
 
@@ -298,6 +321,10 @@
     writing = true;
     root.innerHTML = "";
 
+    var hd = ce("div", "lt-hd");
+    hd.appendChild(ce("h3", "lt-title", "الحصص (" + num((S.lessons || []).length) + ")"));
+    root.appendChild(hd);
+
     var bar = ce("div", "lt-bar");
     var seg = ce("div", "lt-seg");
     [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["custom", "فترة مخصصة"]].forEach(function (p) {
@@ -344,11 +371,6 @@
     ss.onchange = function () { S.student = ss.value; render(); };
     bar.appendChild(ss);
 
-    var showAll = ce("button", "lt-btn", "إظهار الكل");
-    showAll.onclick = function () {
-      S.period = "all"; S.teacher = ""; S.student = ""; S.academy = ""; S.from = ""; S.to = ""; render();
-    };
-    bar.appendChild(showAll);
 
     var add = ce("button", "lt-btn pri", "حصة جديدة");
     add.onclick = function () {
@@ -406,9 +428,21 @@
         r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
         r.appendChild(ce("td", null, calcLabel(l.calc_method)));
         var tdA = ce("td");
-        var done = l.status === "done" || l.status === "completed";
-        var bd = ce("span", "lt-badge " + (done ? "ok" : "mut"), attLabel(l.attendance));
-        tdA.appendChild(bd); r.appendChild(tdA);
+        var wrapA = ce("div", "lt-att");
+        [["present", "حاضر", ICON.check, "ok"],
+         ["unpaid_absent", "غائب", ICON.xmark, "bad"],
+         ["paid_absent", "غياب باجر", ICON.cash, ""],
+         ["waiting", "انتظار", ICON.clock, ""]].forEach(function (o) {
+          var on = l.attendance === o[0];
+          var b = ce("button", "lt-attb" + (o[3] ? " " + o[3] : "") + (on ? " on" : ""));
+          b.innerHTML = o[2];
+          b.title = o[1];
+          b.setAttribute("aria-label", o[1]);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.onclick = function () { setAtt(l, on ? "" : o[0]); };
+          wrapA.appendChild(b);
+        });
+        tdA.appendChild(wrapA); r.appendChild(tdA);
         r.appendChild(ce("td", null, money(l.price)));
         var tdE = ce("td");
         var act = ce("div"); act.style.cssText = "display:flex;align-items:center;gap:4px";
@@ -466,7 +500,8 @@
   function sync() {
     if (writing) return;
     var h = location.hash || "";
-    var on = activeTab() === "الحصص" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
+    var acad = h.indexOf("#/academy") === 0;
+    var on = activeTab() === "الحصص" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0 || acad);
     S.acadMode = h.indexOf("#/academies") === 0;
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
@@ -477,12 +512,25 @@
       if (cand) origAdd = cand;
     }
     injectCSS();
-    Array.prototype.slice.call(pn.children).forEach(function (ch) {
-      hidden.push({ el: ch, disp: ch.style.display });
-      ch.style.display = "none";
-    });
-    root = ce("div"); root.id = "nur-lessons";
-    pn.appendChild(root);
+    if (acad) {
+      /* على #/academy شريط التابات جوّه نفس الحاوية، فبنخفي كارت الحصص بس وبنحط جدولنا مكانه */
+      var strip = pn.querySelector(".mb-3");
+      var host = strip ? strip.parentNode : pn;
+      var card = null;
+      Array.prototype.slice.call(host.children).forEach(function (ch) {
+        if (!card && ch !== strip && !ch.id) card = ch;
+      });
+      if (card) { hidden.push({ el: card, disp: card.style.display }); card.style.display = "none"; }
+      root = ce("div"); root.id = "nur-lessons";
+      host.appendChild(root);
+    } else {
+      Array.prototype.slice.call(pn.children).forEach(function (ch) {
+        hidden.push({ el: ch, disp: ch.style.display });
+        ch.style.display = "none";
+      });
+      root = ce("div"); root.id = "nur-lessons";
+      pn.appendChild(root);
+    }
     writing = true; root.innerHTML = ""; writing = false;
     load().then(render).catch(function () {});
   }
