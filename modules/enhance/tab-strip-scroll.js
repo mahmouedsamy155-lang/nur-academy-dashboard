@@ -33,17 +33,10 @@
   function center(tl) {
     var act = tl.querySelector('[aria-selected="true"]');
     if (!act) return;
-    var max = tl.scrollWidth - tl.clientWidth;
-    /* RTL: scrollLeft سالب في كروم، فبنحسب من الحرف */
-    var target = act.offsetLeft - (tl.clientWidth - act.offsetWidth) / 2;
+    var tr = act.getBoundingClientRect(), lr = tl.getBoundingClientRect();
+    var delta = (tr.left + tr.width / 2) - (lr.left + lr.width / 2);
     var rtl = getComputedStyle(tl).direction === "rtl";
-    var val = rtl ? -Math.max(0, Math.min(max, target - (tl.scrollWidth - tl.clientWidth) + (tl.scrollWidth - tl.clientWidth))) : target;
-    if (rtl) {
-      /* موضع التاب من اليمين */
-      var fromRight = tl.scrollWidth - act.offsetLeft - act.offsetWidth;
-      val = -Math.max(0, Math.min(max, fromRight - (tl.clientWidth - act.offsetWidth) / 2));
-    }
-    try { tl.scrollLeft = val; } catch (e) { }
+    tl.scrollLeft = tl.scrollLeft + (rtl ? -delta : delta);
     edges(tl);
   }
 
