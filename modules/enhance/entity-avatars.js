@@ -60,7 +60,7 @@
   var CSS = [
     ".nur-av{display:block!important;height:auto!important;flex-direction:column;grid-column:1/-1;margin:8px 0 6px;min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow:visible;border-bottom:1px dashed #e6dcc4;padding-bottom:10px;font-family:Cairo,system-ui,sans-serif;direction:rtl}",
     ".nur-av h4{margin:0 0 6px;font-size:12.5px;color:#7a5c14;font-weight:700}",
-    ".nur-av-pan{max-height:208px;overflow-y:auto;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff;scrollbar-width:thin}",
+    ".nur-av-sum{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #e2d7bd;border-radius:12px;background:#fff;cursor:pointer;font:inherit;text-align:right}.nur-av-sum .pic{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#f4efe2;display:grid;place-items:center;font-size:15px;color:#8a7f66;overflow:hidden}.nur-av-sum .pic img{width:100%;height:100%;object-fit:cover;display:block}.nur-av-sum .dot{width:22px;height:22px;border-radius:50%;border:2px solid #e2d7bd;flex:none;background:#f4efe2}.nur-av-sum .lbl{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#7a5c14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nur-av-sum .chev{flex:none;width:16px;height:16px;border-right:2px solid #a08c5b;border-bottom:2px solid #a08c5b;transform:rotate(45deg);transition:transform .15s;margin-top:-4px}.nur-av-body{display:none;margin-top:8px}.nur-av.nur-av-open .nur-av-body{display:block}.nur-av.nur-av-open .nur-av-sum .chev{transform:rotate(-135deg);margin-top:4px}.nur-av-pan{max-height:none;overflow:visible;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff;scrollbar-width:thin}",
     ".nur-av-fam{margin:0 0 12px}",
     ".nur-av-fam:last-child{margin-bottom:0}",
     ".nur-av-fam p{margin:0 0 4px;font-size:11.5px;font-weight:700;color:#8a7f66}",
@@ -133,15 +133,42 @@
     });
     box.appendChild(pal);
 
+    // صف مختصر: الصورة الحالية + اللون الحالي + سهم، واللوحة بتتفتح لما يتدوس عليه
+    var body = ce("div", "nur-av-body");
+    while (box.firstChild) body.appendChild(box.firstChild);
+    var sum = ce("button", "nur-av-sum");
+    sum.type = "button";
+    var pic = ce("span", "pic");
+    var dot = ce("span", "dot");
+    var lbl = ce("span", "lbl", "الصورة الرمزية واللون");
+    var chev = ce("span", "chev");
+    sum.appendChild(pic); sum.appendChild(dot); sum.appendChild(lbl); sum.appendChild(chev);
+    sum.onclick = function () { box.classList.toggle("nur-av-open"); refreshSum(); };
+    box.appendChild(sum);
+    box.appendChild(body);
+
+    function refreshSum() {
+      pic.innerHTML = "";
+      if (S.avatar) {
+        var im2 = ce("img"); im2.src = S.avatar; im2.alt = ""; pic.appendChild(im2);
+      } else {
+        pic.textContent = "؟";
+      }
+      dot.style.background = S.color || "#f4efe2";
+      dot.style.borderColor = S.color ? "#ffffff" : "#e2d7bd";
+    }
+
     function norm(p) { return String(p || "").replace(/^\.\//, ""); }
     function markAvatar() {
       tiles.forEach(function (b) { b.classList.toggle("on", !!S.avatar && norm(b.dataset.src) === norm(S.avatar)); });
+      if (typeof refreshSum === "function") refreshSum();
       var on = tiles.filter(function (b) { return b.classList.contains("on"); })[0];
       if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest" }); } catch (e) { } }
     }
     function markColor() {
       var t = (S.color || "").toLowerCase();
       Array.prototype.slice.call(pal.children).forEach(function (x) { x.classList.toggle("on", x.dataset.c === t); });
+      if (typeof refreshSum === "function") refreshSum();
     }
 
     // the original app renders its own colour field; ours replaces it, so hide theirs (same `color` field)
