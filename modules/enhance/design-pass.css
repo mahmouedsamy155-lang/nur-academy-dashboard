@@ -205,3 +205,8 @@ body.nur-modal .command-dock-action,body.nur-modal div.fixed.bottom-24.start-4{d
 [role="dialog"] div.flex.justify-end{position:sticky;bottom:0;z-index:6;margin-bottom:0;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 /* الأزرار العائمة متغطيش المحتوى: مساحة محفوظة تحت آخر كارت */
 main.app-main{padding-bottom:calc(11rem + env(safe-area-inset-bottom,0px))!important}
+
+/* الإعدادات: كان عمودين 176px+176px جوّه 358px فالكلام بيتزنق — عمود واحد على الموبايل */
+@media(max-width:640px){
+  .nur-filters{grid-template-columns:1fr!important}
+}
