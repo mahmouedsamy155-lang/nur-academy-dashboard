@@ -96,6 +96,9 @@
     ".bp-field select,.bp-field input{width:100%;margin-top:4px;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,.16);font-family:inherit;font-size:13px;background:#fff;color:#243024}",
     ".bp-row{display:flex;gap:8px}.bp-row>*{flex:1}",
     ".bp-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:12px}",
+    ".bp-legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}",
+    ".bp-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;border:1px solid rgba(0,0,0,.12);border-radius:999px;padding:3px 8px;background:#fff}",
+    ".bp-chip i{width:9px;height:9px;border-radius:999px;display:inline-block}",
     ".bp-toast{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#243024;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:1;transition:opacity .4s}",
     ".bp-toast.out{opacity:0}",
     ".bp-focus .bp-head,.bp-focus .bp-tools,.bp-focus .bp-foot{display:none}",
@@ -118,6 +121,8 @@
     head.appendChild(btn("إدراج صورة", "إدراج صورة من الجهاز", insertImage));
     head.appendChild(btn("حفظ ملف", "حفظ ملف السبورة (Ctrl+S)", saveFile));
     head.appendChild(btn("فتح ملف", "فتح ملف سبورة", openFile));
+    head.appendChild(btn("إدراج PDF", "إدراج صفحات من ملف PDF", insertPdf));
+    head.appendChild(btn("طباعة", "طباعة صفحات السبورة", printAll));
     el.btnGrid = btn("شبكة", "شبكة", function () { S.grid = !S.grid; sync(); });
     head.appendChild(el.btnGrid);
     el.btnDark = btn("وضع ليلي", "الوضع الليلي", function () { S.dark = !S.dark; sync(); });
@@ -406,6 +411,80 @@
     inp.click();
   }
 
+  /* ---------- طباعة ---------- */
+  function printAll() {
+    var w = window.open("", "_blank");
+    if (!w) return toast("المتصفح منع نافذة الطباعة");
+    var imgs = S.pages.map(function (src) {
+      return '<div style="page-break-after:always"><img src="' + src + '" style="width:100%;display:block"></div>';
+    }).join("");
+    w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>سبورة نور الدين</title>' +
+      '<style>@page{size:A4 landscape;margin:8mm}body{margin:0;background:#fff}img{width:100%}</style></head><body>' + imgs + '</body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function () { try { w.print(); } catch (e) {} }, 700);
+    toast("جاري تجهيز الطباعة");
+  }
+
+  /* ---------- إدراج PDF ---------- */
+  var pdfLib = null;
+  function loadPdfLib(cb) {
+    if (pdfLib) return cb(pdfLib);
+    if (window.pdfjsLib) { pdfLib = window.pdfjsLib; return cb(pdfLib); }
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+    sc.onload = function () {
+      if (!window.pdfjsLib) return toast("تعذر تحميل قارئ PDF");
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"; } catch (e) {}
+      pdfLib = window.pdfjsLib;
+      cb(pdfLib);
+    };
+    sc.onerror = function () { toast("تعذر تحميل قارئ PDF (محتاج إنترنت أول مرة)"); };
+    document.head.appendChild(sc);
+  }
+  function insertPdf() {
+    var inp = ce("input");
+    inp.type = "file"; inp.accept = "application/pdf";
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      toast("جاري قراءة الملف…");
+      loadPdfLib(function (lib) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          lib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (doc) {
+            var n = Math.min(doc.numPages, 10);
+            var chain = Promise.resolve();
+            for (var i = 1; i <= n; i++) {
+              (function (pg) {
+                chain = chain.then(function () {
+                  return doc.getPage(pg).then(function (page) {
+                    var vp = page.getViewport({ scale: 2 });
+                    var cv = document.createElement("canvas");
+                    cv.width = vp.width; cv.height = vp.height;
+                    page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function () {
+                      var img = cv.toDataURL("image/png");
+                      pushUndo();
+                      var dst = el.canvas, W = dst.width, H = dst.height;
+                      var ctx = dst.getContext("2d");
+                      var r = Math.min(W / vp.width, H / vp.height, 1);
+                      var w2 = vp.width * r, h2 = vp.height * r;
+                      ctx.drawImage(cv, (W - w2) / 2, (H - h2) / 2, w2, h2);
+                      persist();
+                    });
+                  });
+                });
+              })(i);
+            }
+            chain.then(function () { toast("تم إدراج " + n + " صفحة من PDF"); });
+          }).catch(function () { toast("تعذر قراءة ملف PDF"); });
+        };
+        fr.readAsArrayBuffer(f);
+      });
+    });
+    inp.click();
+  }
+
   /* ---------- القرآن ---------- */
   function loadSurahs(cb) {
     if (surahs) return cb(surahs);
@@ -448,6 +527,14 @@
     var span = ce("span", "", " تلوين أحكام التجويد");
     fT.appendChild(chk); fT.appendChild(span);
     card.appendChild(fT);
+    var lg = ce("div", "bp-legend");
+    TAJ.forEach(function (r) {
+      var chip = ce("span", "bp-chip");
+      var dot = ce("i"); dot.style.background = r.c;
+      chip.appendChild(dot); chip.appendChild(document.createTextNode(r.n));
+      lg.appendChild(chip);
+    });
+    card.appendChild(lg);
 
     var fSz = ce("label", "bp-field", "حجم الخط");
     var rng = ce("input"); rng.type = "range"; rng.min = 26; rng.max = 72; rng.value = 40;
@@ -486,17 +573,26 @@
   }
 
   var TAJ = [
-    { re: /[\u064B-\u0652]*[\u0646\u0645]\u0651/, color: "#c0392b" },        // غنة (نّ / مّ)
-    { re: /[\u0642\u0637\u0628\u062c\u062f]\u0652/, color: "#2c5aa0" },       // قلقلة
-    { re: /[\u0627\u0648\u064a]\u0653/, color: "#2f6f4f" },                   // مد (آ / أومد)
-    { re: /[\u0646\u0645]\u0652\s*[\u064a\u0631\u0645\u0644\u0648\u0646]/, color: "#8e44ad" }, // إدغام
-    { re: /\u0645\u0651/, color: "#c0392b" }                                  // مّ
+    { n: "غنة (نّ / مّ)", re: /[\u064B-\u0652]*[\u0646\u0645]\u0651/, c: "#c0392b" },
+    { n: "قلقلة (ق ط ب ج د)", re: /[\u0642\u0637\u0628\u062c\u062f]\u0652/, c: "#2c5aa0" },
+    { n: "مد (آ / و / ي)", re: /[\u0627\u0648\u064a]\u0653/, c: "#2f6f4f" },
+    { n: "إدغام (ن ساكنة)", re: /[\u0646\u0645]\u0652\s*[\u064a\u0631\u0645\u0644\u0648\u0646]/, c: "#8e44ad" },
+    { n: "ميم مشددة", re: /\u0645\u0651/, c: "#c0392b" },
+    { n: "إخفاء شفوي (م قبل ب)", re: /\u0645\u0652\s*\u0628/, c: "#1f7a8c" },
+    { n: "إقلاب (ن قبل ب)", re: /\u0646\u0652\s*\u0628/, c: "#d97706" },
+    { n: "إظهار (ن قبل حروف الحلق)", re: /\u0646\u0652\s*[\u0621\u0647\u0639\u062d\u063a\u062e]/, c: "#4d7c0f" },
+    { n: "إدغام بغنة (ن قبل ي ن م و)", re: /\u0646\u0652\s*[\u064a\u0646\u0645\u0648]/, c: "#7c3aed" },
+    { n: "مد لازم", re: /[\u0627\u0648\u064a]\u0651/, c: "#0f766e" },
+    { n: "مد عارض للسكون", re: /\u0627[\u064b\u064c]?$/, c: "#b45309" },
+    { n: "لام شمسية", re: /\u0627\u0644[\u062a\u062b\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0644\u0646]/, c: "#9d174d" },
+    { n: "لام قمرية", re: /\u0627\u0644[\u0621\u0628\u062c\u062d\u062e\u0639\u063a\u0641\u0642\u0643\u0645\u0647\u0648\u064a]/, c: "#1e40af" },
+    { n: "تفخيم (خ ص ض غ ط ظ ق)", re: /[\u062e\u0635\u0636\u063a\u0637\u0638\u0642]/, c: "#57534e" }
   ];
   function toAr(n) {
     return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
   }
   function tajColor(w) {
-    for (var i = 0; i < TAJ.length; i++) if (TAJ[i].re.test(w)) return TAJ[i].color;
+    for (var i = 0; i < TAJ.length; i++) if (TAJ[i].re.test(w)) return TAJ[i].c;
     return "#243024";
   }
 

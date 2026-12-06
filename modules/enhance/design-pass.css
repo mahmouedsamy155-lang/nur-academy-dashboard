@@ -154,7 +154,6 @@ div.fixed[class*="z-[100]"]{inset-inline:auto!important;left:50%!important;right
 button.command-dock-action{inset-inline-end:-14px!important;inset-inline-start:auto!important;width:44px!important}
 table.nur-scards.nur-strip tbody{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12%);mask-image:linear-gradient(to right,transparent 0,#000 12%);padding-inline-end:14%!important}
 table.nur-scards.nur-strip tr{flex:0 0 82%!important;min-width:82%}
-@font-face{font-family:"NurZero";src:url("../fonts/zero.woff2") format("woff2");unicode-range:U+0660;size-adjust:140%;font-display:swap}
 :root{--font-sans:"NurZero","Tajawal","Cairo",system-ui,sans-serif}
 button.command-dock-action{place-items:center end!important;padding:0 8px 0 0!important}
 button.command-dock-action{inset-inline-end:6px!important;place-items:center!important;padding:0!important}
@@ -162,3 +161,4 @@ button.command-dock-action{inset-inline-end:6px!important;place-items:center!imp
 table td{vertical-align:middle}
 @media (max-width:639px){table:not(.nur-scards):not(.nur-acad) td,table:not(.nur-scards):not(.nur-acad) th{padding:.55rem .7rem!important}}
 div.overflow-x-auto:has(>table){-webkit-mask-image:linear-gradient(to left,#000 86%,transparent 100%);mask-image:linear-gradient(to left,#000 86%,transparent 100%)}
+@font-face{font-family:"NurZero";src:url("https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC5xLhLFw4Q.woff2") format("woff2");unicode-range:U+0660;size-adjust:70%;font-display:swap}
