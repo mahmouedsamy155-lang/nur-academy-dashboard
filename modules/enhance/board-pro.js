@@ -19,6 +19,7 @@
   var S = {
     pages: [],
     pdfTags: [],
+    vids: {},
     i: 0,
     color: "#2B2B2B",
     width: 3,
@@ -105,6 +106,8 @@
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
+    ".bp-vids{position:absolute;inset:0;pointer-events:none}",
+    ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
     ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
     ".bp-pdfname{max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
@@ -370,6 +373,7 @@
 
     var addM = menu("plus", "الإضافات", [
       ["إدراج صورة من الجهاز", insertImage],
+      ["إدراج فيديو من الجهاز", insertVideo],
       ["إضافة ملف PDF", insertPdf],
       ["إدراج صفحة من القرآن الكريم", openQuranPage],
       ["إدراج آيات", openQuran]
@@ -424,6 +428,8 @@
     var canvas = ce("canvas", "bp-canvas");
     el.canvas = canvas;
     stage.appendChild(canvas);
+    el.vids = ce("div", "bp-vids");
+    stage.appendChild(el.vids);
     root.appendChild(stage);
 
     var foot = ce("div", "bp-foot");
@@ -451,6 +457,7 @@
     barLoad();
     applyBar();
     sync();
+    renderVideos();
   }
 
   /* ---------- إظهار/إخفاء ---------- */
@@ -502,6 +509,7 @@
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
     el.canvas.height = Math.round(h * (window.devicePixelRatio || 1));
     redraw();
+    renderVideos();
   }
   var imgCache = {};
   function getImg(src) {
@@ -567,6 +575,7 @@
   function label() {
     el.pageLabel.textContent = toAr(S.i + 1) + " / " + toAr(S.pages.length);
     renderPdfBar();
+    renderVideos();
   }
 
   /* ---------- الرسم ---------- */
@@ -934,6 +943,75 @@
           }).catch(function () { toast("تعذر فتح ملف PDF — تأكد أن الملف سليم وغير محمي بكلمة مرور"); });
         };
         fr.readAsArrayBuffer(f);
+      });
+    });
+    inp.click();
+  }
+
+  /* ---------- فيديو: عنصر حي فوق الصفحة، زي القديم ---------- */
+  var VDB = null;
+  function vdb(cb) {
+    if (VDB) return cb(VDB);
+    var rq = indexedDB.open("nurboard-videos", 1);
+    rq.onupgradeneeded = function () { rq.result.createObjectStore("v"); };
+    rq.onsuccess = function () { VDB = rq.result; cb(VDB); };
+    rq.onerror = function () { toast("تعذر حفظ الفيديو على الجهاز"); };
+  }
+  function vPut(id, blob, cb) {
+    vdb(function (db) {
+      var tx = db.transaction("v", "readwrite");
+      tx.objectStore("v").put(blob, id);
+      tx.oncomplete = function () { if (cb) cb(); };
+      tx.onerror = function () { toast("تعذر حفظ الفيديو على الجهاز"); };
+    });
+  }
+  function vGet(id, cb) {
+    vdb(function (db) {
+      var r = db.transaction("v", "readonly").objectStore("v").get(id);
+      r.onsuccess = function () { cb(r.result || null); };
+      r.onerror = function () { cb(null); };
+    });
+  }
+  function renderVideos() {
+    if (!el.vids) return;
+    el.vids.innerHTML = "";
+    var list = S.vids[S.i] || [];
+    var cw = el.canvas.clientWidth || 1, chh = el.canvas.clientHeight || 1;
+    list.forEach(function (v) {
+      var vid = document.createElement("video");
+      vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+      vGet(v.id, function (blob) {
+        if (!blob) return;
+        vid.src = URL.createObjectURL(blob);
+      });
+      vid.style.left = (v.x / 1200 * cw) + "px";
+      vid.style.top = (v.y / PH * chh) + "px";
+      vid.style.width = (v.w / 1200 * cw) + "px";
+      vid.style.height = (v.h / PH * chh) + "px";
+      el.vids.appendChild(vid);
+    });
+  }
+  function insertVideo() {
+    var inp = ce("input");
+    inp.type = "file"; inp.accept = "video/*";
+    inp.style.position = "fixed"; inp.style.left = "-9999px"; inp.style.top = "0";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var id = "v" + Date.now();
+      vPut(id, f, function () {
+        var cw = el.canvas.clientWidth || window.innerWidth;
+        var scale = 1200 / cw;
+        var w = Math.min(480, cw * 0.7) * scale;
+        var h = w * 9 / 16;
+        var x0 = Math.round(railInset() * scale);
+        var x = x0 + (1200 - x0 - w) / 2;
+        var y = Math.max(8 * scale, (PH - h) / 2);
+        if (!S.vids[S.i]) S.vids[S.i] = [];
+        S.vids[S.i].push({ id: id, x: x, y: y, w: w, h: h });
+        renderVideos(); autosave();
+        toast("تم إدراج الفيديو");
       });
     });
     inp.click();
@@ -1461,7 +1539,7 @@
     autoT = setTimeout(function () {
       autoT = null;
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, pages: S.pages, pdfTags: S.pdfTags, i: S.i }));
+        localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, pages: S.pages, pdfTags: S.pdfTags, vids: S.vids, i: S.i }));
       } catch (e) {
         toast("تعذر الحفظ التلقائي (المساحة ممتلئة)");
       }
@@ -1476,6 +1554,7 @@
           S.pages = d.pages.slice(0, MAX_PAGES);
           S.pdfTags = (d.pdfTags || []).slice(0, MAX_PAGES);
           while (S.pdfTags.length < S.pages.length) S.pdfTags.push(null);
+          S.vids = d.vids || {};
           S.i = Math.min(d.i || 0, S.pages.length - 1);
         }
       }
