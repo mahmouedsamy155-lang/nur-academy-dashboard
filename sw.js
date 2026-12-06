@@ -1,4 +1,4 @@
-const CACHE = "nur-v118";
+const CACHE = "nur-v120";
 const CORE = [
   "./",
   "./index.html",
@@ -9,6 +9,16 @@ const CORE = [
   "./app-quran.js",
   "./app-cert.js",
   "./app.css",
+  "./app-AddStudent.js",
+  "./app-QuranTool.js",
+  "./app-AyatMp3.js",
+  "./app-FollowBook.js",
+  "./app-FollowUp.js",
+  "./app-Games.js",
+  "./app-Links.js",
+  "./app-Tasmi.js",
+  "./app-VideoMaker.js",
+  "./app-quranData.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
@@ -74,7 +84,7 @@ async function networkFirst(request) {
        <body style="font-family:system-ui;padding:24px;text-align:center">
        <h2>لا يوجد اتصال بالإنترنت</h2>
        <p>افتح التطبيق مرة واحدة مع اتصال حتى يعمل بعدها بدون إنترنت.</p>
-       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #B78A2E;background:#B78A2E;color:#fff">إعادة المحاولة</button>
+       <button onclick="location.reload()" style="padding:10px 18px;border-radius:10px;border:1px solid #C9A227;background:#C9A227;color:#fff">إعادة المحاولة</button>
        </body></html>`,
       { headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
