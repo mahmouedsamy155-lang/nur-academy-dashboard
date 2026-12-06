@@ -633,14 +633,7 @@
 
     // القديم: شريط تحت الجدول — إجمالي عدد الحصص · إجمالي الدقائق · إجمالي الوقت
     var totalMin = rows.reduce(function (a, l) { return a + (Number(l.duration_min) || 0); }, 0);
-    var sum = ce("div", "lt-sum");
-    [["إجمالي عدد الحصص", num(rows.length)], ["إجمالي الدقائق", num(totalMin) + " دقيقة"], ["إجمالي الوقت", hhmm(totalMin)]].forEach(function (p) {
-      var c = ce("div");
-      var t = ce("p", "lt-sum-l", p[0]);
-      var v = ce("p", "lt-sum-v", p[1]);
-      c.appendChild(t); c.appendChild(v); sum.appendChild(c);
-    });
-    root.appendChild(sum);
+    /* بطاقة الإجماليات الذهبية كانت إضافة منّا؛ التطبيق القديم ما فيهاش — اتشالت */
 
     root.appendChild(ce("p", "lt-note", "الحصص المتكررة تُعرض تلقائيًا في كل أيامها، ويمكن تعديل حالة الحضور لكل يوم على حدة."));
     writing = false;
