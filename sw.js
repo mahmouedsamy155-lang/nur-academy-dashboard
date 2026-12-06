@@ -1,4 +1,4 @@
-const CACHE = "nur-v188";
+const CACHE = "nur-v189";
 const CORE = [
   "./",
   "./index.html",
@@ -40,6 +40,7 @@ const CORE = [
   "./modules/enhance/ui-guards.js",
   "./modules/enhance/images-lib.js",
   "./modules/enhance/academy-templates.js",
+  "./modules/enhance/lessons-table.js",
 ];
 
 self.addEventListener("install", (event) => {
