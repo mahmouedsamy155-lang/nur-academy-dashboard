@@ -15,7 +15,9 @@
     ".nur-hd-act>button,.nur-hd-act>div>button{flex:none!important}",
     ".nur-ic2{font-size:0!important;gap:0!important;padding:0!important;min-width:34px!important;width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;line-height:0!important}",
     ".nur-ic2 svg{width:17px!important;height:17px!important;margin:0!important}",
-    ".nur-add2{font-size:11.5px!important;padding:0 10px!important;height:34px!important;min-height:34px!important;white-space:nowrap!important}"
+    ".nur-add2{font-size:11.5px!important;padding:0 10px!important;height:34px!important;min-height:34px!important;white-space:nowrap!important}",
+    ".nur-hd-order{width:100%!important;flex:none!important;margin:0!important}",
+    "[data-slot=avatar]{line-height:1!important;font-size:13px!important;padding-bottom:1px;font-weight:700}"
   ].join("\n");
 
   function injectCss() {
@@ -85,6 +87,14 @@
       if (addBtn && addBtn.parentNode && addBtn.parentNode.firstElementChild !== addBtn) {
         addBtn.parentNode.insertBefore(addBtn, addBtn.parentNode.firstElementChild);
       }
+      /* ترتيب الطلاب: سطر لوحده تحت العنوان بعرض الكارت، مش مزنوق جنب زر الإضافة */
+      var order = div.querySelector('[role=combobox]');
+      if (order && order.parentNode !== div) {
+        order.classList.add("nur-hd-order");
+        div.insertBefore(order, div.querySelector("h1,h2,h3,h4").nextSibling);
+      } else if (order) {
+        order.classList.add("nur-hd-order");
+      }
       var bs = div.querySelectorAll("button");
       for (var b = 0; b < bs.length; b++) {
         var t = txt(bs[b]);
@@ -96,7 +106,23 @@
     }
   }
 
-  function run() { injectCss(); fixHeaders(); }
+  /* الأفاتار: «الشيخ عبد الله» أول حرف فيه «ا» اللي بتطلع شرطة، فبنشيل «ال» التعريف */
+  function fixAvatars() {
+    var avs = document.querySelectorAll("[data-slot=avatar]");
+    for (var i = 0; i < avs.length; i++) {
+      var av = avs[i];
+      var host = av.parentNode;
+      if (!host) continue;
+      var name = (host.textContent || "").replace((av.textContent || ""), "").trim();
+      if (!name) name = (host.textContent || "").trim();
+      var core = name.replace(/^ال/, "").replace(/^ا/, "أ").trim();
+      var letter = core.charAt(0);
+      if (!letter) continue;
+      if (av.textContent !== letter) av.textContent = letter;
+    }
+  }
+
+  function run() { injectCss(); fixHeaders(); fixAvatars(); }
 
   var t = null;
   function schedule() { clearTimeout(t); t = setTimeout(run, 80); }
