@@ -32,6 +32,45 @@
 
   var ADD = /^(طالب|معلم|أكاديمية|شيخ)\s+(جديد|جديدة)$/;
 
+  /* بند ٣٨: زر الإضافة يتبع التبويب المختار في الكارت */
+  var BY_TAB = {
+    "الطلاب": { label: "طالب جديد", route: null, target: null },
+    "المعلمون": { label: "معلم جديد", route: "#/noor", target: "معلم جديد" },
+    "الأكاديميات": { label: "أكاديمية جديدة", route: "#/academies", target: "أكاديمية جديدة" }
+  };
+
+  function activeTab(card) {
+    var tabs = card.querySelectorAll("button[role=tab],button[aria-selected]");
+    for (var i = 0; i < tabs.length; i++) {
+      var t = (tabs[i].textContent || "").trim();
+      var on = tabs[i].getAttribute("aria-selected") === "true" || tabs[i].getAttribute("data-state") === "active";
+      if (on && BY_TAB[t]) return t;
+    }
+    return "الطلاب";
+  }
+
+  function clickByText(label) {
+    var bs = document.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) {
+      if ((bs[i].textContent || "").trim() === label) { bs[i].click(); return true; }
+    }
+    return false;
+  }
+
+  function wireAdd(btn, card) {
+    if (btn.getAttribute("data-nur-wired") === "1") return;
+    btn.setAttribute("data-nur-wired", "1");
+    btn.addEventListener("click", function (ev) {
+      var tab = activeTab(card);
+      var cfg = BY_TAB[tab] || BY_TAB["الطلاب"];
+      if (tab === "الطلاب") return; /* السلوك الأصلي: نموذج طالب جديد */
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (cfg.route) location.hash = cfg.route;
+      if (cfg.target) setTimeout(function () { clickByText(cfg.target); }, 600);
+    }, true);
+  }
+
   function run() {
     var t = null, els = document.querySelectorAll(".home-page *");
     for (var i = 0; i < els.length; i++) {
@@ -55,6 +94,17 @@
       while (b.firstChild) b.removeChild(b.firstChild);
       b.appendChild(plusSvg());
       b.classList.add("nur-ico-add");
+      wireAdd(b, card);
+    }
+    /* الليبل يتبع التبويب */
+    var tab = activeTab(card);
+    var cfg = BY_TAB[tab];
+    var addBtn = card.querySelector(".nur-ico-add");
+    if (cfg && addBtn) {
+      if (addBtn.getAttribute("aria-label") !== cfg.label) {
+        addBtn.setAttribute("aria-label", cfg.label);
+        addBtn.setAttribute("title", cfg.label);
+      }
     }
   }
 
