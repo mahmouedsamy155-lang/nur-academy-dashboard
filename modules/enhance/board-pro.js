@@ -100,6 +100,10 @@
     ".bp-toggle::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .18s}",
     ".bp-toggle.on{background:#B78A2E}",
     ".bp-toggle.on::after{inset-inline-start:21px}",
+    ".bp-preview{margin:8px 0;border:1px solid rgba(0,0,0,.16);border-radius:12px;overflow:auto;max-height:50dvh;background:#fff;flex:0 0 auto}",
+    ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
+    ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
+    ".bp-pagebar .bp-btn:disabled{opacity:.45}",
     ".bp-legend{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}",
     ".bp-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:3px 8px;font-size:11.5px;background:#fff}",
     ".bp-chip i{width:8px;height:8px;border-radius:999px;display:block;flex:none}",
@@ -332,6 +336,7 @@
     var addM = menu("plus", "الإضافات", [
       ["إدراج صورة من الجهاز", insertImage],
       ["إضافة ملف PDF", insertPdf],
+      ["إدراج صفحة من القرآن الكريم", openQuranPage],
       ["إدراج آيات", openQuran]
     ]);
     addM.querySelector("summary").classList.add("accent");
@@ -1073,6 +1078,182 @@
       img.onerror = function () { toast("تعذر رسم الآيات"); };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     });
+  }
+
+  function placeBlockImage(img, srcW, srcH) {
+    S.v++;
+    var dpr = window.devicePixelRatio || 1;
+    var railW = 0;
+    if ((S.bar.dock === "left" || S.bar.dock === "right") && el.tools && !S.bar.hidden) {
+      railW = Math.round((el.tools.offsetWidth + 16) * dpr);
+    }
+    var avail = Math.max(240, el.canvas.width - railW);
+    var x0 = S.bar.dock === "left" ? railW : 0;
+    var scale = avail / srcW;
+    var dh = srcH * scale;
+    var drawn = 0, first = true;
+    while (drawn < dh) {
+      if (!first) { persist(); addPage(); }
+      first = false;
+      var ctx2 = el.canvas.getContext("2d");
+      var sliceH = Math.min(dh - drawn, el.canvas.height);
+      var sH = sliceH / scale;
+      ctx2.drawImage(img, 0, drawn / scale, srcW, sH, x0, drawn === 0 ? 6 : 0, avail, sliceH);
+      drawn += sliceH;
+    }
+    persist();
+    label();
+    if (el.stage) el.stage.scrollTop = 0;
+  }
+  /* أي بلوك HTML (صفحة مصحف) يترسم صورة واحدة بنفس مقاسات القديم */
+  function insertHtmlBlock(html, cssW, cssH, fs, lh, pad, done) {
+    var fontCss2 = "font-family:'Amiri Quran',Amiri,serif;font-size:" + fs + "px;line-height:" + lh;
+    var h = Math.ceil(cssH) + 8;
+    loadAmiri(function (b64) {
+      var fontCss = b64
+        ? '<style>@font-face{font-family:Amiri;src:url(data:font/woff2;base64,' + b64 + ') format("woff2")}</style>'
+        : "";
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + cssW + '" height="' + h + '">' +
+        '<foreignObject x="0" y="0" width="' + cssW + '" height="' + h + '">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:' + cssW + "px;padding:" + pad + "px;box-sizing:border-box;" + fontCss2 +
+        ';color:#111111;text-align:justify;text-align-last:start;background:#ffffff">' + fontCss + html + "</div></foreignObject></svg>";
+      var img = new Image();
+      img.onload = function () { placeBlockImage(img, cssW, h); if (done) done(); };
+      img.onerror = function () { toast("تعذر إدراج الصفحة"); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+
+  /* ---------- إدراج صفحة من القرآن (نص، مش صورة) ---------- */
+  var PAGES = null, PAGE_FS = 52, PAGE_W = 1200;
+  function loadPages(cb) {
+    if (PAGES) return cb(PAGES);
+    fetch("./quran-pages.json").then(function (r) { return r.json(); }).then(function (d) {
+      PAGES = d; cb(d);
+    }).catch(function () { toast("تعذر تحميل فهرس الصفحات"); });
+  }
+  function pageAyahs(page, cb) {
+    loadSurahs(function (list) {
+      loadPages(function (map) {
+        var segs = map[String(page)] || [];
+        var out = [];
+        segs.forEach(function (sg) {
+          var s = null;
+          for (var i = 0; i < list.length; i++) if (list[i].n === sg[0]) { s = list[i]; break; }
+          if (!s) return;
+          for (var a = sg[1]; a <= sg[2]; a++) out.push({ surah: s.n, name: s.name, n: a, text: s.ayahs[a - 1] || "" });
+        });
+        cb(out);
+      });
+    });
+  }
+  var BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+  /* زي MushafText في القديم: اسم السورة في سطر، البسملة في سطر، ورقم الآية ﴿N﴾ */
+  function mushafHtml(ayahs, page) {
+    var out = "";
+    ayahs.forEach(function (a) {
+      if (a.n === 1) {
+        out += '<div style="margin:8px 0;border:1px solid rgba(183,138,46,.45);background:rgba(183,138,46,.10);border-radius:10px;padding:6px;text-align:center;text-align-last:center;font-size:40px;font-weight:700;color:#8a6d2f">' +
+          escXml(a.name) + "</div>";
+      }
+      var t = String(a.text).replace(/^\ufeff/, "");
+      var hasB = a.n === 1 && a.surah !== 1 && a.surah !== 9 && t.indexOf(BASMALA) === 0;
+      if (hasB) {
+        out += '<div style="text-align:center">' + escXml(BASMALA) + "</div>";
+        t = t.slice(BASMALA.length).trim();
+      }
+      out += escXml(t) + ' <span style="color:#B78A2E">﴿' + toAr(a.n) + "﴾</span> ";
+    });
+    if (page) out += '<p style="margin:10px 0 0;text-align:center;text-align-last:center;font-size:28px;font-weight:700">صفحة ' + toAr(page) + "</p>";
+    return out;
+  }
+  function openQuranPage() {
+    var m = el.modal;
+    m.innerHTML = "";
+    var card = ce("div", "bp-card");
+    card.appendChild(ce("h3", "", "إدراج صفحة من القرآن الكريم"));
+
+    var top = ce("div", "bp-row");
+    var fS = ce("label", "bp-field", "السورة");
+    var sel = ce("select");
+    sel.innerHTML = "<option>جارٍ التحميل…</option>";
+    fS.appendChild(sel);
+    top.appendChild(fS);
+    var fP = ce("label", "bp-field", "رقم الصفحة");
+    var inP = ce("input");
+    inP.type = "number"; inP.min = 1; inP.max = 604; inP.value = 1;
+    inP.setAttribute("aria-label", "رقم الصفحة");
+    fP.appendChild(inP);
+    top.appendChild(fP);
+    card.appendChild(top);
+
+    var prevBox = ce("div", "bp-preview");
+    var block = ce("div", "bp-mushaf");
+    block.setAttribute("dir", "rtl");
+    prevBox.appendChild(block);
+    card.appendChild(prevBox);
+
+    var acts = ce("div", "bp-pagebar");
+    var bPrev = btn("السابقة", "الصفحة السابقة", function () { goPage(page - 1); });
+    var bNext = btn("التالية", "الصفحة التالية", function () { goPage(page + 1); });
+    var bIns = btn("إدراج الصفحة", "إدراج الصفحة في السبورة", function () {
+      if (!block.innerHTML) return;
+      insertHtmlBlock(block.innerHTML, PAGE_W, Math.ceil(block.offsetHeight), PAGE_FS, 1.9, 32, function () {
+        m.classList.remove("on");
+        toast("تم إدراج صفحة " + toAr(page));
+      });
+    });
+    acts.appendChild(bNext);
+    acts.appendChild(bIns);
+    acts.appendChild(bPrev);
+    card.appendChild(acts);
+
+    m.appendChild(card);
+    m.classList.add("on");
+
+    var page = 1;
+    function render() {
+      inP.value = page;
+      bPrev.disabled = page <= 1;
+      bNext.disabled = page >= 604;
+      pageAyahs(page, function (list) {
+        block.innerHTML = list.length ? mushafHtml(list, page) : '<p style="text-align:center">لا توجد آيات</p>';
+        bIns.disabled = !list.length;
+        fitPreview();
+      });
+    }
+    function fitPreview() {
+      var k = Math.min(1, (prevBox.clientWidth - 2) / PAGE_W);
+      block.style.width = PAGE_W + "px";
+      block.style.transformOrigin = "top right";
+      block.style.transform = "scale(" + k + ")";
+      var need = Math.ceil(block.offsetHeight * k) + 2, cap = Math.round(window.innerHeight * 0.5);
+      prevBox.style.minHeight = "";
+      prevBox.style.height = Math.min(need, cap) + "px";
+      prevBox.style.overflowY = need > cap ? "auto" : "hidden";
+    }
+    function goPage(n) { page = Math.min(604, Math.max(1, n)); render(); }
+    inP.addEventListener("change", function () { goPage(Number(inP.value) || 1); });
+    loadSurahs(function (list) {
+      sel.innerHTML = '<option value="">السورة</option>';
+      list.forEach(function (s) {
+        var o = ce("option", "", toAr(s.n) + ". " + s.name);
+        o.value = String(s.n);
+        sel.appendChild(o);
+      });
+    });
+    /* اختيار السورة ينقل لأول صفحة فيها — نفس القديم */
+    sel.addEventListener("change", function () {
+      var sn = Number(sel.value);
+      if (!sn) return;
+      loadPages(function (map) {
+        for (var p = 1; p <= 604; p++) {
+          var segs = map[String(p)] || [];
+          for (var i = 0; i < segs.length; i++) if (segs[i][0] === sn) { goPage(p); return; }
+        }
+      });
+    });
+    render();
   }
 
   /* ---------- حفظ/فتح/تلقائي ---------- */
