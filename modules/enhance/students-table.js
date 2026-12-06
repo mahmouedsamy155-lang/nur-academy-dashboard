@@ -316,6 +316,28 @@
     var b = document.querySelector('button[aria-selected="true"]');
     return b ? (b.textContent || "").trim() : "";
   }
+
+  /* بنخفي محتوى الشاشة ونسيب شريط التابات ظاهر: لو التاب ليست جوّه الكارت،
+     بنخفي إخواتها جوّه الكارت مش الكارت كله (وإلا المحتوى الأصلي بيفضل ظاهر تحت بتاعنا). */
+  function hideContent(pn, hidden) {
+    var tl = pn.querySelector('[role="tablist"]');
+    var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
+    var targets = [];
+    Array.prototype.slice.call(pn.children).forEach(function (ch) {
+      if (keep && (ch === keep || ch.contains(keep))) {
+        Array.prototype.slice.call(ch.children).forEach(function (sib) {
+          if (sib === keep || sib.contains(keep)) return;
+          if (getComputedStyle(sib).display === "none") return;
+          targets.push(sib);
+        });
+      } else {
+        if (getComputedStyle(ch).display === "none") return;
+        targets.push(ch);
+      }
+    });
+    targets.forEach(function (t) { hidden.push({ el: t, disp: t.style.display }); t.style.display = "none"; });
+  }
+
   function restore() {
     hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = (h.disp === "none" ? "" : h.disp); });
     hidden = [];
@@ -339,14 +361,7 @@
       if (c) origAdd = c;
     }
     injectCSS();
-    var tl = pn.querySelector('[role="tablist"]');
-    var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
-    Array.prototype.slice.call(pn.children).forEach(function (ch) {
-      if (keep && (ch === keep || ch.contains(keep))) return;
-      if (getComputedStyle(ch).display === "none") return;
-      hidden.push({ el: ch, disp: ch.style.display });
-      ch.style.display = "none";
-    });
+    hideContent(pn, hidden);
     root = ce("div"); root.id = "nur-students";
     pn.appendChild(root);
     writing = true; root.innerHTML = ""; writing = false;
