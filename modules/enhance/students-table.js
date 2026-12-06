@@ -41,6 +41,12 @@
     return num(Number(p[2])) + " " + months[Number(p[1]) - 1] + " " + num(p[0]);
   }
   function ph(v) { return v ? num(String(v)) : "—"; }
+  /* خانة اسم الطالب — كانت منادية على دالة مش موجودة، فكانت الصفوف بتفشل ومبتترسمش */
+  function nameCell(s) {
+    var td = ce("td", "st-name");
+    td.textContent = (s && s.name) || "—";
+    return td;
+  }
 
   var CSS = [
     "#nur-students{font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2b2419}",
@@ -54,7 +60,7 @@
     "#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
     "#nur-students td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-students tr:last-child td{border-bottom:0}",
-    "#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
+    "#nur-students th::before,#nur-students td::before{content:none!important;display:none!important}","#nur-students .st-name{font-weight:700;color:#2b2419}","#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
     "#nur-students .st-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}"
   ].join("");
 
