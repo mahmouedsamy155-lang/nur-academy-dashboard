@@ -130,9 +130,9 @@
     "#nur-lessons .lt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
     "#nur-lessons .lt-fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}",
     "#nur-lessons .lt-fsel select{width:100%;min-width:0;height:36px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;font-family:inherit;font-size:11.5px;color:#2b2419;padding:0 6px}",
-    "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table td:nth-child(8){position:sticky;left:0;z-index:8;background:#fffdf8;min-width:126px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
-    "#nur-lessons .lt-card table th:nth-child(4),#nur-lessons .lt-card table td:nth-child(4){position:sticky;left:var(--nur-att-w,132px);z-index:7;background:#fffdf8;min-width:112px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
-    "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table th:nth-child(4){background:#faf6ec!important;z-index:12!important;color:#6b6252!important}",
+    "#nur-lessons .lt-card table th:nth-child(9),#nur-lessons .lt-card table td:nth-child(9){position:sticky;left:0;z-index:8;background:#fffdf8;min-width:126px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
+    "#nur-lessons .lt-card table th:nth-child(5),#nur-lessons .lt-card table td:nth-child(5){position:sticky;left:var(--nur-att-w,132px);z-index:7;background:#fffdf8;min-width:112px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
+    "#nur-lessons .lt-card table th:nth-child(9),#nur-lessons .lt-card table th:nth-child(5){background:#faf6ec!important;z-index:12!important;color:#6b6252!important}",
     "#nur-lessons .lt-seg{display:inline-flex;border:1px solid #e2d7bd;border-radius:10px;overflow:hidden;background:#fff}",
     "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:12px;padding:8px 10px;min-height:38px;cursor:pointer;color:#5c5340;white-space:nowrap}",
     "#nur-lessons .lt-seg button.on{background:#f7f1e3;color:#7a5c14;font-weight:700}",
@@ -154,7 +154,7 @@
     "#nur-lessons .lt-attb.ok.on{background:#2f7d5b;border-color:#2f7d5b}",
     "#nur-lessons .lt-attb.bad.on{background:#b4463a;border-color:#b4463a}",
     "#nur-lessons .lt-badge.gold{background:#f7f1e3;color:#7a5c14}",
-    "#nur-lessons .lt-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
+    "#nur-lessons .lt-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}","#nur-lessons .lt-emptyrow td{padding:24px 14px;text-align:center;color:#7a7059;font-size:13px;font-weight:600}",
     "#nur-lessons .lt-note{margin:8px 0 0;font-size:11.5px;color:#7a7059}",
     "#nur-lessons input[type=date]{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12px;padding:7px 8px;min-height:38px}",
     "#nur-lessons .lt-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#f4efe2;color:#7a7059;border:0;cursor:pointer;padding:0}",
@@ -558,31 +558,27 @@
     });
 
     var card = ce("div", "lt-card");
-    if (!rows.length) {
-      card.appendChild(ce("div", "lt-empty", "لا توجد حصص مسجلة"));
+    var sc = ce("div", "lt-scroll");
+    var tb = ce("table");
+    var thead = ce("thead"), tr = ce("tr");
+    // القديم: التاريخ · بداية الحصة · انتهاء الحصة · المعلم · الطالب · الحصة/الباقة · المدة · الحساب · الحضور · القيمة · إجراءات
+    var heads = ["التاريخ", "بداية الحصة", "انتهاء الحصة", "المعلم", "الطالب", "الحصة/الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"];
+    heads.forEach(function (h) {
+      tr.appendChild(ce("th", null, h));
+    });
+    thead.appendChild(tr); tb.appendChild(thead);
+    var tbody = ce("tbody");
+    var isEmpty = !rows.length;
+    if (isEmpty) {
+      // القديم: الأحد عشر عنوانًا تفضل ظاهرة والجدول فاضي
     } else {
-      var sc = ce("div", "lt-scroll");
-      var tb = ce("table");
-      var thead = ce("thead"), tr = ce("tr");
-      // القديم: التاريخ · بداية الحصة · انتهاء الحصة · الطالب · الحصة/الباقة · المدة · الحساب · الحضور · القيمة · إجراءات
-      var heads = ["التاريخ", "بداية الحصة", "انتهاء الحصة", "الطالب", "الحصة/الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"];
-      heads.forEach(function (h) {
-        tr.appendChild(ce("th", null, h));
-      });
-      if (isPhone() && tr.children[1]) tr.children[1].textContent = "الوقت";
-      thead.appendChild(tr); tb.appendChild(thead);
-      var tbody = ce("tbody");
       rows.forEach(function (l) {
         var r = ce("tr");
         r.appendChild(ce("td", null, fmtDate(l.date)));
         var endT = endTime(l.start_time, l.duration_min);
-        if (isPhone()) {
-          r.appendChild(ce("td", null, fmtRange(l.start_time, endT)));
-          r.appendChild(ce("td", null, ""));
-        } else {
-          r.appendChild(ce("td", null, fmtTime(l.start_time)));
-          r.appendChild(ce("td", null, fmtTime(endT)));
-        }
+        r.appendChild(ce("td", null, fmtTime(l.start_time)));
+        r.appendChild(ce("td", null, fmtTime(endT)));
+        r.appendChild(ce("td", null, tName(l.teacher_id)));
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
         r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
@@ -624,15 +620,16 @@
         tdE.appendChild(act); r.appendChild(tdE);
         tbody.appendChild(r);
       });
-      tb.appendChild(tbody);
-      sc.appendChild(tb);
-      card.appendChild(sc);
     }
+    tb.appendChild(tbody);
+    sc.appendChild(tb);
+    card.appendChild(sc);
+    if (isEmpty) card.appendChild(ce("div", "lt-empty", "لا توجد حصص مسجلة"));
     root.appendChild(card);
     /* عمود الحضور مثبّت على الشمال، وعمود الاسم بيلزق جنبه بالعرض الحقيقي */
     try {
       var tEl = card.querySelector("table");
-      var aTd = card.querySelector("tbody tr td:nth-child(8)");
+      var aTd = card.querySelector("tbody tr td:nth-child(9)");
       if (tEl && aTd) tEl.style.setProperty("--nur-att-w", Math.round(aTd.getBoundingClientRect().width) + "px");
     } catch (e) { }
 
