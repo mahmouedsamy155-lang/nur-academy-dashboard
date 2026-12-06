@@ -5,7 +5,15 @@
   if (window.__nurDigits) return;
   window.__nurDigits = true;
   var D = "٠١٢٣٤٥٦٧٨٩", RE = /[0-9]/g;
-  function ar(s) { return s.replace(RE, function (c) { return D[+c]; }); }
+  function ar(s) {
+    /* الأرقام اللاتينية تتحول عربي، ما عدا الصفر لوحده: ٠ العربي بيظهر نقطة والعدّاد يبان فاضي.
+       والأعداد المركبة (١٠، ٢٠٥، ٩:٠٠) تفضل عربي زي ما هي. */
+    s = String(s).replace(/\d+(?:[.,٫:]\d+)?/g, function (t) {
+      return t === "0" ? t : t.replace(RE, function (c) { return D[+c]; });
+    });
+    /* نفس القاعدة بالعكس: أي صفر عربي جا جاهز من الكود بيتحول 0 لاتيني. */
+    return s.replace(/[٠-٩]+(?:[.,٫:][٠-٩]+)?/g, function (t) { return t === "٠" ? "0" : t; });
+  }
   window.__nurAr = function (s) { return ar(String(s)); };
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1 };
   function node(n) {
@@ -13,7 +21,7 @@
     if (!p || SKIP[p.nodeName]) return;
     if (p.closest && p.closest("[data-keep-latin],[contenteditable=true]")) return;
     var v = n.nodeValue;
-    if (v && /[0-9]/.test(v)) n.nodeValue = ar(v);
+    if (v && /[0-9\u0660-\u0669]/.test(v)) { var nv = ar(v); if (nv !== v) n.nodeValue = nv; }
   }
   function walk(root) {
     if (!root) return;

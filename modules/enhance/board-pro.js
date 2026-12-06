@@ -1784,7 +1784,7 @@
       .catch(function () { cb(null); });
   }
   function toAr(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
+    return window.__nurAr ? window.__nurAr(n) : String(n);
   }
 
   /* القديم: يبني div بعرض ١٢٠٠ وحشوة ٣٢ وخط 52px/2 Amiri، ثم toPng(pixelRatio 1.5).

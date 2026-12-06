@@ -19,7 +19,7 @@
 
   /* ---------- أدوات ---------- */
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
-  function num(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
+  function num(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function money(n) { return num(Math.round(Number(n || 0))) + " $"; }

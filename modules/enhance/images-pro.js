@@ -17,7 +17,7 @@
   var el = {};
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
-  function toAr(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
+  function toAr(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
 
   function onImagesTab() {
     if ((location.hash || "").indexOf("#/noor") === -1) return false;

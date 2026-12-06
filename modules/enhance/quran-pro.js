@@ -222,7 +222,7 @@
   function clearHighlight() {
     Array.prototype.forEach.call(document.querySelectorAll(".qrp-hl"), function (n) { n.classList.remove("qrp-hl"); });
   }
-  function toAr(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
+  function toAr(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
