@@ -104,6 +104,7 @@
     ".bp-preview{margin:8px 0;border:1px solid rgba(0,0,0,.16);border-radius:12px;overflow:auto;max-height:50dvh;background:#fff;flex:0 0 auto}",
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
+    ".bp-pdfbar>*{flex:none;white-space:nowrap}",
     ".bp-pdfbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:6px 8px;font-size:12px}",
     ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
     ".bp-pdfname{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
@@ -149,7 +150,8 @@
     ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
     ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
     ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
-    ".bp-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:8px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-foot span{white-space:nowrap}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
     ".bp-modal{position:absolute;inset:0;background:rgba(20,26,21,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:200}",
     ".bp-modal.on{display:flex}",
@@ -182,6 +184,22 @@
     } catch (e) {}
   }
   function barSave() { try { localStorage.setItem(BAR_KEY, JSON.stringify(S.bar)); } catch (e) {} }
+  function railInset() {
+    if (!el.tools || S.bar.hidden) return 0;
+    if (S.bar.dock !== "left" && S.bar.dock !== "right") return 0;
+    return el.tools.offsetWidth + 8;
+  }
+  /* كل سطح سفلي يقعد جانب الرف، ما يركبش فوقه */
+  function layoutBars() {
+    var inset = railInset();
+    var ml = S.bar.dock === "left" ? inset + "px" : "0px";
+    var mr = S.bar.dock === "right" ? inset + "px" : "0px";
+    [el.foot, el.pdfBar].forEach(function (n) {
+      if (!n) return;
+      n.style.marginLeft = ml;
+      n.style.marginRight = mr;
+    });
+  }
   function applyBar() {
     var root = el.root, tools = el.tools;
     if (!root || !tools) return;
@@ -193,6 +211,7 @@
     if (S.bar.dock === "bottom" && el.foot) root.insertBefore(tools, el.foot);
     else if (el.stage) root.insertBefore(tools, el.stage);
     /* لا نغيّر position الجذر: الغلاف ثابت ملء الشاشة، والرف يُثبَّت داخله بـ absolute */
+    layoutBars();
   }
   function openBarConfig() {
     var m = el.modal;
@@ -842,6 +861,7 @@
     if (document.activeElement !== el.pdfNum) el.pdfNum.value = toAr(c.n);
     el.pdfTotal.textContent = "/ " + toAr(c.total);
     el.pdfGone.style.display = pdfCount(c.id) < c.total ? "" : "none";
+    layoutBars();
   }
   function insertPdf() {
     var inp = ce("input");
@@ -880,9 +900,15 @@
                         base.width = 1200; base.height = PH;
                         var bx = base.getContext("2d");
                         bx.fillStyle = "#fff"; bx.fillRect(0, 0, 1200, PH);
-                        var r = Math.min(1200 / im.width, PH / im.height, 1);
+                        /* الصفحة تتقصر على المساحة اللي جانب الرف، زي بلوك الآيات */
+                        var railCss = railInset();
+                        var stageCss = (el.stage && el.stage.clientWidth) || window.innerWidth;
+                        var railPage = Math.round(railCss / Math.max(1, stageCss) * 1200);
+                        var areaW = S.bar.dock === "left" ? 1200 - railPage : 1200;
+                        var areaX = S.bar.dock === "left" ? railPage : 0;
+                        var r = Math.min(areaW / im.width, PH / im.height, 1);
                         var w2 = im.width * r, h2 = im.height * r;
-                        bx.drawImage(im, (1200 - w2) / 2, (PH - h2) / 2, w2, h2);
+                        bx.drawImage(im, areaX + (areaW - w2) / 2, (PH - h2) / 2, w2, h2);
                         res({ src: base.toDataURL("image/png"), tag: { id: id, n: pg, total: total, name: f.name } });
                       };
                       im.src = cv.toDataURL("image/png");
