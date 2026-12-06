@@ -38,12 +38,18 @@
 
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1 };
   var KEEP_SEL = "[data-keep-arabic],.mushaf,.mushaf-text,.quran-text,.ayah,.ayah-text";
+  /* أجزاء في صفحات المصحف بتفضل لاتيني زي القديم (زي ترقيم فهرس السور) */
+  var LATIN_SEL = "[data-keep-latin]";
 
   function node(n, arabicPage) {
     var p = n.parentNode;
     if (!p || SKIP[p.nodeName]) return;
     var v = n.nodeValue;
     if (!v) return;
+    if (p.closest && p.closest(LATIN_SEL)) {
+      if (/[٠-٩٪]/.test(v)) { var lv = latinize(v); if (lv !== v) n.nodeValue = lv; }
+      return;
+    }
     if (arabicPage || (p.closest && p.closest(KEEP_SEL))) {
       if (/[0-9]/.test(v)) { var av = arabize(v); if (av !== v) n.nodeValue = av; }
       return;
