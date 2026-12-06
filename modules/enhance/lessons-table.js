@@ -470,6 +470,9 @@
     /* شريط التبويبات: بنعمله بنفسنا فوق الجدول (بند ٦١) لأن المحتوى الأصلي مخفي */
     try {
       var srcStrip = document.querySelector('.route-content button[role=tab]');
+      var srcWrapVis = srcStrip ? srcStrip.closest('[role=tablist]') : null;
+      if (srcWrapVis && srcWrapVis.offsetParent === null) srcWrapVis = null;
+      if (srcWrapVis) srcStrip = null;
       if (srcStrip) {
         var stripWrap = srcStrip.parentElement.parentElement;
         var bar = ce("div", "lt-tabs");
