@@ -544,8 +544,13 @@
     add.title = "حصة جديدة"; add.setAttribute("aria-label", "حصة جديدة");
     add.onclick = function () {
       revealApp();
-      if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
-      else if (origAdd && origAdd.isConnected) origAdd.click();
+      /* بنختار الزرار الظاهر فعلاً (فيه نسخة مخفية من الصفحة، والزرار اللي جواها بيفتح نافذة جوه الشجرة المخفية) */
+      var vis = Array.prototype.slice.call(document.querySelectorAll(".route-content button")).filter(function (b) {
+        return /حصة جديدة/.test(b.textContent || "") && !b.closest('[id^="nur-"]') && b.offsetParent !== null;
+      })[0];
+      var target = vis || origAdd;
+      if (target && target.isConnected && window.__nurOrigClick) window.__nurOrigClick(target);
+      else if (target && target.isConnected) target.click();
       else { hideApp(); location.hash = "#/calendar"; return; }
       watchDialog();
     };
