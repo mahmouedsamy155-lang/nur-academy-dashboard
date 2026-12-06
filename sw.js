@@ -1,4 +1,4 @@
-const CACHE = "nur-v239";
+const CACHE = "nur-v240";
 const CORE = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ const CORE = [
   "./modules/enhance/students-cards.js",
   "./modules/enhance/route-aliases.js",
   "./modules/enhance/design-pass.css",
-  "./modules/enhance/home-pro.js","./modules/enhance/home-v2.js",
+  "./modules/enhance/home-pro.js","./modules/enhance/home-v2.js","./modules/enhance/noor-head.js",
   "./modules/enhance/games-art.js",
   "./modules/enhance/fab-inline.js",
   "./modules/enhance/dates-ar.js",
