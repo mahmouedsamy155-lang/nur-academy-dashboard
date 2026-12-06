@@ -12,7 +12,9 @@
     ".nur-sg-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:9px 12px;background:#fff}",
     ".nur-sg-av{width:28px;height:28px;border-radius:9999px;background:rgba(201,162,39,.14);color:#8a6d1f;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}",
     ".nur-sg-n{font-size:13.5px;font-weight:700}",
-    ".nur-sg-m{font-size:11px;color:var(--muted-foreground);margin-top:2px}"
+    ".nur-sg-m{font-size:11px;color:var(--muted-foreground);margin-top:2px}",
+    "body.nur-sg-on main table{display:none!important}",
+    "body.nur-sg-on main .nur-tscroll{display:none!important}"
   ].join("\n");
 
   function css() {
@@ -79,6 +81,7 @@
     if (!onStudentsTab()) {
       var old = document.getElementById("nur-sg");
       if (old && old.parentNode) old.parentNode.removeChild(old);
+      document.body.classList.remove("nur-sg-on");
       return;
     }
     var table = document.querySelector("main table");
@@ -87,13 +90,13 @@
     var existing = document.getElementById("nur-sg");
     all().then(function (D) {
       var sig = D.students.length + "|" + D.students.map(function (s) { return s.id; }).join(",");
-      if (existing && existing.getAttribute("data-sig") === sig) { host.style.display = "none"; return; }
+      document.body.classList.add("nur-sg-on");
+      if (existing && existing.getAttribute("data-sig") === sig) return;
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       var box = build(D);
       box.id = "nur-sg";
       box.setAttribute("data-sig", sig);
       host.parentNode.insertBefore(box, host.nextSibling);
-      host.style.display = "none";
     }).catch(function () { });
   }
 
