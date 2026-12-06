@@ -28,6 +28,8 @@
     ".nur-at-a{background:#fdecea;color:#a3352b;border-color:#f3c6c0}",
     ".nur-at-e{background:#fbf1d8;color:#8a6a1c;border-color:#e9d6a3}",
     ".nur-at-w{background:#fdf0e3;color:#a45a15;border-color:#f0d3b4}",
+    ".home-stats .stat-hint{direction:rtl!important;unicode-bidi:isolate!important;text-align:center!important}",
+    ".home-stats .stat-number{direction:rtl!important;unicode-bidi:isolate!important}",
     /* صفوف جدول اليوم: النص بيلف بدل ما يتقطع */
     ".nur-today .truncate,.nur-today [class*=truncate]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-width:none!important}",
     ".nur-today .truncate *,.nur-today [class*=truncate] *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}",
@@ -180,6 +182,8 @@
     var found = findCardByTitle(page, "جدول اليوم بالكامل");
     if (!found) return;
     found.card.classList.add("nur-today");
+    if (!found.card.hasAttribute("data-keep-latin")) found.card.setAttribute("data-keep-latin", "");
+    latinize(found.card);
     var spans = found.card.querySelectorAll("span");
     for (var i = 0; i < spans.length; i++) {
       var el2 = spans[i];
@@ -190,6 +194,20 @@
       if (el2.classList.contains("nur-at")) continue;
       el2.textContent = map.label;
       el2.classList.add("nur-at", map.cls);
+    }
+  }
+
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  function latinize(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      var t = n.nodeValue, out = "", changed = false;
+      for (var i = 0; i < t.length; i++) {
+        var k = AR_DIGITS.indexOf(t.charAt(i));
+        if (k > -1) { out += String(k); changed = true; } else out += t.charAt(i);
+      }
+      if (changed) n.nodeValue = out;
     }
   }
 
