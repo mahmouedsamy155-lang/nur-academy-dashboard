@@ -132,14 +132,34 @@
           Promise.all(jobs).catch(function () {}).then(done);
         };
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.addEventListener("message", function (event) {
-            if (!event.data || event.data.type !== "nur-updated") return;
-            var key = "nur-reloaded-" + (event.data.cache || "x");
+          /* أول تثبيت مش «تحديث»: مفيش حاجة نعيد تحميلها */
+          var hadController = !!navigator.serviceWorker.controller;
+          var reloadOnce = function (cache) {
+            var key = "nur-reloaded-" + (cache || "x");
             try {
               if (sessionStorage.getItem(key)) return;
               sessionStorage.setItem(key, "1");
             } catch (e) { /* التخزين محجوب */ }
-            setTimeout(function () { location.reload(); }, 400);
+            setTimeout(function () { location.reload(); }, 300);
+          };
+          navigator.serviceWorker.addEventListener("message", function (event) {
+            if (!event.data || event.data.type !== "nur-updated") return;
+            if (!hadController) return;
+            reloadOnce(event.data.cache);
+          });
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            if (!hadController) return;
+            reloadOnce(window.__nurCacheName || "");
+          });
+          /* دور على نسخة جديدة أول ما الصفحة تفتح وأول ما يرجع للتطبيق */
+          var checkUpdate = function () {
+            try {
+              navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.update) r.update(); }).catch(function () {});
+            } catch (e) { /* تجاهل */ }
+          };
+          window.addEventListener("load", function () { setTimeout(checkUpdate, 1200); });
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") checkUpdate();
           });
         }
       })();
