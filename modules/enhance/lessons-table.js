@@ -128,7 +128,7 @@
     "#nur-lessons .lt-acts .lt-ico2{width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:0!important;gap:0!important;flex:none}",
     "#nur-lessons .lt-acts .lt-ico2 svg{width:17px;height:17px}",
     "#nur-lessons .lt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
-    "#nur-lessons .lt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--muted,#f4efe2);border-radius:12.4px;padding:4px;height:36px;position:sticky;top:0;z-index:20;margin:0 0 8px}",
+    "#nur-lessons .lt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--muted,#f4efe2);border-radius:12.4px;padding:4px;height:36px;position:sticky;top:64px;z-index:15;margin:0 0 8px}",
     "#nur-lessons .lt-tabs::-webkit-scrollbar{display:none}",
     "#nur-lessons .lt-tabs button{flex:none;height:28px;padding:0 10px;border-radius:12.4px;font-size:12px;font-weight:600;background:transparent;border:0;color:#6b6252}",
     "#nur-lessons .lt-tabs button.on{background:#fff;color:#2f2a1e;box-shadow:0 1px 2px rgba(0,0,0,.06)}",
