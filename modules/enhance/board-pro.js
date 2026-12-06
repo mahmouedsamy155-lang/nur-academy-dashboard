@@ -18,6 +18,7 @@
 
   var S = {
     pages: [],
+    noGrid: [],
     pdfTags: [],
     vids: {},
     z: 1, px: 0, py: 0,
@@ -107,7 +108,7 @@
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
-    ".bp-paper{position:absolute;top:12px;left:0;right:0;margin:0 auto;transform-origin:0 0;will-change:transform}",
+    ".bp-paper{position:absolute;top:12px;left:0;transform-origin:0 0;will-change:transform}",
     ".bp-vids{position:absolute;inset:0;pointer-events:none}",
     ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
@@ -162,8 +163,8 @@
     ".bp-count{font-weight:700;min-width:34px;text-align:center;font-size:12px}",
     ".bp-sel{font:inherit;font-size:12px;font-weight:700;height:26px;min-height:0;line-height:24px;padding:0 1px;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:#fff;color:inherit;text-align:center;width:38px;min-width:38px;max-width:78px;-webkit-appearance:none;appearance:none;text-align-last:center}",
     ".bp-overlay.dark .bp-sel{background:#1b231c;border-color:rgba(255,255,255,.18)}",
-    ".bp-cert-wrap{position:relative;width:100%;overflow:hidden;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#EFEDE4}",
-    ".bp-cert-surface{position:relative;width:1000px;height:707px;transform-origin:top right;direction:rtl;user-select:none;touch-action:none}",
+    ".bp-cert-wrap{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#EFEDE4}",
+    ".bp-cert-surface{position:absolute;top:0;right:0;width:1000px;height:707px;transform-origin:top right;direction:rtl;user-select:none;touch-action:none}",
     ".bp-cert-frame{position:absolute;inset:16px;border:6px double #c9a227;border-radius:2px;pointer-events:none}",
     ".bp-cert-frame2{position:absolute;inset:32px;border:2px solid rgba(201,162,39,.53);border-radius:2px;pointer-events:none}",
     ".bp-cert-item{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:0 8px;cursor:move;line-height:1.2}",
@@ -202,9 +203,9 @@
     ".bp-grp .bp-ib{width:26px;height:26px;padding:0}",
     ".bp-zoom{font-weight:700;min-width:40px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
-    ".bp-modal{position:absolute;inset:0;background:rgba(20,26,21,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:200}",
+    ".bp-modal{position:absolute;inset:0;background:rgba(20,26,21,.45);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;z-index:200}",
     ".bp-modal.on{display:flex}",
-    ".bp-card{background:#fff;color:#243024;border-radius:16px;padding:16px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}",
+    ".bp-card{background:#fff;color:#243024;border-radius:16px;padding:16px;width:min(520px,calc(100vw - 24px));max-width:100%;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}",
     ".bp-card h3{margin:0 0 10px;font-family:Amiri,serif;font-size:18px}",
     ".bp-field{display:block;margin:8px 0;font-size:13px}",
     ".bp-field select,.bp-field input{width:100%;margin-top:4px;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,.16);font-family:inherit;font-size:13px;background:#fff;color:#243024}",
@@ -619,14 +620,20 @@
       pad = (parseFloat(cst.paddingLeft) || 0) + (parseFloat(cst.paddingRight) || 0);
     }
     var sw = (stage.clientWidth - pad) || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
-    if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); }
+    if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); S.noGrid.push(false); }
     var w = sw;
     var h = Math.round(w * PH / 1200);
     el.canvas.style.width = w + "px";
     el.canvas.style.height = h + "px";
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
     el.canvas.height = Math.round(h * (window.devicePixelRatio || 1));
-    if (el.paper) { el.paper.style.width = w + "px"; el.paper.style.height = h + "px"; }
+    if (el.paper) {
+      el.paper.style.width = w + "px";
+      el.paper.style.height = h + "px";
+      var padL = 0;
+      if (el.stage) padL = parseFloat(window.getComputedStyle(el.stage).paddingLeft) || 0;
+      el.paper.style.left = Math.round(padL + Math.max(0, (sw - w) / 2)) + "px";
+    }
     redraw();
     renderVideos();
     applyZoom();
@@ -668,13 +675,13 @@
       c2.fillStyle = "#FDFBF3";
       c2.fillRect(0, 0, W, H);
       c2.drawImage(im, 0, 0, W, H);
-      paintGrid(c2, W, H);
+      if (!S.noGrid[S.i]) paintGrid(c2, W, H);
     };
     if (img.complete && img.naturalWidth) {
       paint(img);
     } else {
       img.onload = function () { paint(img); };
-      paintGrid(ctx, W, H);
+      if (!S.noGrid[S.i]) paintGrid(ctx, W, H);
     }
   }
   function go(d) {
@@ -690,6 +697,7 @@
     if (S.pages.length >= MAX_PAGES) return toast("الحد " + MAX_PAGES + " صفحات");
     S.pages.push(newPage(1200, PH));
     S.pdfTags.push(null);
+    S.noGrid.push(false);
     S.i = S.pages.length - 1;
     redraw(); label(); autosave();
   }
@@ -698,6 +706,7 @@
     if (!confirm("حذف هذه الصفحة؟")) return;
     S.pages.splice(S.i, 1);
     S.pdfTags.splice(S.i, 1);
+    S.noGrid.splice(S.i, 1);
     S.i = Math.max(0, S.i - 1);
     redraw(); label(); autosave();
   }
@@ -1974,12 +1983,13 @@
       var tmp = document.createElement("canvas");
       tmp.width = 1200; tmp.height = PH;
       var x = tmp.getContext("2d");
-      x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, PH);
+      x.fillStyle = "#fffaf0"; x.fillRect(0, 0, 1200, PH);
       var sc = Math.min(1200 / CERT_W, PH / CERT_H);
       var w = CERT_W * sc, h = CERT_H * sc;
       x.drawImage(cv, (1200 - w) / 2, (PH - h) / 2, w, h);
       S.pages.push(tmp.toDataURL("image/png"));
       S.pdfTags.push(null);
+      S.noGrid.push(true);
       S.i = S.pages.length - 1;
       redraw(); label(); autosave();
       m.classList.remove("on");
