@@ -80,8 +80,9 @@
     var ts = document.querySelectorAll("main table");
     for (var i = 0; i < ts.length; i++) {
       var r = ts[i].getBoundingClientRect();
+      if (ts[i].offsetParent !== null && !ts[i].classList.contains("nur-sg-hide")) return ts[i];
       if (r.width > 0 && r.height > 0) return ts[i];
-      if (ts[i].classList.contains("nur-sg-hide")) return ts[i];
+      if (ts[i].classList.contains("nur-sg-hide") && ts[i].offsetParent !== null) return ts[i];
     }
     return null;
   }
