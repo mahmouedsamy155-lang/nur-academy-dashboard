@@ -155,7 +155,7 @@
     el.wrap = wrap;
     document.body.appendChild(wrap);
 
-    setInterval(function () { el.fab.classList.toggle("on", onReportsTab()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && el.fab.parentElement!==host) host.prepend(el.fab); }, 900);
+    setInterval(function () { el.fab.classList.toggle("on", onReportsTab()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && (el.fab.parentElement!==host || host.lastElementChild!==el.fab)) host.appendChild(el.fab); }, 900);
   }
 
   function openPanel() {

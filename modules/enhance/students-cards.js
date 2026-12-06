@@ -21,6 +21,9 @@
     "table.nur-scards td:nth-child(2),table.nur-scards td:nth-child(9),table.nur-scards td:nth-child(13),table.nur-scards td:nth-child(14){order:7;margin-top:6px}",
     "table.nur-scards td:nth-child(14){width:100%;display:flex;gap:6px}",
     "table.nur-scards a.nur-wa{color:#0f766e;text-decoration:underline}",
+    "table.nur-scards.nur-strip tbody{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}",
+    "table.nur-scards.nur-strip tbody::-webkit-scrollbar{display:none}",
+    "table.nur-scards.nur-strip tr{flex:0 0 80%;scroll-snap-align:start;scroll-margin-inline:2px;box-shadow:var(--shadow-soft,0 4px 14px #0001)}",
     "}"
   ].join("");
 
@@ -41,7 +44,7 @@
       if (!head) continue;
       var hs = [].map.call(head.children, function (th) { return (th.textContent || "").trim(); });
       if (hs.indexOf("هاتف الوالدة") === -1) continue;
-      t.classList.add("nur-scards");
+      t.classList.add("nur-scards"); t.classList.toggle("nur-strip", /^#?\/?(home)?\/?$/.test(location.hash));
       var rows = t.querySelectorAll("tbody tr");
       for (var r = 0; r < rows.length; r++) {
         var tds = rows[r].children;

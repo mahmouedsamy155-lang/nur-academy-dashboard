@@ -14,3 +14,5 @@ if(r.status&&t!=='students'&&t!=='teachers')p.push(r.status);
 return p.join(' · ')}catch(e){return ''}};
 
 window.__nurEnt={academies:"أكاديمية",teachers:"معلم",students:"طالب",lessons:"حصة",salaries:"راتب",subscriptions:"اشتراك",tasks:"مهمة",certificates:"شهادة",progress:"تسجيل حفظ",tasmi:"تسميع",reminders:"متابعة",charges:"رسوم",payments:"دفعة",agreements:"اتفاق أجر",reports:"تقرير متابعة"};
+
+window.__nurStamp=function(iso){try{var d=new Date(iso);if(isNaN(d))return "";var n=function(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]})};var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];var h=d.getHours(),m=d.getMinutes(),ap=h<12?"ص":"م";h=h%12||12;return n(d.getDate())+" "+M[d.getMonth()]+" "+n(d.getFullYear())+"\u060C "+n(h)+":"+n(m<10?"0"+m:m)+" "+ap}catch(e){return ""}};
