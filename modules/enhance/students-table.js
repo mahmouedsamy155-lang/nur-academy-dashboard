@@ -152,7 +152,7 @@
     ,"#nur-students .st-card:not(.at-start)::before{opacity:1}",
     "#nur-students .st-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-students .st-scroll::-webkit-scrollbar{height:8px}","#nur-students .st-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-students .st-scroll::-webkit-scrollbar-track{background:#f4efe2}",
     "#nur-students table{display:table!important;width:100%;border-collapse:collapse;font-size:12px;min-width:1080px}",
-    "#nur-students td[colspan]{text-align:right!important;padding-right:10px!important}","#nur-students thead{display:table-header-group!important}","#nur-students tbody{display:table-row-group!important}","#nur-students tr{display:table-row!important}","#nur-students th,#nur-students td{display:table-cell!important}",
+    "#nur-students td[colspan]{text-align:right!important;padding-right:10px!important}","#nur-students .st-sec td{background:#efe4c8!important;color:#5d4712!important;font-weight:800!important;font-size:12.5px!important;text-align:right!important;position:sticky!important;right:0!important}","#nur-students .st-grp td{background:#f7f1e3!important;color:#7a5c14!important;font-weight:700!important;font-size:12px!important;text-align:right!important;position:sticky!important;right:0!important}","#nur-students thead{display:table-header-group!important}","#nur-students tbody{display:table-row-group!important}","#nur-students tr{display:table-row!important}","#nur-students th,#nur-students td{display:table-cell!important}",
     "#nur-students table th,#nur-students table td{white-space:nowrap!important}"
     ,"#nur-students table th:first-child,#nur-students table td:first-child{min-width:150px}"
     ,"#nur-students table th,#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 10px!important;white-space:nowrap;border-bottom:1px solid #eee3ca;height:auto!important}",
@@ -226,10 +226,53 @@
     ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "هاتف الوالد", "اسم الوالدة", "هاتف الوالدة", "الأكاديمية", "المعلم", "الجنسية", "عدد الحصص", "المحفوظ", "تاريخ البداية", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
     thead.appendChild(tr); tb.appendChild(thead);
     var tbody = ce("tbody");
+    /* بند ٥١: طلاب نور الدين مقسومين — أكاديميات نور الدين قسم، والأكاديميات الأخرى قسم،
+       وجوه كل قسم تجميع بالمعلم. التقسيم بس وقت ما مفيش بحث (نتيجة البحث تفضل قائمة واحدة). */
+    var heads = {};
+    if (!isEmpty && !S.q) {
+      var mainId = (S.academies[0] || {}).id;
+      var rk = function (s) { return s.academy_id === mainId ? 0 : 1; };
+      list.sort(function (a, b) {
+        var d = rk(a) - rk(b);
+        if (d) return d;
+        var na = aName(a.academy_id), nb = aName(b.academy_id);
+        if (na !== nb) return na.localeCompare(nb, "ar");
+        var ta = tName(a.teacher_id), tb = tName(b.teacher_id);
+        if (ta !== tb) return ta.localeCompare(tb, "ar");
+        return (a.name || "").localeCompare(b.name || "", "ar");
+      });
+      var counts = {};
+      list.forEach(function (s) {
+        var k = (s.academy_id || "") + "|" + (s.teacher_id || "");
+        counts[k] = (counts[k] || 0) + 1;
+      });
+      var lastSec = null, lastKey = null;
+      list.forEach(function (s) {
+        var arr = [];
+        var sec = rk(s) === 0 ? "main" : "other";
+        if (sec !== lastSec) {
+          arr.push(["st-sec", sec === "main" ? "أكاديميات نور الدين" : "الأكاديميات الأخرى"]);
+          lastSec = sec; lastKey = null;
+        }
+        var key = (s.academy_id || "") + "|" + (s.teacher_id || "");
+        if (key !== lastKey) {
+          arr.push(["st-grp", aName(s.academy_id) + (s.teacher_id ? " · " + tName(s.teacher_id) : "") + " (" + counts[key] + ")"]);
+          lastKey = key;
+        }
+        heads[s.id] = arr;
+      });
+    }
     if (isEmpty) {
       /* القديم: الأعمدة الثلاثة عشر تفضل ظاهرة والجدول فاضي */
     } else {
       list.forEach(function (s) {
+        (heads[s.id] || []).forEach(function (h) {
+          var trh = ce("tr", h[0]);
+          var tdh = ce("td", null, h[1]);
+          tdh.setAttribute("colspan", "13");
+          trh.appendChild(tdh);
+          tbody.appendChild(trh);
+        });
         var r = ce("tr");
         var tdName = ce("td"); tdName.appendChild(nameCell(s)); r.appendChild(tdName);
         var p1 = ce("td"); p1.dir = "ltr"; p1.textContent = ph(s.phone); r.appendChild(p1);
