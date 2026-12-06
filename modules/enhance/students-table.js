@@ -160,7 +160,7 @@
     var tools = ce("div", "st-tools");
     var q = ce("input", "st-q");
     q.type = "search";
-    q.placeholder = "بحث بالاسم أو الهاتف";
+    q.placeholder = "بحث سريع بالاسم أو الهاتف";
     q.value = S.q;
     q.setAttribute("aria-label", "بحث");
     q.oninput = function () {
