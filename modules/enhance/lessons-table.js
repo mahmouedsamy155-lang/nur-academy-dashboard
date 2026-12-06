@@ -128,6 +128,10 @@
     "#nur-lessons .lt-acts .lt-ico2{width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:0!important;gap:0!important;flex:none}",
     "#nur-lessons .lt-acts .lt-ico2 svg{width:17px;height:17px}",
     "#nur-lessons .lt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
+    "#nur-lessons .lt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--muted,#f4efe2);border-radius:12.4px;padding:4px;height:36px;position:sticky;top:0;z-index:20;margin:0 0 8px}",
+    "#nur-lessons .lt-tabs::-webkit-scrollbar{display:none}",
+    "#nur-lessons .lt-tabs button{flex:none;height:28px;padding:0 10px;border-radius:12.4px;font-size:12px;font-weight:600;background:transparent;border:0;color:#6b6252}",
+    "#nur-lessons .lt-tabs button.on{background:#fff;color:#2f2a1e;box-shadow:0 1px 2px rgba(0,0,0,.06)}",
     "#nur-lessons .lt-fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}",
     "#nur-lessons .lt-fsel select{width:100%;min-width:0;height:36px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;font-family:inherit;font-size:11.5px;color:#2b2419;padding:0 6px}",
     "#nur-lessons .lt-card table th:nth-child(9),#nur-lessons .lt-card table td:nth-child(9){position:sticky;left:0;z-index:8;background:#fffdf8;min-width:126px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
@@ -463,6 +467,24 @@
     writing = true;
     root.innerHTML = "";
 
+    /* شريط التبويبات: بنعمله بنفسنا فوق الجدول (بند ٦١) لأن المحتوى الأصلي مخفي */
+    try {
+      var srcStrip = document.querySelector('.route-content button[role=tab]');
+      if (srcStrip) {
+        var stripWrap = srcStrip.parentElement.parentElement;
+        var bar = ce("div", "lt-tabs");
+        var srcBtns = stripWrap.querySelectorAll("button[role=tab]");
+        for (var ti = 0; ti < srcBtns.length; ti++) {
+          (function (src) {
+            var tb2 = ce("button", src.getAttribute("aria-selected") === "true" ? "on" : null, (src.textContent || "").trim());
+            tb2.onclick = function () { src.click(); };
+            bar.appendChild(tb2);
+          })(srcBtns[ti]);
+        }
+        root.appendChild(bar);
+      }
+    } catch (e) { }
+
     var hd = ce("div", "lt-hd");
     hd.appendChild(ce("h3", "lt-title", "الحصص (" + num((S.lessons || []).length) + ")"));
     root.appendChild(hd);
@@ -682,8 +704,6 @@
       host.appendChild(root);
     } else {
       Array.prototype.slice.call(pn.children).forEach(function (ch) {
-        /* شريط التبويبات يفضل ظاهر (بند ٦١) */
-        if (ch.querySelector && ch.querySelector("button[role=tab]")) return;
         hidden.push({ el: ch, disp: ch.style.display });
         ch.style.display = "none";
       });
