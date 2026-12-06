@@ -163,17 +163,20 @@
     });
   }
 
+  function scan() {
+    var d = document.querySelector('[role="dialog"]');
+    if (!d) return;
+    var info = detect(d);
+    if (info) build(d, info);
+  }
   function start() {
     var t = null;
     new MutationObserver(function () {
       clearTimeout(t);
-      t = setTimeout(function () {
-        var d = document.querySelector('[role="dialog"]');
-        if (!d) return;
-        var info = detect(d);
-        if (info) build(d, info);
-      }, 150);
+      t = setTimeout(scan, 150);
     }).observe(document.body, { childList: true, subtree: true });
+    scan();
+    setInterval(scan, 800);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
