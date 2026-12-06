@@ -13,7 +13,7 @@
   var LS_KEY = "nurboard-pro-v1";
   var LS_ON = "nurboard-pro-enabled";
   var COLORS = ["#2B2B2B", "#B78A2E", "#2f6f4f", "#c0392b", "#2c5aa0", "#8e44ad", "#d35400", "#0f766e"];
-  var MAX_PAGES = 12;
+  var MAX_PAGES = 40;
   var PH = 800;
 
   var S = {
@@ -105,13 +105,14 @@
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
-    ".bp-pdfbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:6px 8px;font-size:12px}",
+    ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
     ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
-    ".bp-pdfname{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
-    ".bp-pdfnum{height:28px;width:52px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;text-align:center;font:inherit;font-weight:700}",
+    ".bp-pdfname{max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
+    ".bp-pdfnum{height:26px;width:38px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;text-align:center;font:inherit;font-weight:700}",
     ".bp-pdftotal{font-weight:700;opacity:.8}",
     ".bp-pdfnote{opacity:.7}",
-    ".bp-pdfbar .bp-btn.bp-danger{color:#b3261e;border-color:rgba(179,38,30,.4);background:#fff;border-radius:8px;padding:4px 8px}",
+    ".bp-pdfbar .bp-btn.bp-danger{color:#b3261e;border-color:rgba(179,38,30,.4);background:#fff;border-radius:8px;padding:3px 5px;font-size:11px;line-height:1.1}",
+    ".bp-pdfbar .bp-ib{width:28px;height:28px;padding:0}",
     ".bp-pagebar .bp-btn:disabled{opacity:.45}",
     ".bp-legend{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}",
     ".bp-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:3px 8px;font-size:11.5px;background:#fff}",
@@ -150,8 +151,11 @@
     ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
     ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
     ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
-    ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:8px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-foot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:4px 6px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-foot span{white-space:nowrap}",
+    ".bp-foot .bp-ib{width:30px;height:30px;padding:0}",
+    ".bp-foot .bp-del{color:#b3261e}",
+    ".bp-count{font-weight:700;min-width:40px;text-align:center;font-size:12px}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
     ".bp-modal{position:absolute;inset:0;background:rgba(20,26,21,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:200}",
     ".bp-modal.on{display:flex}",
@@ -424,12 +428,12 @@
 
     var foot = ce("div", "bp-foot");
     el.foot = foot;
-    foot.appendChild(btn("+ صفحة", "إضافة صفحة", addPage));
-    foot.appendChild(btn("السابقة", "الصفحة السابقة", function () { go(-1); }));
-    el.pageLabel = ce("span", "", "صفحة ١ / ١");
+    foot.appendChild(ib("prev", "الصفحة السابقة", function () { go(-1); }));
+    el.pageLabel = ce("span", "bp-count", "١ / ١");
     foot.appendChild(el.pageLabel);
-    foot.appendChild(btn("التالية", "الصفحة التالية", function () { go(1); }));
-    foot.appendChild(btn("حذف الصفحة", "حذف هذه الصفحة", delPage));
+    foot.appendChild(ib("next", "الصفحة التالية", function () { go(1); }));
+    foot.appendChild(ib("plus", "إضافة صفحة", addPage));
+    foot.appendChild(ib("trash", "حذف الصفحة", delPage, "bp-del"));
     root.appendChild(foot);
 
     var modal = ce("div", "bp-modal");
@@ -561,7 +565,7 @@
     redraw(); label(); autosave();
   }
   function label() {
-    el.pageLabel.textContent = "صفحة " + toAr(S.i + 1) + " / " + toAr(S.pages.length);
+    el.pageLabel.textContent = toAr(S.i + 1) + " / " + toAr(S.pages.length);
     renderPdfBar();
   }
 
