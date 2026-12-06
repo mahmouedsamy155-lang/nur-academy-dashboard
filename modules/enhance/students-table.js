@@ -109,12 +109,7 @@
         var ed = ce("button", "st-btn", "تعديل");
         ed.style.minHeight = "32px"; ed.style.padding = "4px 10px"; ed.style.fontSize = "11.5px";
         ed.onclick = function () {
-          var found = null;
-          document.querySelectorAll(".route-content button").forEach(function (b) {
-            if (b === ed) return;
-            if (/تعديل/.test(b.textContent) && b.offsetParent !== null && !found) found = b;
-          });
-          if (found) found.click(); else location.hash = "#/students";
+          if (window.__nurOpenStudentForm) window.__nurOpenStudentForm(s.name);
         };
         tdA.appendChild(ed); r.appendChild(tdA);
         tbody.appendChild(r);
@@ -126,6 +121,24 @@
     root.appendChild(card);
     writing = false;
   }
+
+  /* فتح استمارة الطالب الأصلية بالاسم، مش أول زرار «تعديل» في الصفحة */
+  window.__nurOpenStudentForm = function (name) {
+    var n = String(name || "").trim();
+    if (!n) return false;
+    var rows = Array.prototype.slice.call(document.querySelectorAll("tr"));
+    var target = null;
+    rows.forEach(function (tr) {
+      if (target) return;
+      if (tr.closest && (tr.closest("#nur-subs") || tr.closest("#nur-students"))) return;
+      if ((tr.textContent || "").indexOf(n) === -1) return;
+      var b = Array.prototype.slice.call(tr.querySelectorAll("button")).filter(function (x) { return /تعديل/.test(x.textContent || ""); })[0];
+      target = b || tr;
+    });
+    if (!target) return false;
+    target.click();
+    return true;
+  };
 
   function activeTab() {
     var b = document.querySelector('button[aria-selected="true"]');
