@@ -48,6 +48,25 @@
   var KEEP_SEL = "[data-keep-arabic],.mushaf,.mushaf-text,.quran-text,.ayah,.ayah-text";
   /* أجزاء في صفحات المصحف بتفضل لاتيني زي القديم (زي ترقيم فهرس السور) */
   var LATIN_SEL = "[data-keep-latin]";
+  /* صفحات الأب طلب إنها تفضل لاتيني بالكامل (الآيات MP3) */
+  var LATIN_PAGES = ["/tools/ayat-mp3"];
+  function latinPage() {
+    var h = location.hash || "";
+    for (var i = 0; i < LATIN_PAGES.length; i++) if (h.indexOf(LATIN_PAGES[i]) > -1) return true;
+    return false;
+  }
+  /* التواريخ والأوقات زي القديم بالظبط: ar-EG بأرقام عربي-هندي (٦ ديسمبر ٢٠٢٦ · ٧:٠٠ م).
+     باقي الأرقام (العدادات والفلوس والنسب) تفضل لاتيني. */
+  var MONTHS = "(?:يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)";
+  var DATE_TIME = new RegExp(
+    "\\d{1,2}\\s*" + MONTHS + "\\s*\\d{2,4}" +          /* ٦ ديسمبر ٢٠٢٦ */
+    "|" + MONTHS + "\\s*\\d{2,4}" +                        /* ديسمبر ٢٠٢٦ */
+    "|\\d{1,2}:\\d{2}" +                                   /* ٧:٠٠ */
+    "|\\d{1,4}/\\d{1,2}/\\d{1,4}" +                      /* ٦/١٢/٢٠٢٦ */
+    "|\\d{4}-\\d{2}-\\d{2}", "g");
+  function arabizeDates(s) {
+    return String(s).replace(DATE_TIME, function (t) { return arabize(t); });
+  }
 
   function node(n, arabicPage) {
     var p = n.parentNode;
@@ -62,9 +81,13 @@
       if (/[0-9]/.test(v)) { var av = arabize(v); if (av !== v) n.nodeValue = av; }
       return;
     }
-    if (!/[٠-٩٪]/.test(v)) return;
-    var nv = latinize(v);
-    if (nv !== v) n.nodeValue = nv;
+    if (latinPage()) {
+      if (/[٠-٩٪]/.test(v)) { var lv2 = latinize(v); if (lv2 !== v) n.nodeValue = lv2; }
+      return;
+    }
+    var nv = /[٠-٩٪]/.test(v) ? latinize(v) : v;
+    var dv = arabizeDates(nv);
+    if (dv !== v) n.nodeValue = dv;
   }
 
   function walk(root, arabicPage) {
