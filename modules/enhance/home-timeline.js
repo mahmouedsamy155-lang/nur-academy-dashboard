@@ -65,11 +65,12 @@
     loadActivity().then(function (rows) {
       if (!rows.length) return;
       var s = JSON.stringify(rows.map(function (r) { return [r.id, r.at, r.action]; }));
-      if (s === sig && card.querySelector(".nur-tl")) return;
+      if (s === sig && card.querySelector("#nur-tl-box")) return;
       sig = s;
-      var old = card.querySelector(".nur-tl");
+      var old = card.querySelector("#nur-tl-box");
       if (old) old.parentNode.removeChild(old);
       var box = ce("div", "nur-tl");
+      box.id = "nur-tl-box";
       rows.forEach(function (r) {
         var t = String(r.action || r.label || "").trim();
         var row = ce("div", "nur-tl-row");
@@ -82,14 +83,8 @@
         box.appendChild(row);
       });
       /* نخفي قائمة React الأصلية (أي حاوية فيها صفوف النشاط ومش بتاعتنا) ونحط قائمتنا مكانها */
-      var divs = card.querySelectorAll("div");
-      for (var k = 0; k < divs.length; k++) {
-        var dv = divs[k];
-        if (dv.classList.contains("nur-tl") || dv.closest(".nur-tl")) continue;
-        if (dv === h.parentNode || dv.contains(h)) continue;
-        if (dv.querySelector(".nur-tl-row")) continue;
-        if (dv.querySelector("div") && dv.children.length) { dv.style.display = "none"; }
-      }
+      var reactList = card.querySelector(".space-y-2");
+      if (reactList) reactList.style.display = "none";
       card.appendChild(box);
     }).catch(function () { });
   }
