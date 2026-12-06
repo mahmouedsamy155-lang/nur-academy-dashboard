@@ -1,8 +1,13 @@
-const CACHE = "nur-v60";
+const CACHE = "nur-v61";
 const CORE = [
   "./",
   "./index.html",
   "./app.js",
+  "./app-react.js",
+  "./app-router.js",
+  "./app-icons.js",
+  "./app-quran.js",
+  "./app-cert.js",
   "./app.css",
   "./manifest.webmanifest",
   "./icon.svg",
