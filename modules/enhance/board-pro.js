@@ -14,6 +14,7 @@
   var LS_ON = "nurboard-pro-enabled";
   var COLORS = ["#2B2B2B", "#B78A2E", "#2f6f4f", "#c0392b", "#2c5aa0", "#8e44ad", "#d35400", "#0f766e"];
   var MAX_PAGES = 40;
+  var PAPER = "#FDFBF3";
   var PH = 800;
 
   var S = {
@@ -83,7 +84,7 @@
     var c = document.createElement("canvas");
     c.width = w; c.height = h;
     var x = c.getContext("2d");
-    x.fillStyle = "#ffffff";
+    x.fillStyle = PAPER;
     x.fillRect(0, 0, w, h);
     return c.toDataURL("image/png");
   }
@@ -730,7 +731,7 @@
       pad = (parseFloat(cst.paddingLeft) || 0) + (parseFloat(cst.paddingRight) || 0);
     }
     var sw = (stage.clientWidth - pad) || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
-    if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); S.noGrid.push(false); }
+    if (!S.pages.length) { S.pages.push(blankSrc()); S.pdfTags.push(null); S.noGrid.push(false); }
     /* الصفحة بتملا المساحة كلها تحت الشريط — مش مستطيل ٣:٢ في النص */
     var w = sw;
     var h = Math.max(220, Math.round(sh - 16));
@@ -756,6 +757,37 @@
     var w = S.paperW || 1200, h = S.paperH || PH;
     return Math.max(PH, Math.round(1200 * h / w));
   }
+  var blankCache = {};
+  function blankSrc() {
+    var H = pageUnitsH();
+    if (!blankCache[H]) {
+      var c = document.createElement("canvas");
+      c.width = 1200; c.height = H;
+      var x = c.getContext("2d");
+      x.fillStyle = PAPER; x.fillRect(0, 0, 1200, H);
+      blankCache[H] = c.toDataURL("image/png");
+    }
+    return blankCache[H];
+  }
+  var plainCache = {};
+  function isPlainPaper(src) {
+    if (plainCache[src] !== undefined) return plainCache[src];
+    plainCache[src] = false;
+    var im = getImg(src);
+    var test = function () {
+      try {
+        var c = document.createElement("canvas"); c.width = 8; c.height = 8;
+        var x = c.getContext("2d"); x.drawImage(im, 0, 0, 8, 8);
+        var d = x.getImageData(0, 0, 8, 8).data, ok = true;
+        for (var i = 0; i < d.length; i += 4) {
+          if (Math.abs(d[i] - 253) > 6 || Math.abs(d[i + 1] - 251) > 6 || Math.abs(d[i + 2] - 243) > 6) { ok = false; break; }
+        }
+        plainCache[src] = ok;
+      } catch (e) { plainCache[src] = false; }
+    };
+    if (im.complete && im.naturalWidth) test(); else im.addEventListener("load", function () { test(); redraw(); }, { once: true });
+    return plainCache[src];
+  }
   var imgCache = {};
   function getImg(src) {
     if (!imgCache[src]) { var im = new Image(); im.src = src; imgCache[src] = im; }
@@ -779,17 +811,18 @@
     var ctx = el.canvas.getContext("2d");
     var W = el.canvas.width, H = el.canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, W, H);
     if (!cur()) return;
     var v = S.v;
     var src = cur();
+    if (src === blankSrc() || isPlainPaper(src)) { if (!S.noGrid[S.i]) paintGrid(ctx, W, H); return; }
     var img = getImg(src);
     var paint = function (im) {
       if (v !== S.v) return; // المستخدم بدأ يرسم — منمسحش شغله
       var c2 = el.canvas.getContext("2d");
       c2.setTransform(1, 0, 0, 1, 0, 0);
-      c2.fillStyle = "#ffffff";
+      c2.fillStyle = PAPER;
       c2.fillRect(0, 0, W, H);
       if (!S.noGrid[S.i]) paintGrid(c2, W, H);
       var ih = (im.naturalHeight && im.naturalWidth) ? Math.round(W * im.naturalHeight / im.naturalWidth) : H;
@@ -813,7 +846,7 @@
   }
   function addPage() {
     if (S.pages.length >= MAX_PAGES) return toast("الحد " + MAX_PAGES + " صفحات");
-    S.pages.push(newPage(1200, PH));
+    S.pages.push(blankSrc());
     S.pdfTags.push(null);
     S.noGrid.push(false);
     strokes.push([]);
@@ -1031,8 +1064,11 @@
     var tmp = document.createElement("canvas");
     tmp.width = 1200; tmp.height = H;
     var x = tmp.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, H);
+    x.fillStyle = PAPER; x.fillRect(0, 0, 1200, H);
+    /* النقط مش بتتخزن جوه الصفحة — بترسم من جديد فوقها، فمفيش نقط مكررة ولا اختلاف في المسافة */
+    var wasGrid = S.grid; S.grid = false; redraw();
     x.drawImage(el.canvas, 0, 0, 1200, H);
+    S.grid = wasGrid; redraw();
     S.pages[S.i] = tmp.toDataURL("image/png");
     autosave();
   }
@@ -1061,7 +1097,7 @@
     if (!cur()) return;
     if (!confirm("مسح كل محتوى الصفحة؟")) return;
     pushUndo();
-    S.pages[S.i] = newPage(1200, PH);
+    S.pages[S.i] = blankSrc();
     strokes[S.i] = [];
     redraw(); autosave();
   }
