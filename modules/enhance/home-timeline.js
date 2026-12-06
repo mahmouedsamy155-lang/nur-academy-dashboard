@@ -53,6 +53,16 @@
 
   var host = null, sig = "";
 
+  function hideAppList(card, h) {
+    var kids = card.children;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k.id === "nur-tl-box") continue;
+      if (k.contains(h)) continue;
+      k.style.setProperty("display", "none", "important");
+    }
+  }
+
   function run() {
     var h = null, els = document.querySelectorAll(".home-page *");
     for (var i = 0; i < els.length; i++) {
@@ -65,27 +75,26 @@
     loadActivity().then(function (rows) {
       if (!rows.length) return;
       var s = JSON.stringify(rows.map(function (r) { return [r.id, r.at, r.action]; }));
-      if (s === sig && card.querySelector("#nur-tl-box")) return;
-      sig = s;
-      var old = card.querySelector("#nur-tl-box");
-      if (old) old.parentNode.removeChild(old);
-      var box = ce("div", "nur-tl");
-      box.id = "nur-tl-box";
-      rows.forEach(function (r) {
-        var t = String(r.action || r.label || "").trim();
-        var row = ce("div", "nur-tl-row");
-        row.appendChild(ce("span", "nur-tl-ic", iconFor(t)));
-        var body = ce("div");
-        body.appendChild(ce("div", "nur-tl-t", t || "نشاط"));
-        var sub = [r.entity ? String(r.entity) : "", fmt(r.at)].filter(Boolean).join(" · ");
-        if (sub) body.appendChild(ce("div", "nur-tl-d", sub));
-        row.appendChild(body);
-        box.appendChild(row);
-      });
-      /* نخفي قائمة React الأصلية (أي حاوية فيها صفوف النشاط ومش بتاعتنا) ونحط قائمتنا مكانها */
-      var reactList = card.querySelector(".space-y-2");
-      if (reactList) reactList.style.display = "none";
-      card.appendChild(box);
+      var box = card.querySelector("#nur-tl-box");
+      if (s !== sig || !box) {
+        sig = s;
+        if (box) box.parentNode.removeChild(box);
+        box = ce("div", "nur-tl");
+        box.id = "nur-tl-box";
+        rows.forEach(function (r) {
+          var t = String(r.action || r.label || "").trim();
+          var row = ce("div", "nur-tl-row");
+          row.appendChild(ce("span", "nur-tl-ic", iconFor(t)));
+          var body = ce("div");
+          body.appendChild(ce("div", "nur-tl-t", t || "نشاط"));
+          var sub = [r.entity ? String(r.entity) : "", fmt(r.at)].filter(Boolean).join(" · ");
+          if (sub) body.appendChild(ce("div", "nur-tl-d", sub));
+          row.appendChild(body);
+          box.appendChild(row);
+        });
+        card.appendChild(box);
+      }
+      hideAppList(card, h);
     }).catch(function () { });
   }
 
