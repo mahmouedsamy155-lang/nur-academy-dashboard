@@ -54,18 +54,24 @@
     return svg;
   }
 
+  var ORDER = ["الطلاب النشطون", "المعلمون النشطون", "الأكاديميات النشطة", "حصص اليوم", "أقرب حصة", "أرباح الشهر", "الأرباح المتوقعة اليوم", "أرباح اليوم", "أرباح الأسبوع"];
+
   function run() {
     var grid = document.querySelector(".home-stats");
     if (!grid) return;
-    var nearest = cardByLabel(grid, "أقرب حصة");
-    var month = cardByLabel(grid, "أرباح الشهر");
-    if (nearest && month && month.previousElementSibling !== nearest) {
-      nearest.parentNode.insertBefore(month, nearest.nextSibling);
+    var kids = [].slice.call(grid.children);
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k.classList.contains("nur-add-tile")) { k.style.order = String(ORDER.length + 1); continue; }
+      var label = (k.innerText || "").split("\n")[0].trim();
+      var idx = ORDER.indexOf(label);
+      if (idx > -1) k.style.order = String(idx + 1);
     }
     if (!grid.querySelector(".nur-add-tile")) {
       var tile = ce("button", "nur-add-tile");
       tile.type = "button";
       tile.setAttribute("aria-label", "أضف الحصص");
+      tile.style.order = String(ORDER.length + 1);
       tile.appendChild(plusSvg());
       tile.appendChild(ce("span", null, "أضف الحصص"));
       tile.onclick = openNewLesson;
