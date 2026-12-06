@@ -161,7 +161,7 @@
   }
 
   function agoLabel(ts) {
-    if (!ts) return 'لسه ما حصلتش';
+    if (!ts) return 'لم تحدث بعد';
     var diff = Math.max(0, now() - ts);
     var m = Math.floor(diff / 60000);
     if (m < 1) return 'من ثواني';
@@ -1000,7 +1000,7 @@
           at: now()
         };
         writeLS(SESSION_KEY, state.account);
-        log('دخول تجريبي (مفيش Client ID)');
+        log('دخول تجريبي (لا يوجد Client ID)');
         setStatus(navigator.onLine ? 'idle' : 'offline');
         return Promise.resolve(state.account);
       }
@@ -1057,7 +1057,7 @@
         el(
           'p',
           'as__sub',
-          'سجّل الدخول بجوجل عشان بياناتك تتزامن بين موبايلك ولابتوبك. البيانات بتتخزن على جهازك الأول والتطبيق شغال من غير نت، والسحابة نسخة احتياطية على حسابك أنت.'
+          'سجّل الدخول بجوجل لتتزامن بياناتك بين هاتفك وحاسوبك. تُحفظ البيانات على جهازك أولاً، ويعمل التطبيق دون إنترنت، والسحابة نسخة احتياطية على حسابك.'
         )
       );
 
@@ -1067,7 +1067,7 @@
           el(
             'span',
             null,
-            'الوضع التجريبي: لسه مفيش Client ID في google-config.js. الدخول هنا وهمي والمزامنة بتحصل على نفس الجهاز — الشكل والخطوات كلها شغالة للمراجعة، وبمجرد ما تحط الـ Client ID هيشتغل الدخول الحقيقي.'
+            'الوضع التجريبي: لا يوجد Client ID في google-config.js بعد. الدخول هنا تجريبي والمزامنة تجري على الجهاز نفسه — الشكل والخطوات تعمل للمراجعة، وبمجرد إضافة Client ID يعمل الدخول الحقيقي.'
           )
         );
         c.appendChild(note);
@@ -1092,13 +1092,13 @@
       var hint = el(
         'p',
         'as__hint',
-        'مش بنطلب غير مساحة التطبيق المخفية على Drive (appDataFolder) واسمك وإيميلك للعرض. مفيش سيرفر بتاعنا بيشوف بياناتك.'
+        'لا نطلب سوى مساحة التطبيق المخفية على Drive (appDataFolder) واسمك وبريدك للعرض. لا يوجد خادم لنا يطّلع على بياناتك.'
       );
       c.appendChild(hint);
       root.appendChild(c);
 
       var facts = card();
-      facts.appendChild(el('p', 'as__section-title', 'إيه اللي بيتزامن؟'));
+      facts.appendChild(el('p', 'as__section-title', 'ما الذي يتزامن؟'));
       var ul = el('ul', 'as__log as__log--plain');
       [
         'الطلاب والمعلمين والأكاديميات',
@@ -1146,7 +1146,7 @@
       if (useMock) {
         var mockNote = el('div', 'as__note as__note--info');
         mockNote.appendChild(
-          el('span', null, 'وضع تجريبي: الحساب والمزامنة وهميين على نفس الجهاز لحد ما نحط الـ Client ID.')
+          el('span', null, 'وضع تجريبي: الحساب والمزامنة تجريبيان على الجهاز نفسه حتى إضافة Client ID.')
         );
         mockNote.style.margin = '14px 0 0';
         c1.appendChild(mockNote);
@@ -1195,7 +1195,7 @@
       bkBtn.type = 'button';
       bkBtn.addEventListener('click', function () {
         store.backup('نسخة يدوية').then(function () {
-          log('اتعملت نسخة احتياطية يدوية');
+          log('تم عمل نسخة احتياطية يدوية');
           return refreshCounts();
         }).then(render);
       });
@@ -1205,7 +1205,7 @@
         var restoreBtn = el('button', 'as__btn', 'استعادة آخر نسخة');
         restoreBtn.type = 'button';
         restoreBtn.addEventListener('click', function () {
-          if (!confirm('هيتم استرجاع آخر نسخة احتياطية واستبدال البيانات الحالية. نكمّل؟')) return;
+          if (!confirm('سيتم استرجاع آخر نسخة احتياطية واستبدال البيانات الحالية. هل نكمل؟')) return;
           store
             .restoreBackup(state.backups[0].id)
             .then(function () {
@@ -1249,7 +1249,7 @@
 
       /* سياسة التعارض */
       var c4 = card();
-      c4.appendChild(el('p', 'as__section-title', 'لو حصل تعارض بين جهازين'));
+      c4.appendChild(el('p', 'as__section-title', 'في حال تعارض بين جهازين'));
       c4.appendChild(
         el(
           'p',
@@ -1265,7 +1265,7 @@
           'as__footer',
           useMock
             ? 'وضع تجريبي — البيانات هنا على الجهاز بس.'
-            : 'البيانات محفوظة في مساحة التطبيق المخفية على Drive بتاع حسابك: ' + cfg.fileBase + '.json'
+            : 'البيانات محفوظة في مساحة التطبيق المخفية على Drive في حسابك: ' + cfg.fileBase + '.json'
         )
       );
     }
