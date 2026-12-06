@@ -122,9 +122,10 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px sol
 .route-content{animation-fill-mode:backwards!important}
 
 /* assistant: one small floating side button, below dialogs */
-button.command-dock-action{z-index:30!important;position:fixed!important;width:44px!important;height:44px!important;min-height:44px!important;inset-inline:auto 6px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #d4af3780!important;box-shadow:var(--shadow-2)!important}
+button.command-dock-action{position:fixed!important;left:16px!important;right:auto!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;width:48px!important;height:48px!important;min-height:48px!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center!important;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #d4af3780!important;box-shadow:var(--shadow-2)!important;z-index:40!important}
 button.command-dock-action span{display:none!important}
 button.command-dock-action svg{width:20px;height:20px}
+div.fixed.w-80{bottom:calc(144px + env(safe-area-inset-bottom,0px))!important;left:16px!important;right:auto!important;width:min(92vw,340px)!important;max-width:calc(100vw - 2rem)!important;max-height:calc(100dvh - 260px)!important;overflow:auto!important;z-index:41!important}
 .app-bottom-nav:before{display:none!important}
 
 /* end-of-list clearance: bottom bar + safe area + side button + 12px */
@@ -151,12 +152,9 @@ table.nur-acad td:last-child{margin-inline-start:auto}
 /* v167 */
 header.sticky{background:var(--background)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:40!important}
 div.fixed[class*="z-[100]"]{inset-inline:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px);width:max-content;bottom:calc(96px + env(safe-area-inset-bottom))!important}
-button.command-dock-action{inset-inline-end:-14px!important;inset-inline-start:auto!important;width:44px!important}
 table.nur-scards.nur-strip tbody{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12%);mask-image:linear-gradient(to right,transparent 0,#000 12%);padding-inline-end:14%!important}
 table.nur-scards.nur-strip tr{flex:0 0 82%!important;min-width:82%}
 :root{--font-sans:"NurZero","Tajawal","Cairo",system-ui,sans-serif}
-button.command-dock-action{place-items:center end!important;padding:0 8px 0 0!important}
-button.command-dock-action{inset-inline-end:6px!important;place-items:center!important;padding:0!important}
 
 table td{vertical-align:middle}
 @media (max-width:639px){table:not(.nur-scards):not(.nur-acad) td,table:not(.nur-scards):not(.nur-acad) th{padding:.55rem .7rem!important}}
@@ -175,7 +173,7 @@ html body div.fixed[class*="start-1/2"],div.fixed[class*="z-[100]"]{translate:no
  table.nur-sal-table th,table.nur-sal-table td{white-space:normal!important;max-width:78px;overflow-wrap:break-word}
  table.nur-sal-table th:nth-child(1),table.nur-sal-table td:nth-child(1){display:none}
 }
-@media (max-width:640px){.bp-head,.bp-tools{flex-wrap:wrap!important;overflow:visible!important}}
+@media (max-width:640px){.bp-head{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}}
 body.nur-modal .command-dock-action,body.nur-modal div.fixed.bottom-24.start-4{display:none!important}
 
 /* جدول المستحقات على الموبايل: يتسع للشاشة، عمود الإجراءات ظاهر */

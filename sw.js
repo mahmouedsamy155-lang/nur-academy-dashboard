@@ -1,4 +1,4 @@
-const CACHE = "nur-v208";
+const CACHE = "nur-v209";
 const CORE = [
   "./",
   "./index.html",
@@ -40,13 +40,14 @@ const CORE = [
   "./modules/enhance/ui-guards.js",
   "./modules/enhance/images-lib.js",
   "./modules/enhance/academy-templates.js",
+  "./modules/enhance/reports-dialog.js",
   "./modules/enhance/lessons-table.js",
   "./modules/enhance/subscriptions-table.js",
   "./modules/enhance/rankings.js",
-  "./modules/enhance/academies-table.js",
   "./modules/enhance/students-table.js",
   "./modules/enhance/orig-click.js",
   "./modules/enhance/academy-form-fields.js",
+  "./modules/enhance/academies-table.js",
   "./modules/enhance/entity-avatars.js",
 ];
 

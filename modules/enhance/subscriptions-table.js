@@ -1,16 +1,19 @@
 /* ============================================================
-   subscriptions-table.js — جدول الاشتراكات (نور الدين)
-   القديم: الطالب · المبلغ · الحالة · تاريخ الدفع · وسيلة الدفع · الإجراءات.
-   الموديول بيقرأ جدول payments من IndexedDB (اللي بيتسجل من «تحصيل دفعة»)
-   ويعرضه بشكل الجدول القديم، مع إجمالي وزر تحصيل دفعة.
+   subscriptions-table.js — اشتراكات الطلاب (الطالب هو الصف)
+   القديم (تبويب «الاشتراكات» في مساحة الأكاديميات): جدول الطلاب بأعمدة
+   الطالب · الأكاديمية · المبلغ · الحالة · تاريخ الدفع · وسيلة الدفع،
+   والحالة قائمة داخل الصف بثلاث قيم: مدفوع / متأخر / انتظار، تُكتب على الطالب نفسه.
+   والبحث بالاسم + لقطة شاشة للجدول. تسجيل الدفعات نفسه مكانه شاشة الرواتب والاشتراكات.
    ============================================================ */
 (function () {
   "use strict";
   if (window.__nurSubsTable) return;
   window.__nurSubsTable = true;
 
-  var S = { rows: [], students: [], teachers: [], academies: [], acadMode: false };
-  var root = null, hidden = [], writing = false, origBtn = null;
+  var S = { students: [], academies: [], acadMode: false, q: "" };
+  var root = null, hidden = [], writing = false;
+
+  var STATUS = [["paid", "مدفوع"], ["late", "متأخر"], ["pending", "انتظار"]];
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
@@ -25,64 +28,65 @@
       });
     });
   }
-  function delRow(key) {
+  function putRow(table, value) {
     return db().then(function (d) {
       return new Promise(function (res, rej) {
         var tx = d.transaction("rows", "readwrite");
-        tx.objectStore("rows").delete(key);
+        tx.objectStore("rows").put({ key: table + ":" + value.id, table: table, value: value });
         tx.oncomplete = function () { res(true); };
         tx.onerror = function () { rej(tx.error); };
       });
     });
   }
 
-  function fmtDate(d) {
-    if (!d) return "—";
-    var p = String(d).slice(0, 10).split("-");
-    if (p.length < 3) return String(d);
-    var months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-    return num(Number(p[2])) + " " + months[Number(p[1]) - 1] + " " + num(p[0]);
+  /* dd/mm/yyyy بأرقام عربية-هندية */
+  function dshort(d) {
+    var p = String(d || "").slice(0, 10).split("-");
+    if (p.length < 3) return "—";
+    return num(Number(p[2])) + "/" + num(Number(p[1])) + "/" + num(p[0]);
   }
   function methodLabel(m) {
     return { cash: "نقدي", wallet: "محفظة إلكترونية", bank: "تحويل بنكي", card: "بطاقة", instapay: "إنستاباي" }[m] || (m ? String(m) : "—");
   }
-  function nameOf(id) {
-    var s = S.students.filter(function (x) { return x.id === id; })[0];
-    if (s) return s.name;
-    var t = S.teachers.filter(function (x) { return x.id === id; })[0];
-    if (t) return t.name;
-    var a = S.academies.filter(function (x) { return x.id === id; })[0];
-    return a ? a.name : "—";
+  function acadName(id) {
+    var a = S.academies.filter(function (x) { return String(x.id) === String(id); })[0];
+    return a ? (a.name || "—") : "—";
   }
-  function isStudentPay(p) { return S.students.some(function (s) { return s.id === p.party_id; }); }
+  function statusOf(s) { return String(s.payment_status || s.paymentStatus || "pending"); }
+  function feeOf(s) { return s.monthly_fee != null ? s.monthly_fee : s.monthlyFee; }
+  function dateOf(s) { return s.pay_date || s.payDate; }
+  function methodOf(s) { return s.pay_method || s.payMethod; }
 
   function load() {
     return allRows().then(function (rs) {
       S.students = rs.filter(function (r) { return r.table === "students"; }).map(function (r) { return r.value; });
-      S.teachers = rs.filter(function (r) { return r.table === "teachers"; }).map(function (r) { return r.value; });
       S.academies = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
-      S.rows = rs.filter(function (r) { return r.table === "payments"; }).map(function (r) { return r.value; })
-        .filter(function (p) { return !p.party_id || isStudentPay(p); })
-        .sort(function (a, b) { return String(b.date || b.created_at || "").localeCompare(String(a.date || a.created_at || "")); });
     });
   }
 
   var CSS = [
     "#nur-subs{font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2b2419}",
-    "#nur-subs .sb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 10px}",
-    "#nur-subs .sb-total{font-size:12.5px;color:#7a7059}",
-    "#nur-subs .sb-total b{color:#7a5c14;font-size:15px}",
-    "#nur-subs .sb-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:9px 12px;min-height:40px;cursor:pointer}",
-    "#nur-subs .sb-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
+    "#nur-subs .sb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
+    "#nur-subs .sb-search{display:flex;align-items:center;gap:6px;border:1px solid #e2d7bd;background:#fff;border-radius:10px;padding:0 8px;min-height:40px;flex:1 1 160px;max-width:240px}",
+    "#nur-subs .sb-search input{border:0;outline:0;background:transparent;font-family:inherit;font-size:13px;color:#2b2419;width:100%;min-height:38px}",
+    "#nur-subs .sb-search svg{width:16px;height:16px;color:#7a7059;flex:0 0 auto}",
+    "#nur-subs .sb-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:9px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}",
+    "#nur-subs .sb-btn svg{width:16px;height:16px}",
     "#nur-subs .sb-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
-    "#nur-subs .sb-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-subs .sb-scroll::-webkit-scrollbar{height:8px}","#nur-subs .sb-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-subs .sb-scroll::-webkit-scrollbar-track{background:#f4efe2}",
+    "#nur-subs .sb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}",
+    "#nur-subs .sb-scroll::-webkit-scrollbar{height:8px}",
+    "#nur-subs .sb-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}",
+    "#nur-subs .sb-scroll::-webkit-scrollbar-track{background:#f4efe2}",
     "#nur-subs table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}",
     "#nur-subs th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
-    "#nur-subs td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
+    "#nur-subs td{padding:8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-subs tr:last-child td{border-bottom:0}",
-    "#nur-subs .sb-badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;background:#eaf5ec;color:#1f6b3a}",
+    "#nur-subs .sb-st{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12px;padding:5px 8px;min-height:34px;cursor:pointer}",
+    "#nur-subs .sb-st.paid{background:#f7f1e3;border-color:#ac822a;color:#7a5c14;font-weight:700}",
+    "#nur-subs .sb-st.late{background:#fdeaea;border-color:#e0b4b4;color:#9b2c2c;font-weight:700}",
+    "#nur-subs .sb-st.pending{background:#f4f1ea;border-color:#e6dcc4;color:#5d5546;font-weight:700}",
     "#nur-subs .sb-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
-    "#nur-subs .sb-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}"
+    "#nur-subs .sb-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #d4af37;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:130000;direction:rtl;font-family:Cairo,system-ui,sans-serif}"
   ].join("");
 
   function injectCSS() {
@@ -90,65 +94,93 @@
     var st = ce("style"); st.id = "nur-subs-css"; st.textContent = CSS;
     document.head.appendChild(st);
   }
-
   function toast(msg) {
-    var t = ce("div", null, msg);
-    t.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#2a221a;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:10px 16px;border-radius:999px";
+    var t = ce("div", "sb-toast", msg);
     document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2000);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2400);
+  }
+
+  function visibleStudents() {
+    var list = S.students.slice();
+    if (S.acadMode) list = list.filter(function (s) { return String(s.academy_id || "") !== "noor-academy"; });
+    if (S.q) {
+      var q = S.q.trim();
+      list = list.filter(function (s) { return String(s.name || "").indexOf(q) !== -1; });
+    }
+    return list.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ar"); });
+  }
+
+  function setStatus(student, value) {
+    var next = {};
+    for (var k in student) if (Object.prototype.hasOwnProperty.call(student, k)) next[k] = student[k];
+    next.payment_status = value;
+    return putRow("students", next).then(function () {
+      student.payment_status = value;
+      toast("تم تحديث الحالة إلى «" + (STATUS.filter(function (x) { return x[0] === value; })[0] || [, ""])[1] + "»");
+    }).catch(function () { toast("تعذّر حفظ الحالة"); });
   }
 
   function render() {
     if (!root) return;
     writing = true;
     root.innerHTML = "";
-    var total = S.rows.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0);
 
     var bar = ce("div", "sb-bar");
-    var tot = ce("div", "sb-total");
-    tot.innerHTML = "إجمالي الاشتراكات: <b>" + money(total) + "</b> · " + num(S.rows.length) + " سجل";
-    bar.appendChild(tot);
-    var add = ce("button", "sb-btn pri", "تحصيل دفعة");
-    add.onclick = function () {
-      if (origBtn && origBtn.isConnected && window.__nurOrigClick) window.__nurOrigClick(origBtn);
-      else if (origBtn && origBtn.isConnected) origBtn.click();
-      else toast("افتح «تحصيل دفعة» من تبويب الرواتب");
-    };
-    bar.appendChild(add);
+    var search = ce("label", "sb-search");
+    search.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+    var inp = ce("input");
+    inp.type = "search";
+    inp.placeholder = "بحث...";
+    inp.setAttribute("aria-label", "بحث");
+    inp.value = S.q;
+    inp.oninput = function () { S.q = inp.value; render(); };
+    search.appendChild(inp);
+    bar.appendChild(search);
+
+    var shot = ce("button", "sb-btn");
+    shot.type = "button";
+    shot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg><span>لقطة شاشة</span>';
+    shot.onclick = function () { screenshot(); };
+    bar.appendChild(shot);
     root.appendChild(bar);
 
+    var list = visibleStudents();
     var card = ce("div", "sb-card");
-    if (!S.rows.length) {
-      card.appendChild(ce("div", "sb-empty", "لا توجد اشتراكات مسجلة بعد. سجّل أول دفعة من زر «تحصيل دفعة»."));
+    if (!list.length) {
+      card.appendChild(ce("div", "sb-empty", S.q ? "لا يوجد طالب بهذا الاسم" : "لا يوجد طلاب بعد"));
     } else {
       var sc = ce("div", "sb-scroll");
       var tb = ce("table");
       var thead = ce("thead"), tr = ce("tr");
-      var heads = ["الطالب"];
-      if (S.acadMode) heads.push("الأكاديمية");
-      heads = heads.concat(["المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"]);
-      heads.forEach(function (h) { tr.appendChild(ce("th", null, h)); });
+      /* القديم: الطالب · الأكاديمية · المبلغ · الحالة · تاريخ الدفع · وسيلة الدفع */
+      ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع"].forEach(function (h) {
+        tr.appendChild(ce("th", null, h));
+      });
       thead.appendChild(tr); tb.appendChild(thead);
       var tbody = ce("tbody");
-      S.rows.forEach(function (p) {
+      list.forEach(function (s) {
         var r = ce("tr");
-        r.appendChild(ce("td", null, nameOf(p.party_id)));
-        if (S.acadMode) {
-          var st = S.students.filter(function (x) { return x.id === p.party_id; })[0];
-          var ac = st ? S.academies.filter(function (x) { return x.id === st.academy_id; })[0] : null;
-          r.appendChild(ce("td", null, ac ? ac.name : "—"));
-        }
-        r.appendChild(ce("td", null, money(p.amount)));
-        var tdS = ce("td"); tdS.appendChild(ce("span", "sb-badge", "مدفوع")); r.appendChild(tdS);
-        r.appendChild(ce("td", null, fmtDate(p.date)));
-        r.appendChild(ce("td", null, methodLabel(p.method)));
-        var tdA = ce("td");
-        var del = ce("button", "sb-btn", "حذف");
-        del.style.minHeight = "32px"; del.style.padding = "4px 10px"; del.style.fontSize = "11.5px";
-        del.onclick = function () {
-          delRow("payments:" + p.id).then(load).then(render).then(function () { toast("تم حذف السجل"); });
+        r.appendChild(ce("td", null, s.name || "—"));
+        r.appendChild(ce("td", null, acadName(s.academy_id)));
+        r.appendChild(ce("td", null, money(feeOf(s))));
+        var tdS = ce("td");
+        var sel = ce("select", "sb-st " + statusOf(s));
+        sel.setAttribute("aria-label", "الحالة");
+        STATUS.forEach(function (o) {
+          var op = ce("option", null, o[1]);
+          op.value = o[0];
+          if (o[0] === statusOf(s)) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.onchange = function () {
+          var v = sel.value;
+          sel.className = "sb-st " + v;
+          setStatus(s, v);
         };
-        tdA.appendChild(del); r.appendChild(tdA);
+        tdS.appendChild(sel);
+        r.appendChild(tdS);
+        r.appendChild(ce("td", null, dshort(dateOf(s))));
+        r.appendChild(ce("td", null, methodLabel(methodOf(s))));
         tbody.appendChild(r);
       });
       tb.appendChild(tbody);
@@ -156,8 +188,51 @@
       card.appendChild(sc);
     }
     root.appendChild(card);
-    root.appendChild(ce("p", "sb-hint", "كل دفعة تُسجَّل بتاريخها ووسيلة دفعها، والحذف يزيل السجل فقط."));
     writing = false;
+  }
+
+  /* لقطة شاشة للجدول كصورة PNG */
+  function screenshot() {
+    var tbl = root.querySelector("table");
+    if (!tbl) { toast("لا يوجد ما يُحفظ"); return; }
+    var grid = Array.prototype.slice.call(tbl.querySelectorAll("tr")).map(function (tr) {
+      return Array.prototype.slice.call(tr.children).map(function (c) {
+        var s = c.querySelector("select");
+        return (s ? s.options[s.selectedIndex].text : (c.innerText || "")).trim().replace(/\s+/g, " ");
+      });
+    });
+    var dpr = 2, pad = 24, cols = grid[0].length, W = Math.max(720, cols * 130 + pad * 2), rowH = 40;
+    var H = pad + 52 + grid.length * rowH + pad;
+    var cv = document.createElement("canvas");
+    cv.width = W * dpr; cv.height = H * dpr;
+    var x = cv.getContext("2d");
+    x.scale(dpr, dpr);
+    x.fillStyle = "#fdfbf5"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ac822a"; x.fillRect(0, 0, W, 6);
+    x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
+    x.fillStyle = "#2b2419"; x.font = "700 19px Cairo, system-ui, sans-serif";
+    x.fillText("اشتراكات الطلاب", W - pad, pad + 14);
+    var step = (W - pad * 2) / cols;
+    grid.forEach(function (row, ri) {
+      var y = pad + 52 + ri * rowH;
+      if (ri === 0) { x.fillStyle = "#faf6ec"; x.fillRect(pad, y, W - pad * 2, rowH); }
+      row.forEach(function (cell, ci) {
+        x.fillStyle = ri === 0 ? "#7a7059" : "#2b2419";
+        x.font = (ri === 0 ? "600 " : "400 ") + "12.5px Cairo, system-ui, sans-serif";
+        x.fillText(cell, W - pad - step * ci - 8, y + rowH / 2);
+      });
+      x.strokeStyle = "#efe6d4";
+      x.beginPath(); x.moveTo(pad, y + rowH); x.lineTo(W - pad, y + rowH); x.stroke();
+    });
+    cv.toBlob(function (b) {
+      if (!b) { toast("تعذّر حفظ الصورة"); return; }
+      var u = URL.createObjectURL(b);
+      var a = document.createElement("a");
+      a.href = u; a.download = "اشتراكات-الطلاب.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      toast("تم حفظ الصورة");
+    }, "image/png");
   }
 
   function activeTab() {
@@ -179,10 +254,6 @@
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
     if (root && root.parentNode === pn) return;
     restore();
-    if (!origBtn) {
-      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /تحصيل دفعة/.test(b.textContent) && !b.closest('[id^="nur-"]'); })[0];
-      if (c) origBtn = c;
-    }
     injectCSS();
     Array.prototype.slice.call(pn.children).forEach(function (ch) {
       hidden.push({ el: ch, disp: ch.style.display });

@@ -1,9 +1,11 @@
 /* ============================================================
-   entity-avatars.js — الافاترات والألوان في نماذج المعلم/الطالب/الأكاديمية
-   القديم: بانل افاترات بعائلات (أولاد/بنات/شباب/شابات/رجال/نساء/معلمون/أكاديميات)
-   + شبكة ألوان كبيرة. الصور من أصول التطبيق القديم نفسه (assets/avatars).
-   الموديول بيضيف البانل والشبكة جوه النافذة، وبيحفظ الصورة واللون في السجل
-   بعد الحفظ (نفس الاسم أو سجل اتضاف في آخر دقيقتين).
+   entity-avatars.js — الصورة الرمزية واللون في نماذج الطالب/المعلم/الأكاديمية
+   مطابق للقديم حرفيًا (assets/FormDialog-*.js):
+   - حقل avatar: بانل واحد قابل للسكرول، كل العائلات العشر فوق بعض بعناوينها،
+     مربعات 44px، المختار عليه إطار + ring، والضغط على المختار يلغي الاختيار.
+   - حقل palette: ٧٢ لون بنفس ترتيب القديم، دوائر 24px، المختار عليه إطار غامق.
+   - العناوين من القديم: «الصورة الرمزية للطالب/للمعلم/للأكاديمية» و«لون الطالب/المعلم/الأكاديمية».
+   - إعادة الفتح بتحميل المختار من السجل (القديم بيعمل كده).
    ============================================================ */
 (function () {
   "use strict";
@@ -11,27 +13,26 @@
   window.__nurEntityAvatars = true;
 
   var FAMILIES = [
-    { id: "kids-b", l: "أولاد ٥–١٠", n: 5 },
-    { id: "kids-g", l: "بنات ٥–١٠", n: 5 },
-    { id: "teen-b", l: "أولاد ١٠–١٥", n: 5 },
-    { id: "teen-g", l: "بنات ١٠–١٥", n: 5 },
-    { id: "youth-b", l: "شباب ١٥–٢٥", n: 5 },
-    { id: "youth-w", l: "شابات ١٥–٢٥", n: 5 },
-    { id: "men", l: "رجال ٢٥–٥٠", n: 5 },
-    { id: "women", l: "نساء ٢٥–٥٠", n: 5 },
-    { id: "teachers", l: "معلمون", n: 10 },
+    { id: "kids-b", l: "أولاد (٥–١٠ سنوات)", n: 5 },
+    { id: "kids-g", l: "بنات (٥–١٠ سنوات)", n: 5 },
+    { id: "teen-b", l: "أولاد (١٠–١٥ سنة)", n: 5 },
+    { id: "teen-g", l: "بنات (١٠–١٥ سنة)", n: 5 },
+    { id: "youth-b", l: "شباب (١٥–٢٥ سنة)", n: 5 },
+    { id: "youth-w", l: "شابات (١٥–٢٥ سنة)", n: 5 },
+    { id: "men", l: "رجال (٢٥–٥٠ سنة)", n: 5 },
+    { id: "women", l: "نساء (٢٥–٥٠ سنة)", n: 5 },
+    { id: "teachers", l: "معلمون ومعلمات", n: 10 },
     { id: "academies", l: "أكاديميات", n: 6 }
   ];
-  var FILES = window.__NUR_AVATARS || {};
-  var PALETTE = ["#0f766e","#15803d","#166534","#16a34a","#22c55e","#4ade80","#84cc16","#65a30d","#a3e635","#bef264",
-    "#0e7490","#06b6d4","#22d3ee","#2dd4bf","#14b8a6","#0ea5e9","#3b82f6","#2563eb","#1d4ed8","#1e40af",
-    "#312e81","#4c1d95","#6d28d9","#7c3aed","#8b5cf6","#a78bfa","#c084fc","#be185d","#9d174d","#db2777",
-    "#ec4899","#f472b6","#f9a8d4","#dc2626","#b91c1c","#991b1b","#ef4444","#f87171","#fca5a5","#c2410c",
-    "#ea580c","#f97316","#fb923c","#fdba74","#a16207","#ca8a04","#eab308","#facc15","#e2b714","#f0c419",
-    "#8b5e00","#a67c00","#b8860b","#c9a227","#ac822a","#d4af37","#c2a878","#d9c7a3","#efe0bb","#7f6a3c",
-    "#6b4f1d","#78350f","#92400e","#9a3412","#111827","#1f2937","#334155","#475569","#64748b","#94a3b8"];
 
-  var S = { family: "teachers", avatar: "", color: "", pending: null, kind: null };
+  var PALETTE = ["#c9a227","#b8860b","#d4af37","#e2b714","#f0c419","#a67c00","#8b5e00","#6b4f1d","#7f6a3c","#c2a878","#d9c7a3","#efe0bb",
+    "#0f766e","#14b8a6","#2dd4bf","#0e7490","#06b6d4","#22d3ee","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#1e40af","#312e81",
+    "#4c1d95","#6d28d9","#7c3aed","#a78bfa","#8b5cf6","#c084fc","#9d174d","#be185d","#db2777","#ec4899","#f472b6","#f9a8d4",
+    "#991b1b","#b91c1c","#dc2626","#ef4444","#f87171","#fca5a5","#9a3412","#c2410c","#ea580c","#f97316","#fb923c","#fdba74",
+    "#166534","#15803d","#16a34a","#22c55e","#4ade80","#86efac","#365314","#4d7c0f","#65a30d","#84cc16","#a3e635","#bef264",
+    "#334155","#475569","#64748b","#94a3b8","#1f2937","#111827","#78350f","#92400e","#a16207","#ca8a04","#eab308","#facc15"];
+
+  var S = { avatar: "", color: "", pending: null, touched: false, touchedColor: false };
   var box = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -59,15 +60,17 @@
   var CSS = [
     ".nur-av{margin:10px 0 0;min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow:hidden;border-top:1px dashed #e6dcc4;padding-top:10px;font-family:Cairo,system-ui,sans-serif;direction:rtl}",
     ".nur-av h4{margin:0 0 6px;font-size:12.5px;color:#7a5c14;font-weight:700}",
-    ".nur-av-fam{display:flex;min-width:0;max-width:100%;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}",
-    ".nur-av-fam button{flex:0 0 auto;border:1px solid #e2d7bd;background:#fff;border-radius:999px;font-family:inherit;font-size:11px;padding:6px 10px;min-height:32px;cursor:pointer;color:#5c5340;white-space:nowrap}",
-    ".nur-av-fam button.on{background:#f7f1e3;border-color:#ac822a;color:#7a5c14;font-weight:700}",
-    ".nur-av-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 0}",
-    ".nur-av-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent;background:#f4efe2}",
-    ".nur-av-grid img.on{border-color:#ac822a;box-shadow:0 0 0 2px #f7f1e3}",
-    ".nur-av-sw{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:6px 0 0}",
-    ".nur-av-sw button{width:100%;min-width:0;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0}",
-    ".nur-av-sw button.on{outline:2px solid #ac822a;outline-offset:2px;box-shadow:0 0 0 2px #fff inset}"
+    ".nur-av-pan{max-height:208px;overflow-y:auto;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff;scrollbar-width:thin}",
+    ".nur-av-fam{margin:0 0 12px}",
+    ".nur-av-fam:last-child{margin-bottom:0}",
+    ".nur-av-fam p{margin:0 0 4px;font-size:11.5px;font-weight:700;color:#8a7f66}",
+    ".nur-av-row{display:flex;flex-wrap:wrap;gap:6px}",
+    ".nur-av-row button{width:44px;height:44px;min-width:0;padding:0;overflow:hidden;border-radius:8px;border:1px solid #e2d7bd;background:#f4efe2;cursor:pointer;line-height:0}",
+    ".nur-av-row button.on{border-color:#ac822a;background:#f7f1e3;box-shadow:0 0 0 2px #ac822a}",
+    ".nur-av-row img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".nur-av-pal{display:flex;flex-wrap:wrap;gap:4px;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff}",
+    ".nur-av-pal button{width:24px;height:24px;min-width:0;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}",
+    ".nur-av-pal button.on{border-color:#1f2937}"
   ].join("");
 
   function injectCSS() {
@@ -78,75 +81,108 @@
 
   function detect(d) {
     var labs = Array.prototype.slice.call(d.querySelectorAll("label")).map(function (l) { return (l.textContent || "").trim(); });
-    if (labs.some(function (t) { return /اسم الطالب/.test(t); })) return { kind: "students", field: "photo_url", name: "اسم الطالب" };
-    if (labs.some(function (t) { return /اسم المعلم/.test(t); })) return { kind: "teachers", field: "photo_url", name: "اسم المعلم" };
-    if (labs.some(function (t) { return /اسم الأكاديمية/.test(t); })) return { kind: "academies", field: "logo_url", name: "اسم الأكاديمية" };
+    if (labs.some(function (t) { return /اسم الطالب/.test(t); })) return { kind: "students", field: "avatar", name: "اسم الطالب", av: "الصورة الرمزية للطالب", col: "لون الطالب" };
+    if (labs.some(function (t) { return /اسم المعلم/.test(t); })) return { kind: "teachers", field: "avatar", name: "اسم المعلم", av: "الصورة الرمزية للمعلم", col: "لون المعلم" };
+    if (labs.some(function (t) { return /اسم الأكاديمية/.test(t); })) return { kind: "academies", field: "avatar", name: "اسم الأكاديمية", av: "الصورة الرمزية للأكاديمية", col: "لون الأكاديمية" };
     return null;
   }
 
   function build(d, info) {
     if (d.querySelector(".nur-av")) return;
+    S.avatar = ""; S.color = ""; S.touched = false; S.touchedColor = false; S.applied = null;
     injectCSS();
     box = ce("div", "nur-av");
-    box.appendChild(ce("h4", null, info.kind === "academies" ? "شعار الأكاديمية أو الافاتار" : "الصورة واللون"));
-    var fam = ce("div", "nur-av-fam");
-    FAMILIES.forEach(function (f) {
-      var b = ce("button", null, f.l);
-      b.type = "button"; b.dataset.fam = f.id;
-      b.onclick = function () { S.family = b.dataset.fam; sync(); };
-      fam.appendChild(b);
-    });
-    box.appendChild(fam);
-    var grid = ce("div", "nur-av-grid");
-    box.appendChild(grid);
-    box.appendChild(ce("h4", null, "اللون"));
-    var sw = ce("div", "nur-av-sw");
-    PALETTE.forEach(function (c) {
-      var b = ce("button");
-      b.type = "button"; b.style.background = c; b.title = c;
-      b.onclick = function () { S.color = c; Array.prototype.slice.call(sw.children).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); };
-      sw.appendChild(b);
-    });
-    box.appendChild(sw);
 
-    function sync() {
-      Array.prototype.slice.call(fam.children).forEach(function (x) { x.classList.toggle("on", x.dataset.fam === S.family); });
-      var on = fam.querySelector("button.on");
-      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { } }
-      renderGrid();
-    }
-    function renderGrid() {
-      grid.innerHTML = "";
-      var fam2 = FAMILIES.filter(function (f) { return f.id === S.family; })[0] || FAMILIES[0];
-      for (var i = 1; i <= fam2.n; i++) {
-        var path = "assets/avatars/av-" + fam2.id + "-" + i + ".jpg";
+    box.appendChild(ce("h4", null, info.av));
+    var pan = ce("div", "nur-av-pan");
+    var tiles = [];
+    FAMILIES.forEach(function (f) {
+      var g = ce("div", "nur-av-fam");
+      g.appendChild(ce("p", null, f.l));
+      var row = ce("div", "nur-av-row");
+      for (var i = 1; i <= f.n; i++) {
+        var path = "./assets/avatars/av-" + f.id + "-" + i + ".jpg";
+        var b = ce("button");
+        b.type = "button"; b.dataset.src = path; b.title = f.l;
         var im = ce("img");
-        im.src = path; im.alt = fam2.l; im.loading = "eager";
-        im.onclick = function (src) {
+        im.src = path; im.alt = f.l; im.loading = "eager";
+        b.appendChild(im);
+        b.onclick = function (src) {
           return function () {
-            S.avatar = src;
-            Array.prototype.slice.call(grid.children).forEach(function (x) { x.classList.remove("on"); });
-            this.classList.add("on");
+            S.touched = true;
+            S.avatar = S.avatar === src ? "" : src;
+            markAvatar();
           };
         }(path);
-        grid.appendChild(im);
+        tiles.push(b);
+        row.appendChild(b);
       }
+      g.appendChild(row);
+      pan.appendChild(g);
+    });
+    box.appendChild(pan);
+
+    box.appendChild(ce("h4", null, info.col));
+    var pal = ce("div", "nur-av-pal");
+    PALETTE.forEach(function (c) {
+      var b = ce("button");
+      b.type = "button"; b.style.backgroundColor = c; b.title = c; b.dataset.c = c.toLowerCase();
+      b.onclick = function () { S.color = c; S.touchedColor = true; markColor(); };
+      pal.appendChild(b);
+    });
+    box.appendChild(pal);
+
+    function norm(p) { return String(p || "").replace(/^\.\//, ""); }
+    function markAvatar() {
+      tiles.forEach(function (b) { b.classList.toggle("on", !!S.avatar && norm(b.dataset.src) === norm(S.avatar)); });
+      var on = tiles.filter(function (b) { return b.classList.contains("on"); })[0];
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest" }); } catch (e) { } }
     }
-    sync();
+    function markColor() {
+      var t = (S.color || "").toLowerCase();
+      Array.prototype.slice.call(pal.children).forEach(function (x) { x.classList.toggle("on", x.dataset.c === t); });
+    }
+
+    // the original app renders its own colour field; ours replaces it, so hide theirs (same `color` field)
+    Array.prototype.slice.call(d.querySelectorAll("label")).forEach(function (l) {
+      if ((l.textContent || "").trim() !== info.col) return;
+      var w = l.parentElement;
+      if (w && !w.querySelector(".nur-av")) w.style.display = "none";
+    });
 
     var saveBtn = Array.prototype.slice.call(d.querySelectorAll("button")).filter(function (b) { return /^حفظ$|^إضافة$|^إنشاء$/.test((b.textContent || "").trim()); })[0];
     var footer = saveBtn ? (saveBtn.closest("div.flex") || saveBtn.parentElement) : null;
     if (footer && footer.parentElement) footer.parentElement.insertBefore(box, footer);
     else (d.querySelector("div.space-y-3") || d).appendChild(box);
 
+    function nameInput() {
+      var l = Array.prototype.slice.call(d.querySelectorAll("label")).filter(function (x) { return x.textContent.trim() === info.name; })[0];
+      return l && l.parentElement ? l.parentElement.querySelector("input") : null;
+    }
+    function applyExisting() {
+      var inp = nameInput();
+      var nm = inp && inp.value ? inp.value.trim() : "";
+      if (!nm) return;
+      allRows().then(function (rs) {
+        var rec = rs.filter(function (r) { return r.table === info.kind && ((r.value.name || "").trim()) === nm; })[0];
+        if (!rec) return;
+        var v = rec.value || {};
+        var photo = v[info.field];
+        if (photo && !S.touched) { S.avatar = photo; markAvatar(); }
+        if (v.color && !S.touchedColor) { S.color = v.color; markColor(); }
+      });
+    }
+    applyExisting();
+    var ni = nameInput();
+    if (ni) ni.addEventListener("input", function () { setTimeout(applyExisting, 250); });
+
     d.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) return;
       if (/حفظ|إضافة|إنشاء/.test(b.textContent || "")) {
-        var l = Array.prototype.slice.call(d.querySelectorAll("label")).filter(function (x) { return x.textContent.trim() === info.name; })[0];
-        var inp = l && l.parentElement ? l.parentElement.querySelector("input") : null;
+        var inp = nameInput();
         S.pending = { kind: info.kind, field: info.field, name: inp ? inp.value.trim() : "", avatar: S.avatar, color: S.color };
-        setTimeout(save, 900);
+        S.applied = null;
       }
     }, true);
   }
@@ -169,6 +205,26 @@
     });
   }
 
+  // Put our avatar/colour on the record the app is about to write, before it writes it.
+  // Same write, same in-memory state, no second write and no timer.
+  var patched = false;
+  function hookWrites() {
+    if (patched || !window.IDBObjectStore) return;
+    patched = true;
+    var orig = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (val) {
+      try {
+        var p = S.pending;
+        if (this.name === "rows" && val && val.value && p && val.table === p.kind && (!p.name || (val.value.name || "").trim() === p.name)) {
+          if (p.avatar) val.value[p.field] = p.avatar;
+          if (p.color) val.value.color = p.color;
+          S.applied = p;
+        }
+      } catch (e) { }
+      return orig.apply(this, arguments);
+    };
+  }
+
   function scan() {
     var d = document.querySelector('[role="dialog"]');
     if (!d) return;
@@ -183,6 +239,7 @@
     }).observe(document.body, { childList: true, subtree: true });
     scan();
     setInterval(scan, 800);
+    hookWrites();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

@@ -93,7 +93,7 @@
       var tbody = ce("tbody");
       S.students.forEach(function (s) {
         var r = ce("tr");
-        r.appendChild(ce("td", null, s.name || "—"));
+        var tdName = ce("td"); tdName.appendChild(nameCell(s)); r.appendChild(tdName);
         var p1 = ce("td"); p1.dir = "ltr"; p1.textContent = ph(s.phone); r.appendChild(p1);
         r.appendChild(ce("td", null, s.guardian_name || "—"));
         var p2 = ce("td"); p2.dir = "ltr"; p2.textContent = ph(s.guardian_phone); r.appendChild(p2);
