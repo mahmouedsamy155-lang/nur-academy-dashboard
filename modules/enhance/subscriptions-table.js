@@ -86,18 +86,18 @@
     "#nur-subs .sb-st.late{background:#fdeaea;border-color:#e0b4b4;color:#9b2c2c;font-weight:700}",
     "#nur-subs .sb-st.pending{background:#f4f1ea;border-color:#e6dcc4;color:#5d5546;font-weight:700}",
     "#nur-subs .sb-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
-    "#nur-subs .sb-dlg{position:fixed;inset:0;z-index:140000;background:rgba(20,26,21,.45);display:flex;align-items:center;justify-content:center;padding:12px}",
-    "#nur-subs .sb-dcard{background:#fffdf8;border:1px solid #e6dcc4;border-radius:16px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:16px;box-shadow:0 24px 60px -24px rgba(0,0,0,.5);direction:rtl}",
-    "#nur-subs .sb-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}",
-    "#nur-subs .sb-dh h3{margin:0;font-family:Amiri,serif;font-size:18px;color:#2b2419}",
-    "#nur-subs .sb-dx{width:32px;height:32px;border:1px solid #e2d7bd;background:#fff;border-radius:10px;font-size:16px;line-height:1;cursor:pointer;color:#2b2419}",
-    "#nur-subs .sb-drow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1e9d8;font-size:13px}",
-    "#nur-subs .sb-drow:last-of-type{border-bottom:0}",
-    "#nur-subs .sb-dk{color:#7a7059;flex:0 0 auto}",
-    "#nur-subs .sb-dv{font-weight:600;color:#2b2419;text-align:left;word-break:break-word}",
-    "#nur-subs .sb-dfoot{display:flex;gap:8px;margin-top:12px}",
-    "#nur-subs .sb-dbtn{flex:1;min-height:42px;border-radius:12px;border:1px solid #e2d7bd;background:#fff;color:#2b2419;font-family:inherit;font-size:13px;cursor:pointer}",
-    "#nur-subs .sb-dbtn.main{background:#ac822a;border-color:#ac822a;color:#fff;font-weight:700}",
+    ".sb-dlg{position:fixed;inset:0;z-index:140000;background:rgba(20,26,21,.45);display:flex;align-items:center;justify-content:center;padding:12px}",
+    ".sb-dcard{background:#fffdf8;border:1px solid #e6dcc4;border-radius:16px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:16px;box-shadow:0 24px 60px -24px rgba(0,0,0,.5);direction:rtl}",
+    ".sb-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}",
+    ".sb-dh h3{margin:0;font-family:Amiri,serif;font-size:18px;color:#2b2419}",
+    ".sb-dx{width:32px;height:32px;border:1px solid #e2d7bd;background:#fff;border-radius:10px;font-size:16px;line-height:1;cursor:pointer;color:#2b2419}",
+    ".sb-drow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1e9d8;font-size:13px}",
+    ".sb-drow:last-of-type{border-bottom:0}",
+    ".sb-dk{color:#7a7059;flex:0 0 auto}",
+    ".sb-dv{font-weight:600;color:#2b2419;text-align:left;word-break:break-word}",
+    ".sb-dfoot{display:flex;gap:8px;margin-top:12px}",
+    ".sb-dbtn{flex:1;min-height:42px;border-radius:12px;border:1px solid #e2d7bd;background:#fff;color:#2b2419;font-family:inherit;font-size:13px;cursor:pointer}",
+    ".sb-dbtn.main{background:#ac822a;border-color:#ac822a;color:#fff;font-weight:700}",
     "#nur-subs .sb-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #d4af37;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:130000;direction:rtl;font-family:Cairo,system-ui,sans-serif}"
   ].join("");
 
@@ -244,7 +244,11 @@
     card.appendChild(sheetRow("وسيلة الدفع", methodLabel(methodOf(s))));
 
     var foot = ce("div", "sb-dfoot");
-    var close = ce("button", "sb-dbtn main", "إغلاق");
+    var edit = ce("button", "sb-dbtn main", "تعديل");
+    edit.type = "button";
+    edit.onclick = function () { dlg.remove(); openStudentForm(s); };
+    foot.appendChild(edit);
+    var close = ce("button", "sb-dbtn", "إغلاق");
     close.type = "button";
     close.onclick = function () { dlg.remove(); };
     foot.appendChild(close);
@@ -259,14 +263,6 @@
      في جدول التطبيق الأصلي، وندوس «تعديل» اللي جواه — مش أول زرار في الصفحة */
   function openStudentForm(s) {
     var name = String(s.name || "").trim();
-    location.hash = "#/academies";
-    setTimeout(function () {
-      var tab = Array.prototype.slice.call(document.querySelectorAll("button[role=tab],button")).filter(function (b) { return (b.textContent || "").trim() === "الطلاب"; })[0];
-      if (tab) tab.click();
-      setTimeout(function () { clickOriginalEdit(name); }, 700);
-    }, 500);
-  }
-  function clickOriginalEdit(name) {
     if (window.__nurOpenStudentForm && window.__nurOpenStudentForm(name)) return;
     toast("افتح تبويب الطلاب واختار «" + name + "» من الجدول");
   }

@@ -8,7 +8,7 @@
   window.__nurStudentsTable = true;
 
   var S = { students: [], teachers: [], academies: [], lessons: [] };
-  var root = null, hidden = [], writing = false, origAdd = null;
+  var root = null, hidden = [], writing = false, origAdd = null, editing = false;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function num(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }); }
@@ -122,21 +122,46 @@
     writing = false;
   }
 
-  /* فتح استمارة الطالب الأصلية بالاسم، مش أول زرار «تعديل» في الصفحة */
+  /* زرار تعديل الصف في جدول التطبيق الأصلي أيقونة قلم من غير نص، فبنختاره
+     بأنه الزرار اللي مالوش title ومش بيحمل أيقونة الحذف الحمراء */
+  function pickEditBtn(tr) {
+    var btns = Array.prototype.slice.call(tr.querySelectorAll("button"));
+    var pick = btns.filter(function (b) {
+      if (b.getAttribute("title")) return false;
+      if (b.querySelector(".text-destructive")) return false;
+      if (/واتساب/.test(b.getAttribute("aria-label") || "")) return false;
+      return true;
+    })[0];
+    return pick || null;
+  }
+  function tryClickEdit(name) {
+    /* استمارة التطبيق نفسه بتترسم جوه محتوى الصفحة، فلازم نشيل جدولنا
+       ونرجّع محتوى الصفحة الأصلي قبل ما ندوس «تعديل»، وإلا الاستمارة تتخفي */
+    if (root) { restore(); editing = true; }
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".route-content tr"));
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      if (tr.closest("#nur-students") || tr.closest("#nur-subs")) continue;
+      if ((tr.textContent || "").indexOf(name) === -1) continue;
+      var b = pickEditBtn(tr);
+      if (b) { b.click(); return true; }
+    }
+    return false;
+  }
+  /* فتح استمارة الطالب الأصلية بالاسم — ولو الجدول الأصلي مش في الصفحة
+     (زي لما نكون في الاشتراكات) بنروح لتبويب الطلاب الأول وبعدين ندوس */
   window.__nurOpenStudentForm = function (name) {
     var n = String(name || "").trim();
     if (!n) return false;
-    var rows = Array.prototype.slice.call(document.querySelectorAll("tr"));
-    var target = null;
-    rows.forEach(function (tr) {
-      if (target) return;
-      if (tr.closest && (tr.closest("#nur-subs") || tr.closest("#nur-students"))) return;
-      if ((tr.textContent || "").indexOf(n) === -1) return;
-      var b = Array.prototype.slice.call(tr.querySelectorAll("button")).filter(function (x) { return /تعديل/.test(x.textContent || ""); })[0];
-      target = b || tr;
-    });
-    if (!target) return false;
-    target.click();
+    if (tryClickEdit(n)) return true;
+    if (location.hash.indexOf("#/noor") !== 0) location.hash = "#/noor";
+    setTimeout(function () {
+      var tab = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) {
+        return (b.textContent || "").trim() === "الطلاب" && !b.closest('[id^="nur-"]');
+      })[0];
+      if (tab) tab.click();
+      setTimeout(function () { tryClickEdit(n); }, 800);
+    }, 400);
     return true;
   };
 
@@ -152,8 +177,12 @@
   }
   function sync() {
     if (writing) return;
+    if (editing) {
+      if (!document.querySelector('.route-content [role="dialog"]')) editing = false;
+      else return;
+    }
     var h = location.hash || "";
-    var on = activeTab() === "الطلاب" && h.indexOf("#/academies") === 0;
+    var on = activeTab() === "الطلاب" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
     if (root && root.parentNode === pn) return;
