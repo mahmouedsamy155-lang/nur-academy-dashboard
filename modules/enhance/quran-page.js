@@ -195,7 +195,7 @@
     ".nq-loading{padding:80px 0;text-align:center;color:oklch(52% .028 75);font-size:14px}",
 
     /* شريط التنقل بين الصفحات */
-    ".nq-nav{margin-top:12px;display:flex;align-items:center;justify-content:space-between}",
+    ".nq-nav{margin-top:12px;display:flex;align-items:center;justify-content:space-between;padding-left:56px}",
     ".nq-pill{border-radius:9999px;background:oklch(93% .035 85);padding:4px 16px;font-size:14px;line-height:20px;font-weight:700}",
     ".nq-note{margin:0;text-align:center;font-size:12px;line-height:16px;color:oklch(52% .028 75)}",
 

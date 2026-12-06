@@ -122,9 +122,11 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px sol
 .route-content{animation-fill-mode:backwards!important}
 
 /* assistant: one small floating side button, below dialogs */
-button.command-dock-action{position:fixed!important;left:16px!important;right:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;width:48px!important;height:48px!important;min-height:48px!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center!important;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #e3c15880!important;box-shadow:var(--shadow-2)!important;z-index:40!important}
+button.command-dock-action{position:fixed!important;left:16px!important;right:auto!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;width:48px!important;height:48px!important;min-height:48px!important;border-radius:999px!important;padding:0!important;display:grid!important;place-items:center!important;background:var(--primary)!important;color:var(--primary-foreground)!important;border:1px solid #e3c15880!important;box-shadow:var(--shadow-2)!important;z-index:40!important}
 button.command-dock-action span{display:none!important}
 button.command-dock-action svg{width:20px;height:20px}
+button.command-dock-action svg:not(.nur-spark){display:none!important}
+button.command-dock-action svg.nur-spark{display:block!important;width:20px!important;height:20px!important}
 div.fixed.w-80{bottom:calc(144px + env(safe-area-inset-bottom,0px))!important;left:16px!important;right:auto!important;width:min(92vw,340px)!important;max-width:calc(100vw - 2rem)!important;max-height:calc(100dvh - 260px)!important;overflow:auto!important;z-index:41!important}
 .app-bottom-nav:before{display:none!important}
 

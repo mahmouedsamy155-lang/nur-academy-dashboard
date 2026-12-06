@@ -10,7 +10,7 @@
 
   var AR = "٠١٢٣٤٥٦٧٨٩";
   /* صفحات المصحف: ممنوع نلمس أرقامها */
-  var KEEP_PAGES = ["/tools/quran", "/tools/ayat-mp3", "/tools/tasmi"];
+  var KEEP_PAGES = ["/tools/quran", "/tools/tasmi"];
 
   function keepPage() {
     var h = location.hash || "";
