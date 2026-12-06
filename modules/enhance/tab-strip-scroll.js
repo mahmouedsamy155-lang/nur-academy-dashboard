@@ -6,7 +6,7 @@
   window.__nurTabStrip = true;
 
   var CSS = [
-    ".route-content [role=tablist]{position:relative;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}",
+    ".route-content [role=tablist]{position:relative;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}",
     ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 100%)}",
     ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 14px),transparent 100%)}",
     ".route-content [role=tablist].nur-at-start.nur-at-end{-webkit-mask-image:none;mask-image:none}"
@@ -33,6 +33,9 @@
   function center(tl) {
     var act = tl.querySelector('[aria-selected="true"]');
     if (!act) return;
+    var sel = (act.textContent || "").trim() + "|" + act.getBoundingClientRect().left;
+    if (tl.__nurSel === sel) return;
+    tl.__nurSel = sel;
     var tr = act.getBoundingClientRect(), lr = tl.getBoundingClientRect();
     var delta = (tr.left + tr.width / 2) - (lr.left + lr.width / 2);
     var rtl = getComputedStyle(tl).direction === "rtl";
