@@ -5,7 +5,7 @@
   if (window.__nurDatesAr) return;
   window.__nurDatesAr = true;
   var D = "٠١٢٣٤٥٦٧٨٩";
-  function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return D[+c]; }); }
+  function ar(s) { return String(s); } /* الأرقام لاتينية زي القديم */
   var css = document.createElement("style");
   css.textContent =
     "input[type=number]{color:transparent!important;caret-color:var(--foreground,#1f1a10)}input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{color:transparent!important}" +

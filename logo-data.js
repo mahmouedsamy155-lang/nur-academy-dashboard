@@ -9,7 +9,7 @@ if(r.surah)p.push('سورة '+r.surah);
 if(r.date&&!main)p.push(String(r.date).slice(0,10));
 if(r.time)p.push(r.time);
 var amt=r.amount!=null?r.amount:(r.paid!=null?r.paid:(r.price!=null?r.price:r.total));
-if(amt!=null&&amt!==''&&!isNaN(Number(amt))&&Number(amt)!==0)p.push(Number(amt).toLocaleString('ar-EG')+' ج');
+if(amt!=null&&amt!==''&&!isNaN(Number(amt))&&Number(amt)!==0)p.push(Number(amt).toLocaleString('en-US')+' $');
 if(r.status&&t!=='students'&&t!=='teachers')p.push(r.status);
 return p.join(' · ')}catch(e){return ''}};
 

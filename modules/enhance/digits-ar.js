@@ -1,41 +1,76 @@
-/* digits-ar.js — كل الأرقام في التطبيق هندية عربية (٠-٩): النص، placeholder، وحقول الأرقام (عرض فقط).
-   القيم الأصلية في الحقول والبيانات بتفضل لاتينية داخلياً عشان الحسابات. */
+/* digits-ar.js — طبقة الأرقام الوحيدة في التطبيق.
+   القاعدة (زي التطبيق القديم): الأرقام كلها لاتينية — العدادات والمواعيد والنسب والفلوس بالدولار.
+   استثناء واحد: صفحات المصحف والآيات MP3 والتسميع والكراسة بيفضلوا زي ما هم (أرقام الآيات والصفحات).
+   كل مساعد تحويل في الموديولات بينده window.__nurAr، واللي بيرجّع النص زي ما هو. */
 (function () {
   "use strict";
   if (window.__nurDigits) return;
   window.__nurDigits = true;
-  var D = "٠١٢٣٤٥٦٧٨٩", RE = /[0-9]/g;
-  function ar(s) {
-    /* الأرقام اللاتينية تتحول عربي، ما عدا الصفر لوحده: ٠ العربي بيظهر نقطة والعدّاد يبان فاضي.
-       والأعداد المركبة (١٠، ٢٠٥، ٩:٠٠) تفضل عربي زي ما هي. */
-    s = String(s).replace(/\d+(?:[.,٫:]\d+)?/g, function (t) {
-      return t === "0" ? t : t.replace(RE, function (c) { return D[+c]; });
-    });
-    /* نفس القاعدة بالعكس: أي صفر عربي جا جاهز من الكود بيتحول 0 لاتيني. */
-    return s.replace(/[٠-٩]+(?:[.,٫:][٠-٩]+)?/g, function (t) { return t === "٠" ? "0" : t; });
+
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  /* صفحات المصحف: ممنوع نلمس أرقامها */
+  var KEEP_PAGES = ["/tools/quran", "/tools/ayat-mp3", "/tools/tasmi", "/tools/book"];
+
+  function keepPage() {
+    var h = location.hash || "";
+    for (var i = 0; i < KEEP_PAGES.length; i++) if (h.indexOf(KEEP_PAGES[i]) > -1) return true;
+    return false;
   }
-  window.__nurAr = function (s) { return ar(String(s)); };
+
+  function latinize(s) {
+    return String(s)
+      .replace(/[٠-٩]+(?:[.,٫:][٠-٩]+)?/g, function (t) {
+        return t.replace(/[٠-٩]/g, function (c) { return String(AR.indexOf(c)); });
+      })
+      .replace(/٪/g, "%");
+  }
+
+  /* صفحات المصحف بتفضل أرقامها عربي زي ما هي: بنحوّل فيها اللاتيني لعربي (نفس السلوك القديم). */
+  function arabize(s) {
+    return String(s).replace(/[0-9]+(?:[.,٫:][0-9]+)?/g, function (t) {
+      return t === "0" ? t : t.replace(/[0-9]/g, function (c) { return AR[+c]; });
+    });
+  }
+
+  window.__nurAr = function (s) { return latinize(String(s)); };
+  window.__nurLatin = latinize;
+  window.__nurArabic = arabize;
+
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1 };
-  function node(n) {
+  var KEEP_SEL = "[data-keep-arabic],.mushaf,.mushaf-text,.quran-text,.ayah,.ayah-text";
+
+  function node(n, arabicPage) {
     var p = n.parentNode;
     if (!p || SKIP[p.nodeName]) return;
-    if (p.closest && p.closest("[data-keep-latin],[contenteditable=true]")) return;
     var v = n.nodeValue;
-    if (v && /[0-9\u0660-\u0669]/.test(v)) { var nv = ar(v); if (nv !== v) n.nodeValue = nv; }
+    if (!v) return;
+    if (arabicPage || (p.closest && p.closest(KEEP_SEL))) {
+      if (/[0-9]/.test(v)) { var av = arabize(v); if (av !== v) n.nodeValue = av; }
+      return;
+    }
+    if (!/[٠-٩٪]/.test(v)) return;
+    var nv = latinize(v);
+    if (nv !== v) n.nodeValue = nv;
   }
-  function walk(root) {
+
+  function walk(root, arabicPage) {
     if (!root) return;
-    if (root.nodeType === 3) { node(root); return; }
+    if (root.nodeType === 3) { node(root, arabicPage); return; }
     if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
     var w = document.createTreeWalker(root, 4, null), n;
-    while ((n = w.nextNode())) node(n);
+    while ((n = w.nextNode())) node(n, arabicPage);
+    if (arabicPage) return;
     var ph = root.querySelectorAll ? root.querySelectorAll("[placeholder]") : [];
-    for (var i = 0; i < ph.length; i++) { var a = ph[i].getAttribute("placeholder"); if (a && /[0-9]/.test(a)) ph[i].setAttribute("placeholder", ar(a)); }
+    for (var i = 0; i < ph.length; i++) {
+      var a = ph[i].getAttribute("placeholder");
+      if (a && /[٠-٩٪]/.test(a)) ph[i].setAttribute("placeholder", latinize(a));
+    }
   }
+
   var pend = [], t = null;
-  function flush() { t = null; var l = pend; pend = []; for (var i = 0; i < l.length; i++) walk(l[i]); }
+  function flush() { t = null; var l = pend, ap = keepPage(); pend = []; for (var i = 0; i < l.length; i++) walk(l[i], ap); }
   function start() {
-    walk(document.body);
+    walk(document.body, keepPage());
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         var m = ms[i];
@@ -45,5 +80,7 @@
       if (!t) t = setTimeout(flush, 30);
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
