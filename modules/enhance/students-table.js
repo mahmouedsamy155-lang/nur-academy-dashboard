@@ -49,7 +49,8 @@
     "#nur-students .st-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
     "#nur-students .st-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-students .st-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-students .st-scroll::-webkit-scrollbar{height:8px}","#nur-students .st-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-students .st-scroll::-webkit-scrollbar-track{background:#f4efe2}",
-    "#nur-students table{width:100%;border-collapse:collapse;font-size:12px;min-width:1080px}",
+    "#nur-students table{display:table!important;width:100%;border-collapse:collapse;font-size:12px;min-width:1080px}",
+    "#nur-students thead{display:table-header-group!important}","#nur-students tbody{display:table-row-group!important}","#nur-students tr{display:table-row!important}","#nur-students th,#nur-students td{display:table-cell!important}",
     "#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
     "#nur-students td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-students tr:last-child td{border-bottom:0}",
@@ -82,15 +83,16 @@
     root.appendChild(bar);
 
     var card = ce("div", "st-card");
-    if (!S.students.length) {
-      card.appendChild(ce("div", "st-empty", "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
+    var isEmpty = !S.students.length;
+    var sc = ce("div", "st-scroll");
+    var tb = ce("table");
+    var thead = ce("thead"), tr = ce("tr");
+    ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "هاتف الوالد", "اسم الوالدة", "هاتف الوالدة", "الأكاديمية", "المعلم", "الجنسية", "عدد الحصص", "المحفوظ", "تاريخ البداية", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
+    thead.appendChild(tr); tb.appendChild(thead);
+    var tbody = ce("tbody");
+    if (isEmpty) {
+      /* القديم: الأعمدة الثلاثة عشر تفضل ظاهرة والجدول فاضي */
     } else {
-      var sc = ce("div", "st-scroll");
-      var tb = ce("table");
-      var thead = ce("thead"), tr = ce("tr");
-      ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "هاتف الوالد", "اسم الوالدة", "هاتف الوالدة", "الأكاديمية", "المعلم", "الجنسية", "عدد الحصص", "المحفوظ", "تاريخ البداية", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
-      thead.appendChild(tr); tb.appendChild(thead);
-      var tbody = ce("tbody");
       S.students.forEach(function (s) {
         var r = ce("tr");
         var tdName = ce("td"); tdName.appendChild(nameCell(s)); r.appendChild(tdName);
@@ -114,10 +116,11 @@
         tdA.appendChild(ed); r.appendChild(tdA);
         tbody.appendChild(r);
       });
-      tb.appendChild(tbody);
-      sc.appendChild(tb);
-      card.appendChild(sc);
     }
+    tb.appendChild(tbody);
+    sc.appendChild(tb);
+    card.appendChild(sc);
+    if (isEmpty) card.appendChild(ce("div", "st-empty", "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
     root.appendChild(card);
     writing = false;
   }
