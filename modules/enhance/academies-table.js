@@ -53,7 +53,7 @@
     "#nur-acads .ac-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:9px 12px;min-height:40px;cursor:pointer}",
     "#nur-acads .ac-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
     "#nur-acads .ac-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
-    "#nur-acads .ac-scroll{overflow-x:auto;mask-image:linear-gradient(to left,#000 88%,transparent);-webkit-mask-image:linear-gradient(to left,#000 88%,transparent)}",
+    "#nur-acads .ac-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-acads .ac-scroll::-webkit-scrollbar{height:8px}","#nur-acads .ac-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-acads .ac-scroll::-webkit-scrollbar-track{background:#f4efe2}",
     "#nur-acads table{width:100%;border-collapse:collapse;font-size:12px;min-width:820px}",
     "#nur-acads th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
     "#nur-acads td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap;vertical-align:middle}",
