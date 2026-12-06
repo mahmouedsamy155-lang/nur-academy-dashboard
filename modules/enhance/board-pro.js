@@ -468,11 +468,11 @@
     el.foot = foot;
     var pgGroup = ce("div", "bp-grp");
     foot.appendChild(pgGroup);
-    pgGroup.appendChild(ib("prev", "الصفحة السابقة", function () { go(-1); }));
+    pgGroup.appendChild(ib("next", "الصفحة السابقة", function () { go(-1); }));
     el.pageLabel = ce("span", "bp-count", "1 / 1");
     el.pageLabel.setAttribute("data-keep-latin", "1");
     pgGroup.appendChild(el.pageLabel);
-    pgGroup.appendChild(ib("next", "الصفحة التالية", function () { go(1); }));
+    pgGroup.appendChild(ib("prev", "الصفحة التالية", function () { go(1); }));
     pgGroup.appendChild(ib("plus", "إضافة صفحة", addPage));
     pgGroup.appendChild(ib("trash", "حذف الصفحة", delPage, "bp-del"));
     var zgGroup = ce("div", "bp-grp");
@@ -917,7 +917,7 @@
     bar.appendChild(ic);
     el.pdfName = ce("span", "bp-pdfname");
     bar.appendChild(el.pdfName);
-    bar.appendChild(ib("prev", "صفحة PDF السابقة", function () { var c = pdfCur(); if (c) pdfGo(c.n - 1); }));
+    bar.appendChild(ib("next", "صفحة PDF السابقة", function () { var c = pdfCur(); if (c) pdfGo(c.n - 1); }));
     el.pdfNum = ce("input", "bp-pdfnum");
     el.pdfNum.type = "text"; el.pdfNum.inputMode = "numeric";
     el.pdfNum.title = "رقم صفحة PDF";
@@ -934,7 +934,7 @@
     el.pdfTotal = ce("span", "bp-pdftotal");
     el.pdfTotal.setAttribute("data-keep-latin", "1");
     bar.appendChild(el.pdfTotal);
-    bar.appendChild(ib("next", "صفحة PDF التالية", function () { var c = pdfCur(); if (c) pdfGo(c.n + 1); }));
+    bar.appendChild(ib("prev", "صفحة PDF التالية", function () { var c = pdfCur(); if (c) pdfGo(c.n + 1); }));
     bar.appendChild(ib("fit", "ملاءمة الصفحة للشاشة", function () { resizeCanvas(); }));
     bar.appendChild(btn("إزالة ملف PDF", "إزالة ملف PDF", removePdf, "bp-danger"));
     el.pdfGone = ce("span", "bp-pdfnote", "(بعض الصفحات حُذفت)");
