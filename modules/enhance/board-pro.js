@@ -225,6 +225,10 @@
       n.style.marginLeft = ml;
       n.style.marginRight = mr;
     });
+    if (el.stage) {
+      el.stage.style.paddingLeft = S.bar.dock === "left" ? inset + "px" : "0px";
+      el.stage.style.paddingRight = S.bar.dock === "right" ? inset + "px" : "0px";
+    }
   }
   function applyBar() {
     var root = el.root, tools = el.tools;
@@ -238,6 +242,9 @@
     else if (el.stage) root.insertBefore(tools, el.stage);
     /* لا نغيّر position الجذر: الغلاف ثابت ملء الشاشة، والرف يُثبَّت داخله بـ absolute */
     layoutBars();
+    if (el.stage && el.canvas) {
+      try { resizeCanvas(); } catch (e) { if (window.console) console.error("bp-applybar-resize", e); }
+    }
   }
   function openBarConfig() {
     var m = el.modal;
@@ -581,8 +588,13 @@
     applyZoom();
   }
   function resizeCanvas() {
-    var stage = el.canvas.parentNode;
-    var sw = stage.clientWidth || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
+    var stage = el.stage || el.canvas.parentNode;
+    var pad = 0;
+    if (el.stage) {
+      var cst = window.getComputedStyle(el.stage);
+      pad = (parseFloat(cst.paddingLeft) || 0) + (parseFloat(cst.paddingRight) || 0);
+    }
+    var sw = (stage.clientWidth - pad) || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
     if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); }
     var w = sw;
     var h = Math.round(w * PH / 1200);
