@@ -18,6 +18,7 @@
 
   var S = {
     pages: [],
+    pdfTags: [],
     i: 0,
     color: "#2B2B2B",
     width: 3,
@@ -103,6 +104,13 @@
     ".bp-preview{margin:8px 0;border:1px solid rgba(0,0,0,.16);border-radius:12px;overflow:auto;max-height:50dvh;background:#fff;flex:0 0 auto}",
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
+    ".bp-pdfbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:6px 8px;font-size:12px}",
+    ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
+    ".bp-pdfname{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
+    ".bp-pdfnum{height:28px;width:52px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;text-align:center;font:inherit;font-weight:700}",
+    ".bp-pdftotal{font-weight:700;opacity:.8}",
+    ".bp-pdfnote{opacity:.7}",
+    ".bp-pdfbar .bp-btn.bp-danger{color:#b3261e;border-color:rgba(179,38,30,.4);background:#fff;border-radius:8px;padding:4px 8px}",
     ".bp-pagebar .bp-btn:disabled{opacity:.45}",
     ".bp-legend{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}",
     ".bp-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:3px 8px;font-size:11.5px;background:#fff}",
@@ -252,6 +260,10 @@
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8"/>',
     focus: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>',
     home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21V12h6v9"/>',
+    next: '<path d="m9 18 6-6-6-6"/>',
+    prev: '<path d="m15 18-6-6 6-6"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+    fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
   };
   function ico(name) {
@@ -459,7 +471,7 @@
   function resizeCanvas() {
     var stage = el.canvas.parentNode;
     var sw = stage.clientWidth || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
-    if (!S.pages.length) { PH = Math.max(600, Math.round(1200 * sh / sw)); S.pages.push(newPage(1200, PH)); }
+    if (!S.pages.length) { PH = Math.max(600, Math.round(1200 * sh / sw)); S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); }
     var w = sw;
     var h = Math.round(w * PH / 1200);
     el.canvas.style.width = w + "px";
@@ -517,6 +529,7 @@
   function addPage() {
     if (S.pages.length >= MAX_PAGES) return toast("الحد " + MAX_PAGES + " صفحات");
     S.pages.push(newPage(1200, PH));
+    S.pdfTags.push(null);
     S.i = S.pages.length - 1;
     redraw(); label(); autosave();
   }
@@ -524,10 +537,14 @@
     if (S.pages.length <= 1) return toast("لازم تفضل صفحة واحدة على الأقل");
     if (!confirm("حذف هذه الصفحة؟")) return;
     S.pages.splice(S.i, 1);
+    S.pdfTags.splice(S.i, 1);
     S.i = Math.max(0, S.i - 1);
     redraw(); label(); autosave();
   }
-  function label() { el.pageLabel.textContent = "صفحة " + (S.i + 1) + " / " + S.pages.length; }
+  function label() {
+    el.pageLabel.textContent = "صفحة " + toAr(S.i + 1) + " / " + toAr(S.pages.length);
+    renderPdfBar();
+  }
 
   /* ---------- الرسم ---------- */
   function pos(ev) {
@@ -753,42 +770,138 @@
     sc.onerror = function () { toast("تعذر تحميل قارئ PDF (محتاج إنترنت أول مرة)"); };
     document.head.appendChild(sc);
   }
+  function pdfCur() { return S.pdfTags[S.i] || null; }
+  function pdfGo(n) {
+    var c = pdfCur(); if (!c) return;
+    var t = Math.min(c.total, Math.max(1, n));
+    for (var i = 0; i < S.pdfTags.length; i++) {
+      var g = S.pdfTags[i];
+      if (g && g.id === c.id && g.n === t) { S.i = i; redraw(); label(); autosave(); return; }
+    }
+  }
+  function pdfCount(id) {
+    var n = 0;
+    for (var i = 0; i < S.pdfTags.length; i++) { var g = S.pdfTags[i]; if (g && g.id === id) n++; }
+    return n;
+  }
+  function removePdf() {
+    var c = pdfCur(); if (!c) return;
+    if (!confirm("إزالة ملف PDF من السبورة؟")) return;
+    var keep = [], kt = [], first = null;
+    for (var i = 0; i < S.pages.length; i++) {
+      var g = S.pdfTags[i];
+      if (g && g.id === c.id) { if (first === null) first = keep.length; continue; }
+      keep.push(S.pages[i]); kt.push(g || null);
+    }
+    if (!keep.length) { keep.push(newPage(1200, PH)); kt.push(null); first = 0; }
+    S.pages = keep; S.pdfTags = kt;
+    S.i = Math.max(0, Math.min(first === null ? 0 : first, keep.length - 1));
+    redraw(); label(); autosave();
+    toast("تم إزالة ملف PDF");
+  }
+  function buildPdfBar() {
+    if (el.pdfBar) return el.pdfBar;
+    var bar = ce("div", "bp-pdfbar");
+    var ic = ce("span", "bp-pdficon");
+    ic.innerHTML = '<svg class="bp-ic" viewBox="0 0 24 24" aria-hidden="true">' + ICON.file + "</svg>";
+    bar.appendChild(ic);
+    el.pdfName = ce("span", "bp-pdfname");
+    bar.appendChild(el.pdfName);
+    bar.appendChild(ib("prev", "صفحة PDF السابقة", function () { var c = pdfCur(); if (c) pdfGo(c.n - 1); }));
+    el.pdfNum = ce("input", "bp-pdfnum");
+    el.pdfNum.type = "text"; el.pdfNum.inputMode = "numeric";
+    el.pdfNum.title = "رقم صفحة PDF";
+    el.pdfNum.setAttribute("aria-label", "رقم صفحة PDF");
+    el.pdfNum.addEventListener("keydown", function (e) { if (e.key === "Enter") el.pdfNum.blur(); });
+    el.pdfNum.addEventListener("blur", function () {
+      var c = pdfCur(); if (!c) return;
+      var raw = String(el.pdfNum.value).replace(/[\u0660-\u0669]/g, function (d) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); });
+      var t = parseInt(raw, 10);
+      if (t >= 1 && t <= c.total) pdfGo(t);
+      else { el.pdfNum.value = toAr(c.n); toast("اكتب رقمًا من " + toAr(1) + " إلى " + toAr(c.total)); }
+    });
+    bar.appendChild(el.pdfNum);
+    el.pdfTotal = ce("span", "bp-pdftotal");
+    bar.appendChild(el.pdfTotal);
+    bar.appendChild(ib("next", "صفحة PDF التالية", function () { var c = pdfCur(); if (c) pdfGo(c.n + 1); }));
+    bar.appendChild(ib("fit", "ملاءمة الصفحة للشاشة", function () { resizeCanvas(); }));
+    bar.appendChild(btn("إزالة ملف PDF", "إزالة ملف PDF", removePdf, "bp-danger"));
+    el.pdfGone = ce("span", "bp-pdfnote", "(بعض الصفحات حُذفت)");
+    bar.appendChild(el.pdfGone);
+    bar.style.display = "none";
+    el.pdfBar = bar;
+    return bar;
+  }
+  function renderPdfBar() {
+    var bar = buildPdfBar();
+    var c = pdfCur();
+    if (!c) { bar.style.display = "none"; return; }
+    if (!bar.parentNode && el.foot && el.foot.parentNode) el.foot.parentNode.insertBefore(bar, el.foot);
+    bar.style.display = "";
+    el.pdfName.textContent = c.name; el.pdfName.title = c.name;
+    if (document.activeElement !== el.pdfNum) el.pdfNum.value = toAr(c.n);
+    el.pdfTotal.textContent = "/ " + toAr(c.total);
+    el.pdfGone.style.display = pdfCount(c.id) < c.total ? "" : "none";
+  }
   function insertPdf() {
     var inp = ce("input");
     inp.type = "file"; inp.accept = "application/pdf";
+    inp.style.position = "fixed"; inp.style.left = "-9999px"; inp.style.top = "0";
+    document.body.appendChild(inp);
     inp.addEventListener("change", function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
+      if (!(f.type === "application/pdf" || /\.pdf$/i.test(f.name))) return toast("الملف المختار ليس ملف PDF");
       toast("جاري قراءة الملف…");
       loadPdfLib(function (lib) {
         var fr = new FileReader();
         fr.onload = function () {
           lib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (doc) {
-            var n = Math.min(doc.numPages, 10);
+            var id = "pdf" + Date.now();
+            var total = doc.numPages;
+            var room = Math.max(0, MAX_PAGES - S.pages.length);
+            var n = Math.min(total, room);
+            if (!n) return toast("الحد " + toAr(MAX_PAGES) + " صفحات");
+            var out = [];
             var chain = Promise.resolve();
-            for (var i = 1; i <= n; i++) {
-              (function (pg) {
-                chain = chain.then(function () {
-                  return doc.getPage(pg).then(function (page) {
-                    var vp = page.getViewport({ scale: 2 });
-                    var cv = document.createElement("canvas");
-                    cv.width = vp.width; cv.height = vp.height;
-                    page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function () {
-                      var img = cv.toDataURL("image/png");
-                      pushUndo();
-                      var dst = el.canvas, W = dst.width, H = dst.height;
-                      var ctx = dst.getContext("2d");
-                      var r = Math.min(W / vp.width, H / vp.height, 1);
-                      var w2 = vp.width * r, h2 = vp.height * r;
-                      ctx.drawImage(cv, (W - w2) / 2, (H - h2) / 2, w2, h2);
-                      persist();
+            for (var i = 1; i <= n; i++) (function (pg) {
+              chain = chain.then(function () {
+                return doc.getPage(pg).then(function (page) {
+                  var vp = page.getViewport({ scale: 1 });
+                  var k = Math.min(2, 1200 / vp.width);
+                  var v2 = page.getViewport({ scale: k });
+                  var cv = document.createElement("canvas");
+                  cv.width = Math.round(v2.width); cv.height = Math.round(v2.height);
+                  return page.render({ canvasContext: cv.getContext("2d"), viewport: v2 }).promise.then(function () {
+                    return new Promise(function (res) {
+                      var im = new Image();
+                      im.onload = function () {
+                        var base = document.createElement("canvas");
+                        base.width = 1200; base.height = PH;
+                        var bx = base.getContext("2d");
+                        bx.fillStyle = "#fff"; bx.fillRect(0, 0, 1200, PH);
+                        var r = Math.min(1200 / im.width, PH / im.height, 1);
+                        var w2 = im.width * r, h2 = im.height * r;
+                        bx.drawImage(im, (1200 - w2) / 2, (PH - h2) / 2, w2, h2);
+                        res({ src: base.toDataURL("image/png"), tag: { id: id, n: pg, total: total, name: f.name } });
+                      };
+                      im.src = cv.toDataURL("image/png");
                     });
                   });
-                });
-              })(i);
-            }
-            chain.then(function () { toast("تم إدراج " + n + " صفحة من PDF"); });
-          }).catch(function () { toast("تعذر قراءة ملف PDF"); });
+                }).then(function (o) { out.push(o); });
+              });
+            })(i);
+            chain.then(function () { }).catch(function(){});
+            chain.then(function () {
+              if (!out.length) return toast("تعذر قراءة ملف PDF");
+              var at = S.i + 1;
+              S.pages.splice.apply(S.pages, [at, 0].concat(out.map(function (o) { return o.src; })));
+              S.pdfTags.splice.apply(S.pdfTags, [at, 0].concat(out.map(function (o) { return o.tag; })));
+              S.i = at;
+              redraw(); label(); autosave();
+              toast("تم فتح «" + f.name + "» (" + toAr(n) + " صفحة)");
+            }).catch(function () { toast("تعذر فتح ملف PDF — تأكد أن الملف سليم وغير محمي بكلمة مرور"); });
+          }).catch(function () { toast("تعذر فتح ملف PDF — تأكد أن الملف سليم وغير محمي بكلمة مرور"); });
         };
         fr.readAsArrayBuffer(f);
       });
@@ -1279,6 +1392,7 @@
           var d = JSON.parse(fr.result);
           if (!d || !d.pages || !d.pages.length) throw new Error("bad");
           S.pages = d.pages.slice(0, MAX_PAGES);
+          S.pdfTags = S.pages.map(function () { return null; });
           S.i = 0; S.undo = []; S.redo = [];
           redraw(); label(); autosave();
           toast("تم فتح ملف السبورة");
@@ -1317,7 +1431,7 @@
     autoT = setTimeout(function () {
       autoT = null;
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, pages: S.pages, i: S.i }));
+        localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, pages: S.pages, pdfTags: S.pdfTags, i: S.i }));
       } catch (e) {
         toast("تعذر الحفظ التلقائي (المساحة ممتلئة)");
       }
@@ -1330,6 +1444,8 @@
         var d = JSON.parse(raw);
         if (d && d.pages && d.pages.length) {
           S.pages = d.pages.slice(0, MAX_PAGES);
+          S.pdfTags = (d.pdfTags || []).slice(0, MAX_PAGES);
+          while (S.pdfTags.length < S.pages.length) S.pdfTags.push(null);
           S.i = Math.min(d.i || 0, S.pages.length - 1);
         }
       }
