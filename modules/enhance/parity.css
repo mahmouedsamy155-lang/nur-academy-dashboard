@@ -179,3 +179,5 @@ nav a.gold-surface span,nav a.gold-surface .compact-label{color:#fff!important;b
 .home-hero p,.home-hero .text-xs,.home-hero .text-sm{text-align:center!important;width:100%!important}
 .home-hero button{margin:2px auto 0!important}
 table thead th,table th{padding:0 8px!important;background:transparent!important;font-weight:500!important;box-shadow:none!important}
+
+html body table:not(.nur-scards):not(.nur-acad) th{padding:0 8px!important}
