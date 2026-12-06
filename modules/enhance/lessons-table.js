@@ -206,6 +206,7 @@
     save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
     calX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m17 22 5-5"/><path d="m17 17 5 5"/></svg>'
   };
 
@@ -516,7 +517,9 @@
     filters.appendChild(fsel);
 
 
-    var add = ce("button", "lt-btn pri", "حصة جديدة");
+    var add = ce("button", "lt-btn pri lt-ico2", "");
+    add.innerHTML = ICON.plus || "";
+    add.title = "حصة جديدة"; add.setAttribute("aria-label", "حصة جديدة");
     add.onclick = function () {
       if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
       else if (origAdd && origAdd.isConnected) origAdd.click();
@@ -544,8 +547,8 @@
       location.hash = "#/tools/reports";
     };
     acts.appendChild(rep);
-    root.appendChild(acts);
     root.appendChild(filters);
+    root.appendChild(acts);
 
     var rows = S.lessons.filter(function (l) {
       return inPeriod(l) && (!S.teacher || l.teacher_id === S.teacher) && (!S.student || l.student_id === S.student)
