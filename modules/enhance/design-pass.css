@@ -163,3 +163,6 @@ table td{vertical-align:middle}
 div.overflow-x-auto:has(>table){-webkit-mask-image:linear-gradient(to left,#000 86%,transparent 100%);mask-image:linear-gradient(to left,#000 86%,transparent 100%)}
 @font-face{font-family:"NurZero";src:url("https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC5xLhLFw4Q.woff2") format("woff2");unicode-range:U+0660;size-adjust:70%;font-display:swap}
 
+div.fixed[class*="w-[420px]"]{inset-inline:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)}
+html body div.fixed[class*="start-1/2"]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px)!important;align-items:center!important}
+html body div.fixed[class*="start-1/2"],div.fixed[class*="z-[100]"]{translate:none!important}
