@@ -90,9 +90,13 @@
         };
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.addEventListener("message", function (event) {
-            if (event.data && event.data.type === "nur-updated" && !window.__dhBooted) {
-              location.reload();
-            }
+            if (!event.data || event.data.type !== "nur-updated") return;
+            var key = "nur-reloaded-" + (event.data.cache || "x");
+            try {
+              if (sessionStorage.getItem(key)) return;
+              sessionStorage.setItem(key, "1");
+            } catch (e) { /* التخزين محجوب */ }
+            setTimeout(function () { location.reload(); }, 400);
           });
         }
       })();
