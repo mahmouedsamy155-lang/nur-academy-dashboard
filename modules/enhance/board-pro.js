@@ -671,6 +671,14 @@
     el.paper.style.transform = "translate(" + S.px + "px," + S.py + "px) scale(" + S.z + ")";
     if (el.zoomLabel) el.zoomLabel.textContent = Math.round(S.z * 100) + "%";
   }
+  function baseOffset() {
+    var bx = 0, by = 0;
+    if (el.paper) {
+      bx = parseFloat(el.paper.style.left) || 0;
+      by = parseFloat(el.paper.style.top) || 0;
+    }
+    return { bx: bx, by: by };
+  }
   function zoomAt(f, cx, cy) {
     var st = el.stage; if (!st) return;
     var r = st.getBoundingClientRect();
@@ -678,17 +686,21 @@
     var ay = cy == null ? r.top + r.height / 2 : cy;
     var nz = Math.min(8, Math.max(0.1, S.z * f));
     var rx = ax - r.left, ry = ay - r.top;
-    S.px = rx - (rx - S.px) / S.z * nz;
-    S.py = ry - (ry - S.py) / S.z * nz;
+    var o = baseOffset();
+    S.px = rx - o.bx - (rx - o.bx - S.px) / S.z * nz;
+    S.py = ry - o.by - (ry - o.by - S.py) / S.z * nz;
     S.z = nz;
     applyZoom();
   }
   function resetView() { S.z = 1; S.px = 0; S.py = 0; applyZoom(); }
   function centerView() {
     var st = el.stage; if (!st || !el.paper) return resetView();
+    var o = baseOffset();
     var pw = el.paper.offsetWidth || el.canvas.clientWidth, ph = el.paper.offsetHeight || el.canvas.clientHeight;
-    S.px = (st.clientWidth - pw * S.z) / 2;
-    S.py = (st.clientHeight - ph * S.z) / 2;
+    var cst = window.getComputedStyle(st);
+    var padL = parseFloat(cst.paddingLeft) || 0, padR = parseFloat(cst.paddingRight) || 0;
+    S.px = (st.clientWidth - padL - padR - pw * S.z) / 2 - o.bx + padL;
+    S.py = (st.clientHeight - ph * S.z) / 2 - o.by;
     applyZoom();
   }
   function resizeCanvas() {
