@@ -124,7 +124,6 @@
       card.appendChild(sc);
     }
     root.appendChild(card);
-    root.appendChild(ce("p", "st-hint", "اسحب الجدول أفقيًا لعرض بقية الأعمدة."));
     writing = false;
   }
 

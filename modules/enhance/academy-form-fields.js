@@ -109,12 +109,10 @@
       }
       box.appendChild(wrap);
     });
-    var content = d.querySelector("div.space-y-3") || d;
-    var footer = null;
-    Array.prototype.slice.call(content.children).forEach(function (c) {
-      if (c.classList && c.classList.contains("justify-end")) footer = c;
-    });
-    if (footer) content.insertBefore(box, footer); else content.appendChild(box);
+    var saveBtn = Array.prototype.slice.call(d.querySelectorAll("button")).filter(function (b) { return /^حفظ$|^إضافة$|^إنشاء$/.test((b.textContent || "").trim()); })[0];
+    var footer = saveBtn ? (saveBtn.closest("div.flex") || saveBtn.parentElement) : null;
+    if (footer && footer.parentElement) footer.parentElement.insertBefore(box, footer);
+    else (d.querySelector("div.space-y-3") || d).appendChild(box);
   }
 
   function readName(d) {

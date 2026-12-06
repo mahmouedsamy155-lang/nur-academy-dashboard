@@ -213,7 +213,6 @@
       card.appendChild(sc);
     }
     root.appendChild(card);
-    var hint=ce("p","lt-note","اسحب الجدول أفقيًا لعرض بقية الأعمدة.");hint.style.margin="6px 0 0";root.appendChild(hint);
     root.appendChild(ce("p", "lt-note", "الحصص المتكررة تُسجَّل مرة واحدة لكل موعد، وتعديل أي حصة لا يغيّر الحصص السابقة."));
     writing = false;
   }
