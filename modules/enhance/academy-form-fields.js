@@ -21,6 +21,8 @@
     { k: "halaqa_system", l: "نظام الحلقة", t: "textarea" },
     { k: "academy_terms", l: "شروط الأكاديمية", t: "textarea" }
   ];
+  /* ثماني درجات من نفس العائلة اللونية (ذهبي نور الدين) بدل بلوكات مسطّحة */
+  var TONES = ["#f6efd8","#efe0bb","#e3c158","#d4b04a","#c9a227","#a9831f","#8a6d1f","#5f4a13"];
   var PALETTE = ["#0f766e","#15803d","#166534","#16a34a","#22c55e","#4ade80","#84cc16","#65a30d","#a3e635","#bef264",
     "#0e7490","#06b6d4","#22d3ee","#2dd4bf","#14b8a6","#0ea5e9","#3b82f6","#2563eb","#1d4ed8","#1e40af",
     "#312e81","#4c1d95","#6d28d9","#7c3aed","#8b5cf6","#a78bfa","#c084fc","#be185d","#9d174d","#db2777",
@@ -59,9 +61,13 @@
     ".nur-af input,.nur-af textarea{width:100%;border:1px solid #e2d7bd;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;background:#fff;min-height:38px}",
     ".nur-af textarea{min-height:64px;resize:vertical}",
     ".nur-af .full{grid-column:1/-1}",
-    ".nur-af-swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:100%}",
-    ".nur-af-sw{width:100%;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0;min-height:0}",
-    ".nur-af-sw.on{outline:2px solid #c9a227;outline-offset:2px;box-shadow:0 0 0 2px #fff inset}"
+    ".nur-af-swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center}",
+    ".nur-af-sw{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.14);cursor:pointer;padding:0;min-height:0;flex:none}",
+    ".nur-af-sw.on{outline:2px solid #c9a227;outline-offset:2px}",
+    ".nur-af-more{border:1px solid #e2d7bd;background:#fff;color:#7a7059;border-radius:999px;font-family:inherit;font-size:11px;padding:5px 10px;min-height:26px;cursor:pointer}",
+    ".nur-af-palette{display:none;grid-template-columns:repeat(10,1fr);gap:4px;width:100%;margin-top:6px}",
+    ".nur-af-palette.on{display:grid}",
+    ".nur-af-palette .nur-af-sw{width:100%;height:20px;border-radius:6px}"
   ].join("");
 
   function injectCSS() {
@@ -86,19 +92,35 @@
       wrap.appendChild(ce("label", null, f.l));
       if (f.t === "swatch") {
         var grid = ce("div", "nur-af-swatches");
+        var palette = ce("div", "nur-af-palette");
+        var mark = function (b) {
+          Array.prototype.slice.call(box.querySelectorAll(".nur-af-sw")).forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+        };
+        /* درجات متتابعة بدل بلوكات مسطّحة: من الفاتح للغامق */
+        TONES.forEach(function (c) {
+          var b = ce("button", "nur-af-sw");
+          b.type = "button"; b.style.background = c; b.title = c;
+          b.onclick = function () { vals.color = c; mark(b); };
+          grid.appendChild(b);
+        });
+        var more = ce("button", "nur-af-more", "ألوان أخرى");
+        more.type = "button";
+        more.onclick = function () {
+          var on = palette.classList.toggle("on");
+          more.textContent = on ? "أقل" : "ألوان أخرى";
+        };
+        grid.appendChild(more);
         PALETTE.forEach(function (c) {
           var b = ce("button", "nur-af-sw");
           b.type = "button";
           b.style.background = c;
           b.title = c;
-          b.onclick = function () {
-            vals.color = c;
-            Array.prototype.slice.call(grid.children).forEach(function (x) { x.classList.remove("on"); });
-            b.classList.add("on");
-          };
-          grid.appendChild(b);
+          b.onclick = function () { vals.color = c; mark(b); };
+          palette.appendChild(b);
         });
         wrap.appendChild(grid);
+        wrap.appendChild(palette);
       } else {
         var inp = ce(f.t === "textarea" ? "textarea" : "input");
         if (f.t !== "textarea") inp.type = f.t;
