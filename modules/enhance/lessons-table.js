@@ -543,9 +543,11 @@
     add.innerHTML = ICON.plus || "";
     add.title = "حصة جديدة"; add.setAttribute("aria-label", "حصة جديدة");
     add.onclick = function () {
+      revealApp();
       if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
       else if (origAdd && origAdd.isConnected) origAdd.click();
-      else location.hash = "#/calendar";
+      else { hideApp(); location.hash = "#/calendar"; return; }
+      watchDialog();
     };
     acts.appendChild(add);
 
@@ -667,6 +669,20 @@
   function activeTab() {
     var b = document.querySelector('button[aria-selected="true"]');
     return b ? (b.textContent || "").trim() : "";
+  }
+
+  /* نافذة «حصة جديدة» بتترسم جوه لوحة التطبيق اللي بنخفيها، فبتطلع مش باينة.
+     بنكشف اللوحة وقت فتح النافذة ونخفيها تاني أول ما تقفل. */
+  function revealApp() { hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = h.disp || ""; }); }
+  function hideApp() { hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = "none"; }); }
+  function watchDialog() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var open = document.querySelector('[role="dialog"], div.fixed.inset-0.z-50');
+      if (!open && tries > 3) { clearInterval(iv); hideApp(); }
+      if (tries > 400) clearInterval(iv);
+    }, 250);
   }
 
   function restore() {
