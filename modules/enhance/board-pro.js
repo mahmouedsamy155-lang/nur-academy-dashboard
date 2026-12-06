@@ -156,11 +156,13 @@
     ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
     ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
     ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
-    ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;padding:4px 4px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;padding:4px 2px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-foot span{white-space:nowrap}",
-    ".bp-foot .bp-ib{width:26px;height:26px;padding:0}",
+    ".bp-foot .bp-ib{width:26px;height:26px;min-width:0;min-height:0;padding:0}",
     ".bp-foot .bp-del{color:#b3261e}",
     ".bp-count{font-weight:700;min-width:34px;text-align:center;font-size:12px}",
+    ".bp-sel{font:inherit;font-size:12px;font-weight:700;height:26px;min-height:0;line-height:24px;padding:0 1px;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:#fff;color:inherit;text-align:center;width:38px;min-width:38px;max-width:78px;-webkit-appearance:none;appearance:none;text-align-last:center}",
+    ".bp-overlay.dark .bp-sel{background:#1b231c;border-color:rgba(255,255,255,.18)}",
     ".bp-grp{display:flex;align-items:center;gap:1px}",
     ".bp-mp3desc{font-size:12.5px;opacity:.75;margin:0 0 8px}",
     ".bp-mp3row{flex-wrap:wrap}",
@@ -469,9 +471,12 @@
     var pgGroup = ce("div", "bp-grp");
     foot.appendChild(pgGroup);
     pgGroup.appendChild(ib("next", "الصفحة السابقة", function () { go(-1); }));
-    el.pageLabel = ce("span", "bp-count", "1 / 1");
-    el.pageLabel.setAttribute("data-keep-latin", "1");
-    pgGroup.appendChild(el.pageLabel);
+    el.pageSel = ce("select", "bp-sel");
+    el.pageSel.setAttribute("data-keep-latin", "1");
+    el.pageSel.title = "الانتقال إلى صفحة";
+    el.pageSel.setAttribute("aria-label", "الانتقال إلى صفحة");
+    el.pageSel.addEventListener("change", function () { goTo(Number(el.pageSel.value)); });
+    pgGroup.appendChild(el.pageSel);
     pgGroup.appendChild(ib("prev", "الصفحة التالية", function () { go(1); }));
     pgGroup.appendChild(ib("plus", "إضافة صفحة", addPage));
     pgGroup.appendChild(ib("trash", "حذف الصفحة", delPage, "bp-del"));
@@ -635,6 +640,10 @@
     if (n < 0 || n >= S.pages.length) return;
     S.i = n; redraw(); label();
   }
+  function goTo(n) {
+    if (!(n >= 0 && n < S.pages.length) || n === S.i) { label(); return; }
+    S.i = n; redraw(); label();
+  }
   function addPage() {
     if (S.pages.length >= MAX_PAGES) return toast("الحد " + MAX_PAGES + " صفحات");
     S.pages.push(newPage(1200, PH));
@@ -651,7 +660,24 @@
     redraw(); label(); autosave();
   }
   function label() {
-    el.pageLabel.textContent = (S.i + 1) + " / " + S.pages.length;
+    if (el.pageSel) {
+      var want = String(S.i);
+      if (el.pageSel.options.length !== S.pages.length) {
+        el.pageSel.textContent = "";
+        for (var k = 0; k < S.pages.length; k++) {
+          var op = document.createElement("option");
+          op.value = String(k);
+          op.textContent = (k + 1) + " / " + S.pages.length;
+          el.pageSel.appendChild(op);
+        }
+      } else {
+        for (var k2 = 0; k2 < S.pages.length; k2++) {
+          var t = (k2 + 1) + " / " + S.pages.length;
+          if (el.pageSel.options[k2].textContent !== t) el.pageSel.options[k2].textContent = t;
+        }
+      }
+      el.pageSel.value = want;
+    }
     renderPdfBar();
     renderVideos();
   }
