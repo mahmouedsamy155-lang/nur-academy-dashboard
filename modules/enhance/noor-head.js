@@ -17,7 +17,12 @@
     ".nur-ic2 svg{width:17px!important;height:17px!important;margin:0!important}",
     ".nur-add2{font-size:11.5px!important;padding:0 10px!important;height:34px!important;min-height:34px!important;white-space:nowrap!important}",
     ".nur-hd-order{width:100%!important;flex:none!important;margin:0!important}",
-    "[data-slot=avatar]{line-height:1!important;font-size:13px!important;padding-bottom:1px;font-weight:700}"
+    "[data-slot=avatar]{line-height:1!important;font-size:13px!important;padding-bottom:1px;font-weight:700}",
+    ".nur-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}",
+    ".nur-filters>div{min-width:0}",
+    ".nur-filters label{font-size:11px!important;line-height:1.1!important;margin-bottom:2px!important;color:#6b6252!important}",
+    ".nur-filters [role=combobox]{height:34px!important;min-height:34px!important;font-size:12px!important;padding:0 8px!important;width:100%!important}",
+    ".nur-filters [role=combobox] svg{width:14px!important;height:14px!important}"
   ].join("\n");
 
   function injectCss() {
@@ -141,7 +146,18 @@
     }
   }
 
-  function run() { injectCss(); fixHeaders(); fixAvatars(); }
+  /* صف الفلاتر (أكاديمية/معلم/طالب/حضور/فترة) اتنين جنب بعض */
+  function fixFilters() {
+    var grids = document.querySelectorAll("main .grid");
+    for (var i = 0; i < grids.length; i++) {
+      var g = grids[i];
+      if (g.classList.contains("nur-filters")) continue;
+      if (g.querySelectorAll("[role=combobox]").length < 3) continue;
+      g.classList.add("nur-filters");
+    }
+  }
+
+  function run() { injectCss(); fixHeaders(); fixAvatars(); fixFilters(); }
 
   var t = null;
   function schedule() { clearTimeout(t); t = setTimeout(run, 80); }
