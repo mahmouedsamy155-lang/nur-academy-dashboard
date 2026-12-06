@@ -126,7 +126,7 @@
   function build() {
     var st = ce("style"); st.textContent = CSS; document.head.appendChild(st);
 
-    var fab = ce("button", "gpx-fab", "🎯 جلسة تسميع");
+    var fab = ce("button", "gpx-fab", ""); fab.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> جلسة تسميع';
     fab.type = "button";
     fab.addEventListener("click", openPanel);
     el.fab = fab;
@@ -274,7 +274,7 @@
     var right = S.answers.filter(function (a) { return a.ok; }).length;
     var total = S.answers.length;
     var pct = total ? Math.round((right / total) * 100) : 0;
-    var stars = pct >= 90 ? "⭐⭐⭐" : pct >= 70 ? "⭐⭐" : pct >= 50 ? "⭐" : "🔄";
+    var stars = pct >= 90 ? "★★★" : pct >= 70 ? "★★" : pct >= 50 ? "★" : "↻";
     var label = pct >= 90 ? "ممتاز" : pct >= 70 ? "جيد جدًا" : pct >= 50 ? "جيد" : "يحتاج مراجعة";
     var mins = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
 

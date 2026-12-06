@@ -76,9 +76,8 @@
   }
 
   function onReportsTab() {
-    if ((location.hash || "").indexOf("#/noor") === -1) return false;
-    var a = document.querySelectorAll('a[href="#/tools/follow-up-book"]');
-    return a.length > 0;
+    var h = location.hash || "";
+    return h.indexOf("#/noor") !== -1;
   }
 
   var CSS = [
@@ -170,12 +169,62 @@
     readRows().then(function (rows) {
       S.rows = group(rows);
       render(body);
-    }).catch(function () { body.textContent = "تعذر قراءة بيانات التطبيق."; });
+    }).catch(function (err) { if (window.console) console.error("rpx:", err && (err.stack || err.message || err)); body.textContent = "تعذر قراءة بيانات التطبيق."; });
   }
 
   function nameIn(arr, id) {
     for (var i = 0; i < arr.length; i++) if (String(arr[i].id) === String(id)) return arr[i].name || "—";
     return "—";
+  }
+
+  /* ---------- قراءة حقول القديم والجديد معًا + معادلات التطبيق القديم ---------- */
+  function fv(o, a, b) { var v = o ? o[a] : null; if (v !== undefined && v !== null && v !== "") return v; return o ? o[b] : null; }
+  function academyIdOf(l) { return fv(l, "academy_id", "academyId"); }
+  function teacherIdOf(l) { return fv(l, "teacher_id", "teacherId"); }
+  function studentIdOf(l) { return fv(l, "student_id", "studentId"); }
+  function timeOf(l) { return fv(l, "start_time", "time"); }
+  function durationOf(l) { return Number(fv(l, "duration_min", "duration") || 0); }
+  function attOf(l) {
+    var a = String((l && l.attendance) || "");
+    if (a === "absent_paid") return "paid_absent";
+    if (a === "absent") return "unpaid_absent";
+    return a || "none";
+  }
+  function isCountedAtt(l) { var a = attOf(l); return a === "present" || a === "paid_absent"; }
+  function isTrial(l) { return !!(l && (l.is_trial || l.trial)); }
+  function numOf(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function lessonPriceOf(s) { return numOf(fv(s, "price_per_lesson", "lessonPrice")); }
+  function customOf(s) { return numOf(fv(s, "custom_price", "customPrice")); }
+  function monthlyOf(s) { return numOf(fv(s, "monthly_fee", "monthlyFee")); }
+  function perMonthOf(s) { var n = numOf(fv(s, "lessons_per_month", "lessonsPerMonth")); return n > 0 ? n : 8; }
+  function noorPrice(s) { return customOf(s) > 0 ? customOf(s) : monthlyOf(s) / perMonthOf(s); }
+  function isNoor(l, academy) {
+    return String((l && l.scope) || "") === "noor" || !!(academy && (academy.is_main || /نور الدين/.test(String(academy.name || ""))));
+  }
+  function datePriceOf(l) {
+    var map = l && l.priceMap, d = String((l && l.date) || "");
+    if (map && map[d] != null && numOf(map[d]) > 0) return numOf(map[d]);
+    return numOf(l && l.price);
+  }
+  function revenueOf(l, students, academies) {
+    if (isTrial(l) || !isCountedAtt(l)) return 0;
+    var dp = datePriceOf(l); if (dp > 0) return dp;
+    var s = null; for (var i = 0; i < students.length; i++) if (String(students[i].id) === String(studentIdOf(l))) s = students[i];
+    var sp = lessonPriceOf(s); if (sp > 0) return sp;
+    var a = null; for (var j = 0; j < academies.length; j++) if (String(academies[j].id) === String(academyIdOf(l))) a = academies[j];
+    if (isNoor(l, a)) return noorPrice(s);
+    var hourly = numOf(fv(a, "hourly_price", "hourlyRate"));
+    var pkgPrice = numOf(fv(a, "package_price", "packagePrice"));
+    var pkgLessons = numOf(fv(a, "package_lessons", "packageLessons"));
+    var billing = String(fv(l, "calc_method", "billing") || "");
+    if (/hour|ساعة/i.test(billing)) return durationOf(l) / 60 * hourly;
+    return pkgLessons > 0 ? pkgPrice / pkgLessons : 0;
+  }
+  function teacherDueOf(l, t) {
+    if (isTrial(l) || !isCountedAtt(l)) return 0;
+    var rate = numOf(fv(l, "teacher_rate", "perLessonRate"));
+    if (rate > 0) return rate;
+    return numOf(fv(t, "rate_per_lesson", "rate"));
   }
 
   function compute(g) {
@@ -197,29 +246,29 @@
     };
     var L = lessons.filter(function (l) {
       if (!inRange(l.date)) return false;
-      if (S.academy && String(l.academy_id || "") !== S.academy) return false;
-      if (S.teacher && String(l.teacher_id || "") !== S.teacher) return false;
+      if (S.academy && String(academyIdOf(l) || "") !== S.academy) return false;
+      if (S.teacher && String(teacherIdOf(l) || "") !== S.teacher) return false;
       return true;
     });
 
     if (S.report === "lessons") {
-      var done = L.filter(function (l) { return attOf(l) === "present" || attOf(l) === "paid_absent"; }).length;
+      var done = L.filter(isCountedAtt).length;
       var canc = L.filter(function (l) { return String(l.status || "") === "cancelled"; }).length;
-      var sum = L.reduce(function (s, l) { return s + Number(l.price || 0); }, 0);
+      var sum = L.reduce(function (s, l) { return s + revenueOf(l, students, academies); }, 0);
       return {
         title: "تقرير الحصص بفترة",
         counters: [["عدد الحصص", toAr(L.length)], ["المنفذة", toAr(done)], ["الملغاة", toAr(canc)], ["نسبة الحضور", toAr(pct(done, L.length)) + "٪"], ["إجمالي الأسعار", money(sum)]],
         headers: ["التاريخ", "الوقت", "الطالب", "المعلم", "الأكاديمية", "المدة", "الحضور", "السعر"],
         rows: L.slice().sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).map(function (l) {
-          return [l.date || "—", String(l.start_time || "—").slice(0, 5), nameIn(students, l.student_id), nameIn(teachers, l.teacher_id),
-            nameIn(academies, l.academy_id), l.duration_min ? toAr(l.duration_min) + " د" : "—", attLabel(attOf(l)), money(l.price)];
+          return [l.date || "—", String(timeOf(l) || "—").slice(0, 5), nameIn(students, studentIdOf(l)), nameIn(teachers, teacherIdOf(l)),
+            nameIn(academies, academyIdOf(l)), durationOf(l) ? toAr(durationOf(l)) + " د" : "—", attLabel(attOf(l)), money(revenueOf(l, students, academies))];
         })
       };
     }
 
     if (S.report === "attendance") {
-      var per = students.filter(function (s) { return !S.academy || String(s.academy_id || "") === S.academy; }).map(function (s) {
-        var mine = L.filter(function (l) { return String(l.student_id) === String(s.id); });
+      var per = students.filter(function (s) { return !S.academy || String(fv(s, "academy_id", "academyId") || "") === S.academy; }).map(function (s) {
+        var mine = L.filter(function (l) { return String(studentIdOf(l)) === String(s.id); });
         var c = { present: 0, paid_absent: 0, unpaid_absent: 0, waiting: 0, none: 0 };
         mine.forEach(function (l) { c[attOf(l)] = (c[attOf(l)] || 0) + 1; });
         return { name: s.name || "—", n: mine.length, c: c };
@@ -239,14 +288,14 @@
     if (S.report === "salary") {
       var ts = teachers.filter(function (t) { return !S.teacher || String(t.id) === S.teacher; });
       var rows = ts.map(function (t) {
-        var own = L.filter(function (l) { return String(l.teacher_id) === String(t.id) && (attOf(l) === "present" || attOf(l) === "paid_absent"); });
-        var due = own.reduce(function (s, l) { return s + Number(l.teacher_rate || t.rate_per_lesson || 0); }, 0);
-        var paid = salaries.filter(function (s) { return String(s.teacher_id) === String(t.id); }).reduce(function (a, s) { return a + Number(s.paid || 0); }, 0);
+        var own = L.filter(function (l) { return String(teacherIdOf(l)) === String(t.id) && isCountedAtt(l); });
+        var due = own.reduce(function (s, l) { return s + teacherDueOf(l, t); }, 0);
+        var paid = salaries.filter(function (s) { return String(fv(s, "teacher_id", "teacherId")) === String(t.id); }).reduce(function (a, s) { return a + Number(s.paid || 0); }, 0);
         return [t.name || "—", toAr(own.length), money(due), money(paid), money(Math.max(0, due - paid))];
       });
       var totalDue = ts.reduce(function (a, t) {
-        return a + L.filter(function (l) { return String(l.teacher_id) === String(t.id) && (attOf(l) === "present" || attOf(l) === "paid_absent"); })
-          .reduce(function (s, l) { return s + Number(l.teacher_rate || t.rate_per_lesson || 0); }, 0);
+        return a + L.filter(function (l) { return String(teacherIdOf(l)) === String(t.id) && isCountedAtt(l); })
+          .reduce(function (s, l) { return s + teacherDueOf(l, t); }, 0);
       }, 0);
       return {
         title: "تقرير الرواتب والمستحقات",
@@ -262,8 +311,8 @@
         if (S.teacher) return false;
         if (S.academy) {
           var st = null;
-          for (var i = 0; i < students.length; i++) if (String(students[i].id) === String(t.student_id)) st = students[i];
-          if (!st || String(st.academy_id || "") !== S.academy) return false;
+          for (var i = 0; i < students.length; i++) if (String(students[i].id) === String(studentIdOf(t))) st = students[i];
+          if (!st || String(fv(st, "academy_id", "academyId") || "") !== S.academy) return false;
         }
         return true;
       });
@@ -292,9 +341,9 @@
         return true;
       }).map(function (s) {
         var st = null;
-        for (var i = 0; i < students.length; i++) if (String(students[i].id) === String(s.student_id)) st = students[i];
-        if (S.academy && (!st || String(st.academy_id || "") !== S.academy)) return null;
-        var fee = Number(s.amount || (st && st.monthly_fee) || 0);
+        for (var i = 0; i < students.length; i++) if (String(students[i].id) === String(studentIdOf(s))) st = students[i];
+        if (S.academy && (!st || String(fv(st, "academy_id", "academyId") || "") !== S.academy)) return null;
+        var fee = Number(s.amount || (st && monthlyOf(st)) || 0);
         var paid = Number(s.paid || 0);
         return [st ? st.name || "—" : "—", toAr(s.month || "—") + "/" + toAr(s.year || "—"), money(fee), money(paid), money(Math.max(0, fee - paid)),
           paid >= fee ? "مسدد" : paid > 0 ? "جزئي" : "غير مسدد"];
@@ -309,11 +358,11 @@
 
     // أداء المعلمين
     var perf = teachers.filter(function (t) { return !S.teacher || String(t.id) === S.teacher; }).map(function (t) {
-      var mine = L.filter(function (l) { return String(l.teacher_id) === String(t.id); });
-      var done = mine.filter(function (l) { return attOf(l) === "present" || attOf(l) === "paid_absent"; }).length;
+      var mine = L.filter(function (l) { return String(teacherIdOf(l)) === String(t.id); });
+      var done = mine.filter(isCountedAtt).length;
       var canc = mine.filter(function (l) { return String(l.status || "") === "cancelled"; }).length;
       var studs = {};
-      mine.forEach(function (l) { if (l.student_id) studs[l.student_id] = 1; });
+      mine.forEach(function (l) { if (studentIdOf(l)) studs[studentIdOf(l)] = 1; });
       return [t.name || "—", toAr(mine.length), toAr(done), toAr(canc), toAr(pct(done, mine.length)) + "٪", toAr(Object.keys(studs).length)];
     });
     return {
@@ -323,8 +372,6 @@
       rows: perf
     };
   }
-
-  function attOf(l) { return String(l.attendance || "none"); }
 
   function render(body) {
     var g = S.rows || {};
