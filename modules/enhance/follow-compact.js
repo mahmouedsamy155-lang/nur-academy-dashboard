@@ -24,7 +24,9 @@
     for (var i = 0; i < grids.length; i++) {
       var g = grids[i];
       if (g.closest("[role=dialog]")) continue;
-      if (g.querySelectorAll("[role=combobox]").length < 3) continue;
+      var combos = g.querySelectorAll("[role=combobox]").length;
+      var hasDate = !!g.querySelector('input[type=date]');
+      if (combos < 3 && !hasDate) continue;
       if (!g.classList.contains("nur-fu-form")) g.classList.add("nur-fu-form");
       /* شيل كلاس الفلاتر بتاع صفحة الحصص لو اتسرّب هنا */
       if (g.classList.contains("nur-filters")) g.classList.remove("nur-filters");
