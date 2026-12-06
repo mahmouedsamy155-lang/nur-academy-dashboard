@@ -733,7 +733,8 @@
     var sw = (stage.clientWidth - pad) || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
     if (!S.pages.length) { S.pages.push(blankSrc()); S.pdfTags.push(null); S.noGrid.push(false); }
     /* الصفحة بتملا المساحة كلها تحت الشريط — مش مستطيل ٣:٢ في النص */
-    var w = sw;
+    /* ٨px فراغ على كل ناحية: الورقة كانت بتلزق في حد الشاشة فبتبان مقصوصة من اليمين */
+    var w = Math.max(160, sw - 16);
     var h = Math.max(220, Math.round(sh - 16));
     S.paperW = w; S.paperH = h;
     el.canvas.style.width = w + "px";
@@ -741,6 +742,7 @@
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
     el.canvas.height = Math.round(h * (window.devicePixelRatio || 1));
     if (el.paper) {
+      el.paper.style.left = "8px";
       el.paper.style.width = w + "px";
       el.paper.style.height = h + "px";
       var padL = 0;
