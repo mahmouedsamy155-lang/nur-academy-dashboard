@@ -10,7 +10,7 @@
   if (window.__nurLessonsTable) return;
   window.__nurLessonsTable = true;
 
-  var S = { period: "week", teacher: "", student: "", lessons: [], teachers: [], students: [] };
+  var S = { period: "week", teacher: "", student: "", lessons: [], teachers: [], students: [], academies: [], acadMode: false };
   var root = null, hidden = [], writing = false, origAdd = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -34,10 +34,12 @@
       S.lessons = rs.filter(function (r) { return r.table === "lessons"; }).map(function (r) { return r.value; });
       S.teachers = rs.filter(function (r) { return r.table === "teachers"; }).map(function (r) { return r.value; });
       S.students = rs.filter(function (r) { return r.table === "students"; }).map(function (r) { return r.value; });
+      S.academies = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
     });
   }
 
   function tName(id) { var t = S.teachers.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
+  function aName(id) { var a = (S.academies || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
   function sName(id) { var t = S.students.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
 
   function endTime(start, mins) {
@@ -167,7 +169,10 @@
       var sc = ce("div", "lt-scroll");
       var tb = ce("table");
       var thead = ce("thead"), tr = ce("tr");
-      ["التاريخ", "بداية الحصة", "انتهاء الحصة", "المعلم", "الطالب", "الحصة/الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"].forEach(function (h) {
+      var heads = ["التاريخ", "بداية الحصة", "انتهاء الحصة", "المعلم"];
+      if (S.acadMode) heads.push("الأكاديمية");
+      heads = heads.concat(["الطالب", "الحصة/الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"]);
+      heads.forEach(function (h) {
         tr.appendChild(ce("th", null, h));
       });
       thead.appendChild(tr); tb.appendChild(thead);
@@ -178,6 +183,7 @@
         r.appendChild(ce("td", null, fmtTime(l.start_time)));
         r.appendChild(ce("td", null, fmtTime(endTime(l.start_time, l.duration_min))));
         r.appendChild(ce("td", null, tName(l.teacher_id)));
+        if (S.acadMode) r.appendChild(ce("td", null, aName(l.academy_id)));
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
         r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
@@ -225,7 +231,9 @@
 
   function sync() {
     if (writing) return;
-    var on = activeTab() === "الحصص" && (location.hash || "").indexOf("#/noor") === 0;
+    var h = location.hash || "";
+    var on = activeTab() === "الحصص" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
+    S.acadMode = h.indexOf("#/academies") === 0;
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
     if (root && root.parentNode === pn) return;

@@ -9,7 +9,7 @@
   if (window.__nurSubsTable) return;
   window.__nurSubsTable = true;
 
-  var S = { rows: [], students: [], teachers: [], academies: [] };
+  var S = { rows: [], students: [], teachers: [], academies: [], acadMode: false };
   var root = null, hidden = [], writing = false, origBtn = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -123,12 +123,20 @@
       var sc = ce("div", "sb-scroll");
       var tb = ce("table");
       var thead = ce("thead"), tr = ce("tr");
-      ["الطالب", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
+      var heads = ["الطالب"];
+      if (S.acadMode) heads.push("الأكاديمية");
+      heads = heads.concat(["المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"]);
+      heads.forEach(function (h) { tr.appendChild(ce("th", null, h)); });
       thead.appendChild(tr); tb.appendChild(thead);
       var tbody = ce("tbody");
       S.rows.forEach(function (p) {
         var r = ce("tr");
         r.appendChild(ce("td", null, nameOf(p.party_id)));
+        if (S.acadMode) {
+          var st = S.students.filter(function (x) { return x.id === p.party_id; })[0];
+          var ac = st ? S.academies.filter(function (x) { return x.id === st.academy_id; })[0] : null;
+          r.appendChild(ce("td", null, ac ? ac.name : "—"));
+        }
         r.appendChild(ce("td", null, money(p.amount)));
         var tdS = ce("td"); tdS.appendChild(ce("span", "sb-badge", "مدفوع")); r.appendChild(tdS);
         r.appendChild(ce("td", null, fmtDate(p.date)));
@@ -163,7 +171,9 @@
   }
   function sync() {
     if (writing) return;
-    var on = activeTab() === "الاشتراكات" && (location.hash || "").indexOf("#/noor") === 0;
+    var h = location.hash || "";
+    var on = activeTab() === "الاشتراكات" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
+    S.acadMode = h.indexOf("#/academies") === 0;
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
     if (root && root.parentNode === pn) return;
