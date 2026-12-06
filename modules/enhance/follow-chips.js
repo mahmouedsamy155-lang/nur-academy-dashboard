@@ -7,7 +7,9 @@
 
   var MAX = 30;
   var CSS = [
-    ".nur-ln{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 4px}",
+    ".nur-ln{display:flex;flex-wrap:nowrap;gap:6px;padding:2px 0 4px;overflow-x:auto;scrollbar-width:none}",
+    ".nur-ln::-webkit-scrollbar{display:none}",
+    "div:has(>.nur-ln){grid-column:1/-1!important}",
     ".nur-ln button{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px!important;border:1px solid #e6dcc6!important;background:#fffdf8!important;color:#3a2f22!important;font-size:12.5px!important;font-weight:700}",
     ".nur-ln button.on{background:#c9a227!important;border-color:#c9a227!important;color:#fff!important}"
   ].join("\n");
