@@ -13,8 +13,7 @@
     ".nur-sg-av{width:28px;height:28px;border-radius:9999px;background:rgba(201,162,39,.14);color:#8a6d1f;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}",
     ".nur-sg-n{font-size:13.5px;font-weight:700}",
     ".nur-sg-m{font-size:11px;color:var(--muted-foreground);margin-top:2px}",
-    "body.nur-sg-on main table{display:none!important}",
-    "body.nur-sg-on main .nur-tscroll{display:none!important}"
+    ".nur-sg-hide{display:none!important}"
   ].join("\n");
 
   function css() {
@@ -77,11 +76,12 @@
     return box;
   }
 
-  function visiblePanel() {
-    var ps = document.querySelectorAll("[role=tabpanel]");
-    for (var i = 0; i < ps.length; i++) {
-      var r = ps[i].getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) return ps[i];
+  function pickTable() {
+    var ts = document.querySelectorAll("main table");
+    for (var i = 0; i < ts.length; i++) {
+      var r = ts[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return ts[i];
+      if (ts[i].classList.contains("nur-sg-hide")) return ts[i];
     }
     return null;
   }
@@ -90,23 +90,24 @@
     var old = document.getElementById("nur-sg");
     if (!onStudentsTab()) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      document.body.classList.remove("nur-sg-on");
+      var hs = document.querySelectorAll(".nur-sg-hide");
+      for (var i = 0; i < hs.length; i++) hs[i].classList.remove("nur-sg-hide");
       return;
     }
-    var panel = visiblePanel();
-    if (!panel) return;
-    var table = panel.querySelector("table");
+    var table = pickTable();
     if (!table) return;
     all().then(function (D) {
       var sig = D.students.length + "|" + D.students.map(function (s) { return s.id + (s.teacher_id || "") + (s.academy_id || ""); }).join(",");
-      document.body.classList.add("nur-sg-on");
+      table.classList.add("nur-sg-hide");
+      var wrap = table.closest(".nur-tscroll") || table.parentElement;
+      if (wrap && wrap !== table) wrap.classList.add("nur-sg-hide");
       if (old && old.getAttribute("data-sig") === sig) return;
       if (old && old.parentNode) old.parentNode.removeChild(old);
       var box = build(D);
       box.id = "nur-sg";
       box.setAttribute("data-sig", sig);
       var host = table.closest(".nur-tscroll") || table.parentElement;
-      (host.parentElement || panel).insertBefore(box, host.nextSibling);
+      (host.parentElement || host).insertBefore(box, host.nextSibling);
     }).catch(function () { });
   }
 
