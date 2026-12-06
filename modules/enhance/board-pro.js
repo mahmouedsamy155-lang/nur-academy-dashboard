@@ -162,6 +162,29 @@
     ".bp-count{font-weight:700;min-width:34px;text-align:center;font-size:12px}",
     ".bp-sel{font:inherit;font-size:12px;font-weight:700;height:26px;min-height:0;line-height:24px;padding:0 1px;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:#fff;color:inherit;text-align:center;width:38px;min-width:38px;max-width:78px;-webkit-appearance:none;appearance:none;text-align-last:center}",
     ".bp-overlay.dark .bp-sel{background:#1b231c;border-color:rgba(255,255,255,.18)}",
+    ".bp-cert-wrap{position:relative;width:100%;overflow:hidden;border-radius:10px;border:1px solid rgba(0,0,0,.12);background:#EFEDE4}",
+    ".bp-cert-surface{position:relative;width:1000px;height:707px;transform-origin:top right;direction:rtl;user-select:none;touch-action:none}",
+    ".bp-cert-frame{position:absolute;inset:16px;border:6px double #c9a227;border-radius:2px;pointer-events:none}",
+    ".bp-cert-frame2{position:absolute;inset:32px;border:2px solid rgba(201,162,39,.53);border-radius:2px;pointer-events:none}",
+    ".bp-cert-item{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:0 8px;cursor:move;line-height:1.2}",
+    ".bp-cert-item.on{outline:2px dashed #2c9cd6;outline-offset:2px}",
+    ".bp-cert-hint{font-size:12px;opacity:.7;margin:8px 0 6px}",
+    ".bp-cert-editor{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}",
+    ".bp-cert-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}",
+    ".bp-cert-fld{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}",
+    ".bp-cert-lab{font-size:12px;font-weight:700;opacity:.8}",
+    ".bp-cert-input{width:100%;height:32px;padding:0 8px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;font-size:13px}",
+    ".bp-cert-font{width:100%;min-width:0;height:32px}",
+    ".bp-cert-range{flex:1;min-width:0}",
+    ".bp-cert-sz{width:32px;height:32px;padding:0;font-size:16px;line-height:1}",
+    ".bp-cert-dot{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.18);padding:0}",
+    ".bp-cert-dot.on{box-shadow:0 0 0 2px #B78A2E}",
+    ".bp-cert-grad{width:44px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.18);padding:0}",
+    ".bp-cert-grad.on{box-shadow:0 0 0 2px #B78A2E}",
+    ".bp-cert-none{height:26px;font-size:12px;padding:0 8px}",
+    ".bp-cert-color{width:44px;height:32px;padding:0;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:#fff}",
+    ".bp-cert-act{width:32px;height:32px;padding:0;font-size:13px}",
+    ".bp-cert-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}",
     ".bp-grp{display:flex;align-items:center;gap:1px}",
     ".bp-mp3desc{font-size:12.5px;opacity:.75;margin:0 0 8px}",
     ".bp-mp3row{flex-wrap:wrap}",
@@ -406,7 +429,8 @@
       ["إضافة ملف PDF", insertPdf],
       ["إدراج صفحة من القرآن الكريم", openQuranPage],
       ["إدراج آيات", openQuran],
-      ["تحويل الآيات إلى MP3", openAyatMp3]
+      ["تحويل الآيات إلى MP3", openAyatMp3],
+      ["محرر شهادات التقدير", openCert]
     ]);
     addM.querySelector("summary").classList.add("accent");
     /* «MP3» بخط لاتيني زي القديم — مانسيبش محوّل الأرقام يغيّرها */
@@ -1697,6 +1721,327 @@
     if (page) out += '<p style="margin:10px 0 0;text-align:center;text-align-last:center;font-size:28px;font-weight:700">صفحة ' + toAr(page) + "</p>";
     return out;
   }
+
+  /* ---------- محرر شهادات التقدير ---------- */
+  var CERT_W = 1000, CERT_H = 707;
+  var CERT_FONTS = [
+    ["أميري", "Amiri, serif"], ["ريم كوفي", "'Reem Kufi', sans-serif"], ["رقعة", "'Aref Ruqaa', serif"],
+    ["القاهرة", "Cairo, sans-serif"], ["تجوال", "Tajawal, sans-serif"], ["المسيري", "'El Messiri', sans-serif"],
+    ["لطيف", "Lateef, serif"], ["شهرزاد", "'Scheherazade New', serif"], ["لاله‌زار", "Lalezar, sans-serif"],
+    ["رقّاص", "Rakkas, serif"], ["مرحى", "Marhey, sans-serif"], ["تشانجا", "Changa, sans-serif"],
+    ["كاتبة", "Katibeh, serif"], ["ميرزا", "Mirza, serif"], ["نوتو كوفي", "'Noto Kufi Arabic', sans-serif"],
+    ["هارمتان", "Harmattan, sans-serif"], ["نوتو نسخ", "'Noto Naskh Arabic', serif"]
+  ];
+  var CERT_COLORS = ["#3b2f1e", "#000000", "#1f5f3a", "#0b3d91", "#8b1e1e", "#8a6a12", "#b8860b", "#c9a227", "#d4af37", "#e6c35c", "#f3d98b", "#a67c00", "#ffffff"];
+  var CERT_TEXT_GRAD = [
+    ["ذهبي كلاسيكي", "linear-gradient(180deg,#f9e79f,#d4af37 45%,#8a6a12)"],
+    ["ذهبي لامع", "linear-gradient(90deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c)"],
+    ["ذهبي وردي", "linear-gradient(135deg,#e6b980,#eacda3,#b76e4b)"],
+    ["ذهبي داكن", "linear-gradient(180deg,#d4a017,#8a6a12 60%,#4a3608)"],
+    ["ذهبي أخضر", "linear-gradient(90deg,#c9a227,#1f5f3a)"],
+    ["فضي", "linear-gradient(180deg,#f5f5f5,#a8a8a8 50%,#5f5f5f)"]
+  ];
+  var CERT_BG = [
+    ["ذهبي فاتح", "linear-gradient(135deg,#fffaf0,#f3e3b5 60%,#e7cf8a)"],
+    ["بيج", "linear-gradient(160deg,#fdf8ee,#efe3c8)"],
+    ["أخضر", "linear-gradient(135deg,#f1f8f1,#cfe8d2)"],
+    ["أزرق", "linear-gradient(135deg,#f2f7ff,#cfdff5)"],
+    ["وردي", "linear-gradient(135deg,#fff5f8,#f6d3df)"],
+    ["أبيض", "#ffffff"]
+  ];
+  function certId() { return Math.random().toString(36).slice(2, 9); }
+  function certDefaults() {
+    return [
+      { id: certId(), text: "شهادة تقدير", x: 500, y: 150, size: 64, color: "#8a6a12", font: CERT_FONTS[1][1], bold: true },
+      { id: certId(), text: "تتشرف أكاديمية نور الدين بمنح الطالب", x: 500, y: 260, size: 30, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false },
+      { id: certId(), text: "اسم الطالب", x: 500, y: 340, size: 52, color: "#1f5f3a", font: CERT_FONTS[2][1], bold: true },
+      { id: certId(), text: "هذه الشهادة تقديرًا لتميزه في حفظ كتاب الله", x: 500, y: 430, size: 28, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false },
+      { id: certId(), text: "المعلم: ..........", x: 250, y: 600, size: 24, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false },
+      { id: certId(), text: "التاريخ: ..........", x: 750, y: 600, size: 24, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false }
+    ];
+  }
+  var certState = { items: null, bg: CERT_BG[0][1], sel: null };
+  function openCert() {
+    var m = el.modal;
+    m.innerHTML = "";
+    var card = ce("div", "bp-card");
+    card.appendChild(ce("h3", "", "محرر شهادات التقدير"));
+    if (!certState.items) certState.items = certDefaults();
+
+    var wrap = ce("div", "bp-cert-wrap");
+    var surface = ce("div", "bp-cert-surface");
+    wrap.appendChild(surface);
+    card.appendChild(wrap);
+
+    var hint = ce("p", "bp-cert-hint", "اضغط على أي نص في الشهادة لتعديله أو اسحبه لتحريكه.");
+    card.appendChild(hint);
+
+    var editor = ce("div", "bp-cert-editor");
+    card.appendChild(editor);
+
+    var tools = ce("div", "bp-cert-tools");
+    var bNew = ce("button", "bp-btn", "نص جديد");
+    bNew.type = "button";
+    bNew.onclick = function () {
+      var it = { id: certId(), text: "نص جديد", x: 500, y: 520, size: 32, color: "#3b2f1e", font: CERT_FONTS[0][1], bold: false };
+      certState.items.push(it); certState.sel = it.id; render();
+    };
+    tools.appendChild(bNew);
+    var bReset = ce("button", "bp-btn", "إعادة التصميم الافتراضي");
+    bReset.type = "button";
+    bReset.onclick = function () { certState.items = certDefaults(); certState.bg = CERT_BG[0][1]; certState.sel = null; render(); };
+    tools.appendChild(bReset);
+    var bInsert = ce("button", "bp-btn bp-btn-main", "إدراج في السبورة");
+    bInsert.type = "button";
+    bInsert.onclick = function () { insertCertPage(); };
+    tools.appendChild(bInsert);
+    var bClose = ce("button", "bp-btn", "إغلاق");
+    bClose.type = "button";
+    bClose.onclick = function () { m.classList.remove("on"); };
+    tools.appendChild(bClose);
+    card.appendChild(tools);
+
+    m.appendChild(card);
+
+    function scaleNow() {
+      var cw = wrap.clientWidth || 320;
+      var sc = Math.min(1, cw / CERT_W);
+      surface.style.transform = "scale(" + sc + ")";
+      wrap.style.height = Math.round(CERT_H * sc) + "px";
+      return sc;
+    }
+
+    function render() {
+      var sc = scaleNow();
+      surface.style.background = certState.bg;
+      surface.innerHTML = "";
+      var frame = ce("div", "bp-cert-frame");
+      surface.appendChild(frame);
+      var frame2 = ce("div", "bp-cert-frame2");
+      surface.appendChild(frame2);
+      certState.items.forEach(function (it) {
+        var d = ce("div", "bp-cert-item" + (certState.sel === it.id ? " on" : ""), it.text || " ");
+        d.style.left = it.x + "px"; d.style.top = it.y + "px";
+        d.style.fontSize = it.size + "px";
+        d.style.fontFamily = it.font;
+        d.style.fontWeight = it.bold ? 700 : 400;
+        d.style.color = it.color;
+        d.setAttribute("data-keep-latin", "1");
+        d.onpointerdown = function (ev) {
+          ev.stopPropagation();
+          certState.sel = it.id;
+          var sx = ev.clientX, sy = ev.clientY, ox = it.x, oy = it.y;
+          function move(e2) {
+            it.x = Math.round(ox + (e2.clientX - sx) / sc);
+            it.y = Math.round(oy + (e2.clientY - sy) / sc);
+            d.style.left = it.x + "px"; d.style.top = it.y + "px";
+          }
+          function up() {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", up);
+            render();
+          }
+          window.addEventListener("pointermove", move);
+          window.addEventListener("pointerup", up);
+        };
+        surface.appendChild(d);
+      });
+      surface.onpointerdown = function (ev) { if (ev.target === surface || ev.target === frame) { certState.sel = null; render(); } };
+      renderEditor();
+    }
+
+    function renderEditor() {
+      editor.innerHTML = "";
+      var it = certState.items.filter(function (x) { return x.id === certState.sel; })[0];
+      if (!it) return;
+      var row1 = ce("div", "bp-cert-row");
+      var lab = ce("label", "bp-cert-lab", "النص");
+      row1.appendChild(lab);
+      var inp = ce("input", "bp-cert-input");
+      inp.value = it.text;
+      inp.setAttribute("data-keep-latin", "1");
+      inp.oninput = function () { it.text = inp.value; renderSurfaceOnly(); };
+      row1.appendChild(inp);
+      editor.appendChild(row1);
+
+      var row2 = ce("div", "bp-cert-row");
+      var fsel = ce("select", "bp-sel bp-cert-font");
+      fsel.setAttribute("data-keep-latin", "1");
+      CERT_FONTS.forEach(function (f) {
+        var o = document.createElement("option"); o.value = f[1]; o.textContent = f[0];
+        if (f[1] === it.font) o.selected = true;
+        fsel.appendChild(o);
+      });
+      fsel.onchange = function () { it.font = fsel.value; renderSurfaceOnly(); };
+      var fw = ce("div", "bp-cert-fld");
+      fw.appendChild(ce("span", "bp-cert-lab", "الخط"));
+      fw.appendChild(fsel);
+      row2.appendChild(fw);
+
+      var sizeWrap = ce("div", "bp-cert-fld");
+      sizeWrap.appendChild(ce("span", "bp-cert-lab", "الحجم: " + it.size));
+      var srow = ce("div", "bp-cert-row");
+      var minus = ce("button", "bp-btn bp-cert-sz", "−"); minus.type = "button";
+      minus.title = "تصغير";
+      minus.onclick = function () { it.size = Math.max(12, it.size - 2); renderEditor(); renderSurfaceOnly(); };
+      var range = ce("input", "bp-cert-range");
+      range.type = "range"; range.min = "12"; range.max = "120"; range.value = String(it.size);
+      range.oninput = function () { it.size = +range.value; renderSurfaceOnly(); renderEditor(); };
+      var plus = ce("button", "bp-btn bp-cert-sz", "+"); plus.type = "button";
+      plus.title = "تكبير";
+      plus.onclick = function () { it.size = Math.min(120, it.size + 2); renderEditor(); renderSurfaceOnly(); };
+      srow.appendChild(minus); srow.appendChild(range); srow.appendChild(plus);
+      sizeWrap.appendChild(srow);
+      row2.appendChild(sizeWrap);
+      editor.appendChild(row2);
+
+      var crow = ce("div", "bp-cert-row bp-cert-sw");
+      CERT_COLORS.forEach(function (c) {
+        var b = ce("button", "bp-cert-dot" + (!it.gradient && it.color === c ? " on" : ""));
+        b.type = "button"; b.title = c; b.style.background = c;
+        b.onclick = function () { it.color = c; it.gradient = ""; renderSurfaceOnly(); renderEditor(); };
+        crow.appendChild(b);
+      });
+      editor.appendChild(crow);
+
+      var grow = ce("div", "bp-cert-row");
+      grow.appendChild(ce("span", "bp-cert-lab", "تدرج:"));
+      CERT_TEXT_GRAD.forEach(function (g) {
+        var b = ce("button", "bp-cert-grad" + (it.gradient === g[1] ? " on" : ""));
+        b.type = "button"; b.title = g[0]; b.style.background = g[1];
+        b.onclick = function () { it.gradient = g[1]; renderSurfaceOnly(); renderEditor(); };
+        grow.appendChild(b);
+      });
+      if (it.gradient) {
+        var none = ce("button", "bp-btn bp-cert-none", "بدون تدرج");
+        none.type = "button";
+        none.onclick = function () { it.gradient = ""; renderSurfaceOnly(); renderEditor(); };
+        grow.appendChild(none);
+      }
+      editor.appendChild(grow);
+
+      var arow = ce("div", "bp-cert-row");
+      var colorInp = ce("input", "bp-cert-color");
+      colorInp.type = "color"; colorInp.value = it.color; colorInp.title = "اختيار لون";
+      colorInp.oninput = function () { it.color = colorInp.value; it.gradient = ""; renderSurfaceOnly(); };
+      arow.appendChild(colorInp);
+      [["عريض", "B", function () { it.bold = !it.bold; }],
+       ["أعلى", "▲", function () { it.y -= 5; }],
+       ["أسفل", "▼", function () { it.y += 5; }],
+       ["يمين", "◀", function () { it.x += 5; }],
+       ["يسار", "▶", function () { it.x -= 5; }]].forEach(function (b) {
+        var bt = ce("button", "bp-btn bp-cert-act", b[1]);
+        bt.type = "button"; bt.title = b[0];
+        if (b[0] === "عريض" && it.bold) bt.classList.add("on");
+        bt.onclick = function () { b[2](); renderSurfaceOnly(); renderEditor(); };
+        arow.appendChild(bt);
+      });
+      var del = ce("button", "bp-btn bp-del bp-cert-act", "🗑");
+      del.type = "button"; del.title = "حذف النص";
+      del.onclick = function () {
+        certState.items = certState.items.filter(function (x) { return x.id !== it.id; });
+        certState.sel = null; render();
+      };
+      arow.appendChild(del);
+      editor.appendChild(arow);
+    }
+
+    function renderSurfaceOnly() {
+      var it = certState.items.filter(function (x) { return x.id === certState.sel; })[0];
+      var nodes = surface.querySelectorAll(".bp-cert-item");
+      for (var i = 0; i < certState.items.length; i++) {
+        var d = nodes[i]; if (!d) continue;
+        var v = certState.items[i];
+        d.textContent = v.text || " ";
+        d.style.fontSize = v.size + "px";
+        d.style.fontFamily = v.font;
+        d.style.fontWeight = v.bold ? 700 : 400;
+        d.style.left = v.x + "px"; d.style.top = v.y + "px";
+        if (v.gradient) {
+          d.style.backgroundImage = v.gradient;
+          d.style.webkitBackgroundClip = "text";
+          d.style.backgroundClip = "text";
+          d.style.color = "transparent";
+        } else {
+          d.style.backgroundImage = "";
+          d.style.color = v.color;
+        }
+      }
+    }
+
+    function insertCertPage() {
+      var cv = renderCertCanvas();
+      var tmp = document.createElement("canvas");
+      tmp.width = 1200; tmp.height = PH;
+      var x = tmp.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, PH);
+      var sc = Math.min(1200 / CERT_W, PH / CERT_H);
+      var w = CERT_W * sc, h = CERT_H * sc;
+      x.drawImage(cv, (1200 - w) / 2, (PH - h) / 2, w, h);
+      S.pages.push(tmp.toDataURL("image/png"));
+      S.pdfTags.push(null);
+      S.i = S.pages.length - 1;
+      redraw(); label(); autosave();
+      m.classList.remove("on");
+      toast("اتضافت الشهادة صفحة في السبورة");
+    }
+
+    m.classList.add("on");
+    render();
+  }
+
+  function certParseGrad(css) {
+    var m = /linear-gradient\((\d+)deg,([^)]+)\)/.exec(css || "");
+    if (!m) return null;
+    var parts = m[2].split(",").map(function (s) { return s.trim(); });
+    var stops = parts.map(function (s, i) {
+      var pm = /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))\s*(\d+(?:\.\d+)?%)?$/.exec(s);
+      if (!pm) return { color: s, pct: null };
+      return { color: pm[1], pct: pm[2] ? parseFloat(pm[2]) : null };
+    });
+    return { deg: +m[1], stops: stops };
+  }
+  function gradStop(stops, i) {
+    if (stops[i].pct != null) return stops[i].pct / 100;
+    return stops.length === 1 ? 0 : i / (stops.length - 1);
+  }
+  function renderCertCanvas() {
+    var cv = document.createElement("canvas");
+    cv.width = CERT_W; cv.height = CERT_H;
+    var x = cv.getContext("2d");
+    var g = certParseGrad(certState.bg);
+    if (g) {
+      var rad = (g.deg - 90) * Math.PI / 180;
+      var cx = CERT_W / 2, cy = CERT_H / 2;
+      var len = Math.abs(CERT_W * Math.cos(rad)) + Math.abs(CERT_H * Math.sin(rad));
+      var grd = x.createLinearGradient(cx - Math.cos(rad) * len / 2, cy - Math.sin(rad) * len / 2, cx + Math.cos(rad) * len / 2, cy + Math.sin(rad) * len / 2);
+      g.stops.forEach(function (st, i) { grd.addColorStop(gradStop(g.stops, i), st.color); });
+      x.fillStyle = grd;
+    } else {
+      x.fillStyle = certState.bg || "#ffffff";
+    }
+    x.fillRect(0, 0, CERT_W, CERT_H);
+    x.strokeStyle = "#c9a227"; x.lineWidth = 6; x.strokeRect(16, 16, CERT_W - 32, CERT_H - 32);
+    x.strokeStyle = "rgba(201,162,39,.53)"; x.lineWidth = 2; x.strokeRect(32, 32, CERT_W - 64, CERT_H - 64);
+    x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl";
+    certState.items.forEach(function (it) {
+      x.font = (it.bold ? "700 " : "400 ") + it.size + "px " + it.font;
+      var tw = x.measureText(it.text).width;
+      if (it.gradient) {
+        var gg = certParseGrad(it.gradient);
+        if (gg) {
+          var rad2 = (gg.deg - 90) * Math.PI / 180;
+          var l2 = Math.abs(tw * Math.cos(rad2)) + Math.abs(it.size * Math.sin(rad2));
+          var lg = x.createLinearGradient(it.x - Math.cos(rad2) * l2 / 2, it.y - Math.sin(rad2) * l2 / 2, it.x + Math.cos(rad2) * l2 / 2, it.y + Math.sin(rad2) * l2 / 2);
+          gg.stops.forEach(function (st, i) { lg.addColorStop(gradStop(gg.stops, i), st.color); });
+          x.fillStyle = lg;
+        } else { x.fillStyle = it.color; }
+      } else { x.fillStyle = it.color; }
+      x.fillText(it.text, it.x, it.y);
+    });
+    return cv;
+  }
+
   function openQuranPage() {
     var m = el.modal;
     m.innerHTML = "";
