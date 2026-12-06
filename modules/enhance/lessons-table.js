@@ -180,15 +180,13 @@
     ".nur-ltoast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #e3c158;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:100000;direction:rtl;font-family:Cairo,system-ui,sans-serif}",
     "@media(max-width:520px){",
     "  #nur-lessons table{font-size:11px!important}",
-    "  #nur-lessons .lt-card table th:nth-child(1),#nur-lessons .lt-card table td:nth-child(1){display:none!important}",
-    "  #nur-lessons .lt-card table th:nth-child(3),#nur-lessons .lt-card table td:nth-child(3){display:none!important}",
     "  #nur-lessons .lt-att{gap:3px!important}",
-    "  #nur-lessons .lt-card table td:nth-child(8),#nur-lessons .lt-card table th:nth-child(8){width:100px!important;max-width:100px!important;min-width:100px!important}",
+    "  #nur-lessons .lt-card table td:nth-child(9),#nur-lessons .lt-card table th:nth-child(9){width:100px!important;max-width:100px!important;min-width:100px!important}",
     "  #nur-lessons .lt-card table th,#nur-lessons .lt-card table td{padding-left:6px!important;padding-right:6px!important}",
     "  #nur-lessons .lt-attb{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important}",
     "  #nur-lessons .lt-attb svg{width:12px!important;height:12px!important}",
 
-    "  #nur-lessons .lt-card table td:nth-child(4),#nur-lessons .lt-card table th:nth-child(4){width:104px!important;min-width:104px!important;max-width:104px!important;overflow:hidden}",
+    "  #nur-lessons .lt-card table td:nth-child(5),#nur-lessons .lt-card table th:nth-child(5){width:104px!important;min-width:104px!important;max-width:104px!important;overflow:hidden}",
     "}",
   ].join("");
 

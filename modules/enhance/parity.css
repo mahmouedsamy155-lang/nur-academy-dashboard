@@ -89,9 +89,10 @@ button, .btn {
   padding: 8px 14px;                /* ours: 8px 10px */
   font-size: 14px; line-height: 20px; font-weight: 500;   /* ours: 12px/18px 700 */
   border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: var(--card);
+  /* لا نلمس الخلفية ولا الحدود: أزرار «افتراضي» لازم تفضل ذهبية زي القديم،
+     وأزرار outline عندها كلاساتها. تلوينها هنا كان بيطفي الذهبي. */
 }
+button.bg-card, .btn.bg-card { background: var(--card); border: 1px solid var(--border); }
 .btn-primary { background: var(--accent); color: #fff; border-color: transparent; }
 .segmented { height: 36px; padding: 4px; border-radius: var(--radius-control); background: oklch(0.96 0.014 85); }
 .segmented [role="tab"] { font-size: 14px; font-weight: 500; padding: 4px 12px; }
@@ -142,3 +143,9 @@ header img.logo { width: 40px !important; height: 48px !important; border-radius
   border-radius: 14.4px !important; padding: 7px !important;
   width: 20px !important; height: 20px !important; box-sizing: content-box !important;
 }
+
+/* chips: الخيار المختار ذهبي زي القديم (الزر الافتراضي في التطبيق بيطلع كريمي) */
+.tasmi-chips button:not(.border) {
+  background: var(--accent) !important; color: #fff !important; border: 1px solid transparent !important;
+}
+.tasmi-chips button:not(.border) * { color: #fff !important; }
