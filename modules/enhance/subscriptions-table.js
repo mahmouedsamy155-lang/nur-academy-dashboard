@@ -110,7 +110,8 @@
     bar.appendChild(tot);
     var add = ce("button", "sb-btn pri", "تحصيل دفعة");
     add.onclick = function () {
-      if (origBtn && origBtn.isConnected) origBtn.click();
+      if (origBtn && origBtn.isConnected && window.__nurOrigClick) window.__nurOrigClick(origBtn);
+      else if (origBtn && origBtn.isConnected) origBtn.click();
       else toast("افتح «تحصيل دفعة» من تبويب الرواتب");
     };
     bar.appendChild(add);
@@ -179,7 +180,7 @@
     if (root && root.parentNode === pn) return;
     restore();
     if (!origBtn) {
-      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /تحصيل دفعة/.test(b.textContent); })[0];
+      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /تحصيل دفعة/.test(b.textContent) && !b.closest('[id^="nur-"]'); })[0];
       if (c) origBtn = c;
     }
     injectCSS();

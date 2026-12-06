@@ -82,7 +82,8 @@
     bar.appendChild(ttl);
     var add = ce("button", "ac-btn pri", "أكاديمية جديدة");
     add.onclick = function () {
-      if (origAdd && origAdd.isConnected) origAdd.click();
+      if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
+      else if (origAdd && origAdd.isConnected) origAdd.click();
       else location.hash = "#/academies";
     };
     bar.appendChild(add);
@@ -165,7 +166,7 @@
     if (root && root.parentNode === pn) return;
     restore();
     if (!origAdd) {
-      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /أكاديمية جديدة|إضافة أكاديمية/.test(b.textContent); })[0];
+      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /^(أكاديمية جديدة|إضافة أكاديمية|أكاديمية)$/.test(b.textContent.trim()) && !b.closest('[id^="nur-"]'); })[0];
       if (c) origAdd = c;
     }
     injectCSS();

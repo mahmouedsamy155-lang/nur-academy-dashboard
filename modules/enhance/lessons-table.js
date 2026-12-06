@@ -145,7 +145,8 @@
 
     var add = ce("button", "lt-btn pri", "حصة جديدة");
     add.onclick = function () {
-      if (origAdd && origAdd.isConnected) origAdd.click();
+      if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
+      else if (origAdd && origAdd.isConnected) origAdd.click();
       else location.hash = "#/calendar";
     };
     bar.appendChild(add);
@@ -239,7 +240,7 @@
     if (root && root.parentNode === pn) return;
     restore();
     if (!origAdd) {
-      var cand = Array.prototype.slice.call(document.querySelectorAll(".route-content button")).filter(function (b) { return /حصة جديدة/.test(b.textContent); })[0];
+      var cand = Array.prototype.slice.call(document.querySelectorAll(".route-content button")).filter(function (b) { return /حصة جديدة/.test(b.textContent) && !b.closest('[id^="nur-"]'); })[0];
       if (cand) origAdd = cand;
     }
     injectCSS();

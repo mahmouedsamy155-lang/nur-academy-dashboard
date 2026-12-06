@@ -74,7 +74,8 @@
     bar.appendChild(ttl);
     var add = ce("button", "st-btn pri", "طالب جديد");
     add.onclick = function () {
-      if (origAdd && origAdd.isConnected) origAdd.click();
+      if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
+      else if (origAdd && origAdd.isConnected) origAdd.click();
       else location.hash = "#/students";
     };
     bar.appendChild(add);
@@ -146,7 +147,7 @@
     if (root && root.parentNode === pn) return;
     restore();
     if (!origAdd) {
-      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /طالب جديد/.test(b.textContent); })[0];
+      var c = Array.prototype.slice.call(document.querySelectorAll("button")).filter(function (b) { return /طالب جديد/.test(b.textContent) && !b.closest('[id^="nur-"]'); })[0];
       if (c) origAdd = c;
     }
     injectCSS();
