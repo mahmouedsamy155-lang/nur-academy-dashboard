@@ -1,4 +1,4 @@
-const CACHE = "nur-v114";
+const CACHE = "nur-v116";
 const CORE = [
   "./",
   "./index.html",
@@ -11,6 +11,12 @@ const CORE = [
   "./app.css",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png",
+  "./apple-touch-icon.png",
+  "./favicon-32.png",
+  "./logo-hero.png",
 ];
 
 self.addEventListener("install", (event) => {
