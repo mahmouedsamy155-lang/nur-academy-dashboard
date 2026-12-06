@@ -135,7 +135,10 @@ html{scroll-padding-top:88px}
 
 [role=tablist]{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:auto!important;overflow:visible!important;gap:2px}
 [role=tablist]>button{white-space:normal!important;padding:.45rem .2rem!important;font-size:.78rem!important;line-height:1.25;text-align:center;min-width:0}
-[role=tablist]:has(>button:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+[role=tablist]:has(>button:nth-child(5)){display:flex!important;flex-wrap:nowrap;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px}
+[role=tablist]:has(>button:nth-child(5))::-webkit-scrollbar{display:none}
+[role=tablist]:has(>button:nth-child(5))>button{flex:0 0 auto;white-space:nowrap!important;padding:.5rem .85rem!important}
+div:has(>[role=tablist]>button:nth-child(5)){position:sticky;top:65px;z-index:20;background:var(--background,#faf7ef);padding:4px 0}
 .rpx-fab{margin:12px 0 0!important}
 .truncate,[class*="text-ellipsis"]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 
