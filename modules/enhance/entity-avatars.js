@@ -58,18 +58,18 @@
   }
 
   var CSS = [
-    ".nur-av{margin:10px 0 0;min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow:hidden;border-top:1px dashed #e6dcc4;padding-top:10px;font-family:Cairo,system-ui,sans-serif;direction:rtl}",
+    ".nur-av{display:block!important;height:auto!important;flex-direction:column;grid-column:1/-1;margin:0 0 4px;min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow:visible;border-bottom:1px dashed #e6dcc4;padding-bottom:10px;font-family:Cairo,system-ui,sans-serif;direction:rtl}",
     ".nur-av h4{margin:0 0 6px;font-size:12.5px;color:#7a5c14;font-weight:700}",
     ".nur-av-pan{max-height:208px;overflow-y:auto;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff;scrollbar-width:thin}",
     ".nur-av-fam{margin:0 0 12px}",
     ".nur-av-fam:last-child{margin-bottom:0}",
     ".nur-av-fam p{margin:0 0 4px;font-size:11.5px;font-weight:700;color:#8a7f66}",
     ".nur-av-row{display:flex;flex-wrap:wrap;gap:6px}",
-    ".nur-av-row button{width:44px;height:44px;min-width:0;padding:0;overflow:hidden;border-radius:8px;border:1px solid #e2d7bd;background:#f4efe2;cursor:pointer;line-height:0}",
+    ".nur-av-row button{width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;flex:0 0 44px;padding:0;overflow:hidden;border-radius:8px;border:1px solid #e2d7bd;background:#f4efe2;cursor:pointer;line-height:0}",
     ".nur-av-row button.on{border-color:#c9a227;background:#f7f1e3;box-shadow:0 0 0 2px #c9a227}",
     ".nur-av-row img{width:100%;height:100%;object-fit:cover;display:block}",
     ".nur-av-pal{display:flex;flex-wrap:wrap;gap:4px;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff}",
-    ".nur-av-pal button{width:24px;height:24px;min-width:0;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}",
+    ".nur-av-pal button{width:24px;height:24px;min-width:24px;max-width:24px;min-height:24px;max-height:24px;flex:0 0 24px;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}",
     ".nur-av-pal button.on{border-color:#1f2937}"
   ].join("");
 
@@ -81,9 +81,10 @@
 
   function detect(d) {
     var labs = Array.prototype.slice.call(d.querySelectorAll("label")).map(function (l) { return (l.textContent || "").trim(); });
-    if (labs.some(function (t) { return /اسم الطالب/.test(t); })) return { kind: "students", field: "avatar", name: "اسم الطالب", av: "الصورة الرمزية للطالب", col: "لون الطالب" };
-    if (labs.some(function (t) { return /اسم المعلم/.test(t); })) return { kind: "teachers", field: "avatar", name: "اسم المعلم", av: "الصورة الرمزية للمعلم", col: "لون المعلم" };
-    if (labs.some(function (t) { return /اسم الأكاديمية/.test(t); })) return { kind: "academies", field: "avatar", name: "اسم الأكاديمية", av: "الصورة الرمزية للأكاديمية", col: "لون الأكاديمية" };
+    var title = (d.getAttribute("aria-label") || (d.querySelector("h2,[role=heading]") || {}).textContent || "") + " " + labs.join(" ");
+    if (/طالب/.test(title) || labs.some(function (t) { return /اسم الطالب|هاتف الوالدة|مقدار المحفوظ/.test(t); })) return { kind: "students", field: "avatar", name: "الاسم", av: "الصورة الرمزية للطالب", col: "لون الطالب" };
+    if (/معلم/.test(title) || labs.some(function (t) { return /اسم المعلم/.test(t); })) return { kind: "teachers", field: "avatar", name: "اسم المعلم", av: "الصورة الرمزية للمعلم", col: "لون المعلم" };
+    if (/أكاديمية/.test(title) || labs.some(function (t) { return /اسم الأكاديمية/.test(t); })) return { kind: "academies", field: "avatar", name: "اسم الأكاديمية", av: "الصورة الرمزية للأكاديمية", col: "لون الأكاديمية" };
     return null;
   }
 

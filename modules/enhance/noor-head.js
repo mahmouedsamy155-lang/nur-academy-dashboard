@@ -152,6 +152,7 @@
     for (var i = 0; i < grids.length; i++) {
       var g = grids[i];
       if (g.classList.contains("nur-filters")) continue;
+      if (g.closest("[role=dialog]")) continue;
       if (g.querySelectorAll("[role=combobox]").length < 3) continue;
       g.classList.add("nur-filters");
     }
