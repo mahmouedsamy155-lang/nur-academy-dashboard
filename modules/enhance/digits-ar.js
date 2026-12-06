@@ -64,6 +64,16 @@
     "|\\d{1,2}:\\d{2}" +                                   /* ٧:٠٠ */
     "|\\d{1,4}/\\d{1,2}/\\d{1,4}" +                      /* ٦/١٢/٢٠٢٦ */
     "|\\d{4}-\\d{2}-\\d{2}", "g");
+  function ensureFont() {
+    if (document.getElementById("nur-dt-font")) return;
+    var l = document.createElement("link");
+    l.id = "nur-dt-font"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap";
+    document.head.appendChild(l);
+    var st = document.createElement("style"); st.id = "nur-dt-css";
+    st.textContent = ".nur-dt{font-family:Tajawal,Thmanyah Sans,Cairo,sans-serif!important}";
+    document.head.appendChild(st);
+  }
   function arabizeDates(s) {
     return String(s).replace(DATE_TIME, function (t) { return arabize(t); });
   }
@@ -87,7 +97,10 @@
     }
     var nv = /[٠-٩٪]/.test(v) ? latinize(v) : v;
     var dv = arabizeDates(nv);
-    if (dv !== v) n.nodeValue = dv;
+    if (dv !== v) {
+      n.nodeValue = dv;
+      if (dv !== nv && p.classList && !p.classList.contains("nur-dt")) { ensureFont(); p.classList.add("nur-dt"); }
+    }
   }
 
   function walk(root, arabicPage) {
