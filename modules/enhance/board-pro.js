@@ -162,6 +162,19 @@
     ".bp-foot .bp-del{color:#b3261e}",
     ".bp-count{font-weight:700;min-width:34px;text-align:center;font-size:12px}",
     ".bp-grp{display:flex;align-items:center;gap:1px}",
+    ".bp-mp3desc{font-size:12.5px;opacity:.75;margin:0 0 8px}",
+    ".bp-mp3row{flex-wrap:wrap}",
+    ".bp-mp3row .bp-field{flex:1 1 120px}",
+    ".bp-mp3sec{font-size:13px;font-weight:700;margin:12px 0 6px}",
+    ".bp-mp3chips{display:flex;flex-wrap:wrap;gap:6px}",
+    ".bp-chip2{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(188,144,65,.45);background:#fdfaf4;border-radius:999px;padding:4px 10px;font-size:12px}",
+    ".bp-chip2 button{border:0;background:none;color:#8a7f70;cursor:pointer;font-size:14px;line-height:1;padding:0}",
+    ".bp-mp3empty{font-size:12.5px;opacity:.6}",
+    ".bp-mp3acts{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:10px}",
+    ".bp-mp3prog{font-size:12px;font-weight:700;color:#ac822a}",
+    ".bp-mp3audio audio{height:34px;max-width:100%}",
+    ".bp-mp3note{font-size:11px;opacity:.6;margin:8px 0 0}",
+    ".bp-mp3list{margin-top:8px}",
     ".bp-grp .bp-ib{width:26px;height:26px;padding:0}",
     ".bp-zoom{font-weight:700;min-width:40px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
@@ -384,9 +397,17 @@
       ["إدراج فيديو من الجهاز", insertVideo],
       ["إضافة ملف PDF", insertPdf],
       ["إدراج صفحة من القرآن الكريم", openQuranPage],
-      ["إدراج آيات", openQuran]
+      ["إدراج آيات", openQuran],
+      ["تحويل الآيات إلى MP3", openAyatMp3]
     ]);
     addM.querySelector("summary").classList.add("accent");
+    /* «MP3» بخط لاتيني زي القديم — مانسيبش محوّل الأرقام يغيّرها */
+    Array.prototype.forEach.call(addM.querySelectorAll("div button"), function (b) {
+      if (b.textContent.indexOf("تحويل الآيات") === 0) {
+        b.setAttribute("data-keep-latin", "1");
+        b.textContent = "تحويل الآيات إلى MP3";
+      }
+    });
     tools.appendChild(addM);
 
     tools.appendChild(ib("save", "حفظ ملف السبورة (Ctrl+S)", saveFile));
@@ -1001,6 +1022,183 @@
       });
     });
     inp.click();
+  }
+
+  /* ---------- تحويل الآيات إلى MP3 ---------- */
+  var MP3_RECITERS = [{ id: "Minshawy_Teacher_128kbps", name: "محمد صديق المنشاوي (المصحف المعلم)" }];
+  function pad3(n) { var t = String(n); while (t.length < 3) t = "0" + t; return t; }
+  function openAyatMp3() {
+    var m = el.modal;
+    m.innerHTML = "";
+    var card = ce("div", "bp-card");
+    var ttl = ce("h3", "", "الآيات MP3");
+    ttl.setAttribute("data-keep-latin", "1");
+    card.appendChild(ttl);
+    var desc = ce("p", "bp-mp3desc", "تحويل الآيات القرآنية إلى ملفات صوتية MP3 لإرسالها للطلاب.");
+    desc.setAttribute("data-keep-latin", "1");
+    card.appendChild(desc);
+
+    var row = ce("div", "bp-row bp-mp3row");
+    var fS = ce("label", "bp-field", "السورة");
+    var sel = ce("select");
+    sel.innerHTML = "<option>…</option>";
+    fS.appendChild(sel);
+    var fFrom = ce("label", "bp-field", "من آية");
+    var inFrom = ce("input"); inFrom.type = "number"; inFrom.min = 1; inFrom.value = "1";
+    fFrom.appendChild(inFrom);
+    var fTo = ce("label", "bp-field", "إلى آية");
+    var inTo = ce("input"); inTo.type = "number"; inTo.min = 1; inTo.value = "3";
+    fTo.appendChild(inTo);
+    var fR = ce("label", "bp-field", "القارئ");
+    var selR = ce("select");
+    MP3_RECITERS.forEach(function (r) { var o = ce("option", "", r.name); o.value = r.id; selR.appendChild(o); });
+    fR.appendChild(selR);
+    [fS, fFrom, fTo, fR].forEach(function (f) { row.appendChild(f); });
+    card.appendChild(row);
+
+    var addBtn = btn("إضافة الآيات", "إضافة الآيات", function () { addSel(); });
+    card.appendChild(addBtn);
+
+    var picked = [];
+    var listBox = ce("div", "bp-mp3list");
+    card.appendChild(listBox);
+
+    var acts = ce("div", "bp-pagebar bp-mp3acts");
+    var makeBtn = btn("إنشاء ملف MP3", "إنشاء ملف MP3", function () { make(); });
+    makeBtn.setAttribute("data-keep-latin", "1");
+    acts.appendChild(makeBtn);
+    var prog = ce("span", "bp-mp3prog");
+    acts.appendChild(prog);
+    var audioWrap = ce("div", "bp-mp3audio");
+    acts.appendChild(audioWrap);
+    var dlBtn = btn("تنزيل", "تنزيل", function () { if (blob) saveBlob(blob, fileName()); });
+    var shareBtn = btn("مشاركة", "مشاركة", function () { share(); });
+    dlBtn.style.display = "none"; shareBtn.style.display = "none";
+    acts.appendChild(dlBtn); acts.appendChild(shareBtn);
+    card.appendChild(acts);
+
+    var note = ce("p", "bp-mp3note");
+    card.appendChild(note);
+
+    var foot = ce("div", "bp-pagebar");
+    foot.appendChild(btn("إغلاق", "إغلاق", function () { m.classList.remove("on"); }));
+    card.appendChild(foot);
+
+    m.appendChild(card);
+    m.classList.add("on");
+
+    var blob = null, url = null, surahList = null, busy = false;
+
+    loadSurahs(function (list) {
+      surahList = list;
+      sel.innerHTML = "";
+      list.forEach(function (s) {
+        var o = ce("option", "", s.name);
+        o.value = String(s.n);
+        sel.appendChild(o);
+      });
+      renderList();
+    });
+
+    function nameOf(n) {
+      if (!surahList) return "سورة " + n;
+      for (var i = 0; i < surahList.length; i++) if (surahList[i].n === n) return surahList[i].name;
+      return "سورة " + n;
+    }
+    function countOf(n) {
+      if (!surahList) return 0;
+      for (var i = 0; i < surahList.length; i++) if (surahList[i].n === n) return (surahList[i].ayahs || []).length;
+      return 0;
+    }
+    function renderList() {
+      listBox.innerHTML = "";
+      var total = picked.reduce(function (a, p) { return a + (p.to - p.from + 1); }, 0);
+      listBox.appendChild(ce("p", "bp-mp3sec", "الآيات المختارة (" + toAr(total) + ")"));
+      if (!picked.length) listBox.appendChild(ce("p", "bp-mp3empty", "لم تختر آيات بعد"));
+      else {
+        var wrap = ce("div", "bp-mp3chips");
+        picked.forEach(function (p, i) {
+          var chip = ce("span", "bp-chip2");
+          chip.appendChild(document.createTextNode(nameOf(p.surah) + " · الآية " + toAr(p.from) + (p.to !== p.from ? "-" + toAr(p.to) : "")));
+          var x = ce("button", "", "✕");
+          x.type = "button"; x.setAttribute("aria-label", "حذف");
+          x.onclick = function () { picked.splice(i, 1); reset(); renderList(); };
+          chip.appendChild(x);
+          wrap.appendChild(chip);
+        });
+        listBox.appendChild(wrap);
+      }
+      note.textContent = "الملف بيتجمع على جهازك من تلاوة الشيخ المنشاوي، وبيتحفظ عندك بس. اسم الملف: ";
+      var fnSpan = ce("span", "", fileName());
+      fnSpan.setAttribute("data-keep-latin", "1");
+      note.appendChild(fnSpan);
+    }
+    function reset() {
+      blob = null;
+      if (url) { URL.revokeObjectURL(url); url = null; }
+      audioWrap.innerHTML = ""; prog.textContent = "";
+      dlBtn.style.display = "none"; shareBtn.style.display = "none";
+    }
+    function fileName() {
+      var a = picked[0], z = picked[picked.length - 1];
+      var nm = a ? nameOf(a.surah).replace(/سُورَةُ\s*/g, "") : "اختيار";
+      return "آيات-" + nm + "-" + toAr(a ? a.from : "") + "-" + toAr(z ? z.to : "") + ".mp3";
+    }
+    function addSel() {
+      var sn = Number(sel.value), a = Number(inFrom.value), b = Number(inTo.value);
+      if (!sn) return toast("اختر السورة");
+      if (!a || !b || a < 1 || a > b || b > countOf(sn)) return toast("راجع أرقام الآيات");
+      picked.push({ surah: sn, from: a, to: b });
+      reset(); renderList();
+    }
+    function saveBlob(bl, name) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(bl); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }
+    function share() {
+      if (!blob) return;
+      var f = new File([blob], fileName(), { type: "audio/mpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: "آيات" }).catch(function () {});
+      } else saveBlob(blob, fileName());
+    }
+    function make() {
+      if (busy) return;
+      if (!picked.length) return toast("اختر الآيات الأول");
+      var ids = [];
+      picked.forEach(function (p) { for (var a = p.from; a <= p.to; a++) ids.push(pad3(p.surah) + pad3(a)); });
+      var reciter = selR.value || MP3_RECITERS[0].id;
+      busy = true; makeBtn.disabled = true; reset();
+      var parts = [];
+      (function step(i) {
+        if (i >= ids.length) {
+          blob = new Blob(parts, { type: "audio/mpeg" });
+          url = URL.createObjectURL(blob);
+          var au = document.createElement("audio");
+          au.controls = true; au.src = url;
+          audioWrap.innerHTML = ""; audioWrap.appendChild(au);
+          prog.textContent = "";
+          dlBtn.style.display = ""; shareBtn.style.display = "";
+          busy = false; makeBtn.disabled = false;
+          toast("تم إنشاء ملف MP3");
+          return;
+        }
+        prog.textContent = "جاري تجهيز " + toAr(i + 1) + " من " + toAr(ids.length);
+        fetch("https://everyayah.com/data/" + reciter + "/" + ids[i] + ".mp3").then(function (r) {
+          if (!r.ok) throw new Error("audio");
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          parts.push(buf); step(i + 1);
+        }).catch(function () {
+          prog.textContent = "";
+          busy = false; makeBtn.disabled = false;
+          toast("تعذّر تحميل التلاوة. اتأكد من الإنترنت وجرب تاني.");
+        });
+      })(0);
+    }
+    renderList();
   }
 
   /* ---------- فيديو: عنصر حي فوق الصفحة، زي القديم ---------- */
