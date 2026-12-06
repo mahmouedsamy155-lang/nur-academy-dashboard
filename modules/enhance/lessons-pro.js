@@ -50,7 +50,7 @@
     ctx.fillStyle = "#2a221a"; ctx.font = font(21, "700"); ctx.textAlign = "right";
     ctx.fillText(o.title, width - pad, pad + 14);
     if (o.subtitle) { ctx.fillStyle = "#8a7f70"; ctx.font = font(12); ctx.fillText(o.subtitle, width - pad, pad + 38); }
-    ctx.beginPath(); ctx.arc(pad + 12, pad + 14, 11, 0, Math.PI * 2); ctx.fillStyle = "#d0a348"; ctx.fill();
+    ctx.beginPath(); ctx.arc(pad + 12, pad + 14, 11, 0, Math.PI * 2); ctx.fillStyle = "#dcb84e"; ctx.fill();
     var top = pad + 66, tw = width - pad * 2;
     ctx.fillStyle = "#f6efe1"; ctx.fillRect(pad, top, tw, headH);
     ctx.strokeStyle = "#e5ddce"; ctx.lineWidth = 1; ctx.strokeRect(pad, top, tw, headH);
@@ -92,7 +92,7 @@
     ".lpx-f{display:flex;flex-direction:column;font-size:12px;color:#6b6255;gap:4px}",
     ".lpx-f input,.lpx-f select{padding:7px;border-radius:10px;border:1px solid #e6ddcb;font-family:inherit;font-size:13px;background:#fff;color:#2b2419}",
     ".lpx-btn{border:1px solid #e6ddcb;background:#fff;color:#2b2419;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit}",
-    ".lpx-btn.gold{background:#bc9041;border-color:#bc9041;color:#fff}",
+    ".lpx-btn.gold{background:#b8912f;border-color:#b8912f;color:#fff}",
     ".lpx-counters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}",
     ".lpx-c{background:#faf6ec;border:1px solid #efe6d4;border-radius:12px;padding:8px 12px;font-size:12px;color:#6b6255}",
     ".lpx-c b{display:block;font-size:17px;color:#2b2419;font-family:Amiri,serif}",

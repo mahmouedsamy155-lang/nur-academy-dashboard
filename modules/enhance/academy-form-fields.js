@@ -26,7 +26,7 @@
     "#312e81","#4c1d95","#6d28d9","#7c3aed","#8b5cf6","#a78bfa","#c084fc","#be185d","#9d174d","#db2777",
     "#ec4899","#f472b6","#f9a8d4","#dc2626","#b91c1c","#991b1b","#ef4444","#f87171","#fca5a5","#c2410c",
     "#ea580c","#f97316","#fb923c","#fdba74","#a16207","#ca8a04","#eab308","#facc15","#e2b714","#f0c419",
-    "#8b5e00","#a67c00","#b8860b","#c9a227","#ac822a","#d4af37","#c2a878","#d9c7a3","#efe0bb","#7f6a3c",
+    "#8b5e00","#a67c00","#b8860b","#c9a227","#c9a227","#e3c158","#c2a878","#d9c7a3","#efe0bb","#7f6a3c",
     "#6b4f1d","#78350f","#92400e","#9a3412","#111827","#1f2937","#334155","#475569","#64748b","#94a3b8"];
   var vals = {}, pendingName = null, writing = false, box = null;
 
@@ -61,7 +61,7 @@
     ".nur-af .full{grid-column:1/-1}",
     ".nur-af-swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:100%}",
     ".nur-af-sw{width:100%;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0;min-height:0}",
-    ".nur-af-sw.on{outline:2px solid #ac822a;outline-offset:2px;box-shadow:0 0 0 2px #fff inset}"
+    ".nur-af-sw.on{outline:2px solid #c9a227;outline-offset:2px;box-shadow:0 0 0 2px #fff inset}"
   ].join("");
 
   function injectCSS() {

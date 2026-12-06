@@ -25,7 +25,7 @@
     { id: "academies", l: "أكاديميات", n: 6 }
   ];
 
-  var PALETTE = ["#c9a227","#b8860b","#d4af37","#e2b714","#f0c419","#a67c00","#8b5e00","#6b4f1d","#7f6a3c","#c2a878","#d9c7a3","#efe0bb",
+  var PALETTE = ["#c9a227","#b8860b","#e3c158","#e2b714","#f0c419","#a67c00","#8b5e00","#6b4f1d","#7f6a3c","#c2a878","#d9c7a3","#efe0bb",
     "#0f766e","#14b8a6","#2dd4bf","#0e7490","#06b6d4","#22d3ee","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#1e40af","#312e81",
     "#4c1d95","#6d28d9","#7c3aed","#a78bfa","#8b5cf6","#c084fc","#9d174d","#be185d","#db2777","#ec4899","#f472b6","#f9a8d4",
     "#991b1b","#b91c1c","#dc2626","#ef4444","#f87171","#fca5a5","#9a3412","#c2410c","#ea580c","#f97316","#fb923c","#fdba74",
@@ -66,7 +66,7 @@
     ".nur-av-fam p{margin:0 0 4px;font-size:11.5px;font-weight:700;color:#8a7f66}",
     ".nur-av-row{display:flex;flex-wrap:wrap;gap:6px}",
     ".nur-av-row button{width:44px;height:44px;min-width:0;padding:0;overflow:hidden;border-radius:8px;border:1px solid #e2d7bd;background:#f4efe2;cursor:pointer;line-height:0}",
-    ".nur-av-row button.on{border-color:#ac822a;background:#f7f1e3;box-shadow:0 0 0 2px #ac822a}",
+    ".nur-av-row button.on{border-color:#c9a227;background:#f7f1e3;box-shadow:0 0 0 2px #c9a227}",
     ".nur-av-row img{width:100%;height:100%;object-fit:cover;display:block}",
     ".nur-av-pal{display:flex;flex-wrap:wrap;gap:4px;border:1px solid #e2d7bd;border-radius:10px;padding:8px;background:#fff}",
     ".nur-av-pal button{width:24px;height:24px;min-width:0;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}",

@@ -48,7 +48,7 @@
     "#nur-rank .rk-name{font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     "#nur-rank .rk-val{font-size:11.5px;color:#7a5c14;font-weight:700;flex:0 0 auto}",
     "#nur-rank .rk-bar{height:5px;border-radius:999px;background:#f1e9d8;flex:0 0 62px;overflow:hidden}",
-    "#nur-rank .rk-bar i{display:block;height:100%;background:#ac822a;border-radius:999px}",
+    "#nur-rank .rk-bar i{display:block;height:100%;background:#c9a227;border-radius:999px}",
     "#nur-rank .rk-empty{font-size:12px;color:#7a7059;padding:8px 0}"
   ].join("");
 

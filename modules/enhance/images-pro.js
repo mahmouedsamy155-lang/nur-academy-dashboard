@@ -43,7 +43,7 @@
     ".ipx-f input,.ipx-f select,.ipx-f textarea{padding:8px;border-radius:10px;border:1px solid #e6ddcb;font-family:inherit;font-size:13px;background:#fff;color:#2b2419}",
     ".ipx-f textarea{min-height:70px;resize:vertical}",
     ".ipx-btn{border:1px solid #e6ddcb;background:#fff;color:#2b2419;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit}",
-    ".ipx-btn.gold{background:#bc9041;border-color:#bc9041;color:#fff}",
+    ".ipx-btn.gold{background:#b8912f;border-color:#b8912f;color:#fff}",
     ".ipx-prev{background:#faf6ec;border:1px solid #efe6d4;border-radius:14px;padding:10px;display:flex;justify-content:center}",
     ".ipx-prev canvas{max-width:100%;height:auto;border-radius:10px;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}",
     ".ipx-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}"
@@ -208,11 +208,11 @@
     ctx.fillRect(0, 0, W, H);
 
     // إطار ذهبي
-    ctx.strokeStyle = "#bc9041";
+    ctx.strokeStyle = "#b8912f";
     ctx.lineWidth = W * 0.012;
     ctx.strokeRect(W * 0.035, W * 0.035, W - W * 0.07, H - W * 0.07);
     ctx.lineWidth = W * 0.003;
-    ctx.strokeStyle = "#d0a348";
+    ctx.strokeStyle = "#dcb84e";
     ctx.strokeRect(W * 0.06, W * 0.06, W - W * 0.12, H - W * 0.12);
 
     ctx.direction = "rtl";
@@ -241,7 +241,7 @@
           ctx.restore();
           ctx.beginPath();
           ctx.arc(W / 2, y, s / 2, 0, Math.PI * 2);
-          ctx.strokeStyle = "#bc9041";
+          ctx.strokeStyle = "#b8912f";
           ctx.lineWidth = W * 0.006;
           ctx.stroke();
           y += s * 0.75;
@@ -259,14 +259,14 @@
     ctx.beginPath();
     ctx.moveTo(W * 0.28, y);
     ctx.lineTo(W * 0.72, y);
-    ctx.strokeStyle = "#d0a348";
+    ctx.strokeStyle = "#dcb84e";
     ctx.lineWidth = W * 0.006;
     ctx.stroke();
     y += W * 0.1;
 
     // العنوان الكبير
     var title = S.title || (S.tpl === "package" ? "باقة الاشتراك" : S.tpl === "welcome" ? "أهلاً بكم" : "عرض خاص");
-    ctx.fillStyle = "#bc9041";
+    ctx.fillStyle = "#b8912f";
     ctx.font = '700 ' + Math.round(W * 0.095) + 'px "Amiri","Noto Naskh Arabic",serif';
     y = wrapText(ctx, title, W / 2, y, W * 0.8, W * 0.12);
     y += W * 0.09;
@@ -284,7 +284,7 @@
       ctx.font = '700 ' + Math.round(W * 0.045) + 'px "Cairo","Segoe UI",Tahoma,sans-serif';
       var phone = toAr(S.phone);
       var bw = W * 0.6, bh = W * 0.13, bx = (W - bw) / 2, by = H - W * 0.2 - bh;
-      ctx.fillStyle = "#bc9041";
+      ctx.fillStyle = "#b8912f";
       roundRect(ctx, bx, by, bw, bh, bh / 2);
       ctx.fill();
       ctx.fillStyle = "#fff";

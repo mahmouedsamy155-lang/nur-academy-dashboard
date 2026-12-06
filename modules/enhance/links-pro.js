@@ -101,7 +101,7 @@
     ".wa-tpl .wa-mini{display:flex;gap:6px}",
     ".wa-btn{padding:8px 14px;border-radius:10px;border:1px solid #e5ddce;background:#fff;font-family:Cairo,system-ui;font-size:13px;cursor:pointer}",
     ".wa-btn.green{background:#25a35a;border-color:#25a35a;color:#fff}",
-    ".wa-btn.gold{background:#bc9041;border-color:#bc9041;color:#fff}",
+    ".wa-btn.gold{background:#b8912f;border-color:#b8912f;color:#fff}",
     ".wa-btn.sm{padding:4px 10px;font-size:12px}",
     ".wa-prev{white-space:pre-wrap;background:#f6f3ea;border:1px dashed #e5ddce;border-radius:10px;padding:10px;font-size:13px;color:#2a221a;margin-bottom:10px;min-height:60px}",
     ".wa-hint{font-size:11px;color:#736757;margin-bottom:10px}",

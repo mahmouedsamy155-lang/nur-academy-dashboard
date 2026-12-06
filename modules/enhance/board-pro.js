@@ -134,7 +134,7 @@
     ".bp-vids .bp-vwrap{pointer-events:auto}",
     ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
-    ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
+    ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#c9a227}",
     ".bp-pdfname{max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
     ".bp-pdfnum{height:26px;width:38px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;text-align:center;font:inherit;font-weight:700}",
     ".bp-pdftotal{font-weight:700;opacity:.8}",
@@ -241,7 +241,7 @@
     ".bp-chip2 button{border:0;background:none;color:#8a7f70;cursor:pointer;font-size:14px;line-height:1;padding:0}",
     ".bp-mp3empty{font-size:12.5px;opacity:.6}",
     ".bp-mp3acts{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:10px}",
-    ".bp-mp3prog{font-size:12px;font-weight:700;color:#ac822a}",
+    ".bp-mp3prog{font-size:12px;font-weight:700;color:#c9a227}",
     ".bp-mp3audio audio{height:34px;max-width:100%}",
     ".bp-mp3note{font-size:11px;opacity:.6;margin:8px 0 0}",
     ".bp-mp3list{margin-top:8px}",
@@ -2007,9 +2007,9 @@
     ["كاتبة", "Katibeh, serif"], ["ميرزا", "Mirza, serif"], ["نوتو كوفي", "'Noto Kufi Arabic', sans-serif"],
     ["هارمتان", "Harmattan, sans-serif"], ["نوتو نسخ", "'Noto Naskh Arabic', serif"]
   ];
-  var CERT_COLORS = ["#3b2f1e", "#000000", "#1f5f3a", "#0b3d91", "#8b1e1e", "#8a6a12", "#b8860b", "#c9a227", "#d4af37", "#e6c35c", "#f3d98b", "#a67c00", "#ffffff"];
+  var CERT_COLORS = ["#3b2f1e", "#000000", "#1f5f3a", "#0b3d91", "#8b1e1e", "#8a6a12", "#b8860b", "#c9a227", "#e3c158", "#e6c35c", "#f3d98b", "#a67c00", "#ffffff"];
   var CERT_TEXT_GRAD = [
-    ["ذهبي كلاسيكي", "linear-gradient(180deg,#f9e79f,#d4af37 45%,#8a6a12)"],
+    ["ذهبي كلاسيكي", "linear-gradient(180deg,#f9e79f,#e3c158 45%,#8a6a12)"],
     ["ذهبي لامع", "linear-gradient(90deg,#bf953f,#fcf6ba,#b38728,#fbf5b7,#aa771c)"],
     ["ذهبي وردي", "linear-gradient(135deg,#e6b980,#eacda3,#b76e4b)"],
     ["ذهبي داكن", "linear-gradient(180deg,#d4a017,#8a6a12 60%,#4a3608)"],

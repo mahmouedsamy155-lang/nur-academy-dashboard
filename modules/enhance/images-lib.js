@@ -90,10 +90,10 @@
     "#nur-img-lib .nil-sub{font-size:12px;color:#7a7059;margin:2px 0 0}",
     "#nur-img-lib .nil-acts{display:flex;flex-wrap:wrap;gap:6px}",
     "#nur-img-lib .nil-btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid #e2d7bd;background:#fff;color:#2b2419;font-family:inherit;font-size:13px;padding:9px 14px;cursor:pointer;min-height:40px}",
-    "#nur-img-lib .nil-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
+    "#nur-img-lib .nil-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
     "#nur-img-lib .nil-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}",
     "#nur-img-lib .nil-chip{border-radius:999px;border:1px solid #e2d7bd;background:#fff;color:#5c5340;font-family:inherit;font-size:12.5px;padding:7px 12px;cursor:pointer;min-height:36px}",
-    "#nur-img-lib .nil-chip.on{background:#f7f1e3;border-color:#ac822a;color:#7a5c14;font-weight:600}",
+    "#nur-img-lib .nil-chip.on{background:#f7f1e3;border-color:#c9a227;color:#7a5c14;font-weight:600}",
     "#nur-img-lib .nil-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}",
     "#nur-img-lib .nil-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -14px rgba(0,0,0,.35)}",
     "#nur-img-lib .nil-thumb{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f4efe2;cursor:zoom-in}",
@@ -121,7 +121,7 @@
 
   function toast(msg) {
     var t = ce("div", "nil-toast", msg);
-    t.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#ac822a;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)";
+    t.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#c9a227;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)";
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 2200);
   }

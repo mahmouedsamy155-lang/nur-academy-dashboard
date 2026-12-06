@@ -63,7 +63,7 @@
 
   function toast(msg) {
     var t = ce("div", null, msg);
-    t.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#ac822a;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)";
+    t.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#c9a227;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:10px 16px;border-radius:999px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)";
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 2200);
   }
@@ -102,13 +102,13 @@
     "@media(min-width:640px){#nur-academy-tpl .at-grid{grid-template-columns:1fr 1fr}}",
     "#nur-academy-tpl .at-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;padding:11px 12px;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-academy-tpl .at-card h4{margin:0 0 6px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}",
-    "#nur-academy-tpl .at-card h4 .dot{width:7px;height:7px;border-radius:50%;background:#ac822a;display:inline-block}",
+    "#nur-academy-tpl .at-card h4 .dot{width:7px;height:7px;border-radius:50%;background:#c9a227;display:inline-block}",
     "#nur-academy-tpl .at-card p{margin:0;font-size:12px;line-height:1.6;color:#5c5340;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}",
     "#nur-academy-tpl textarea{width:100%;min-height:110px;border:1px solid #e2d7bd;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:12.5px;line-height:1.7;resize:vertical}",
     "#nur-academy-tpl .at-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
     "#nur-academy-tpl .at-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:9px;font-family:inherit;font-size:12px;padding:8px 11px;cursor:pointer;min-height:36px}",
-    "#nur-academy-tpl .at-btn.wa{background:#ac822a;border-color:#ac822a;color:#fff}",
-    "#nur-academy-tpl .at-btn.pri{background:#ac822a;border-color:#ac822a;color:#fff}",
+    "#nur-academy-tpl .at-btn.wa{background:#c9a227;border-color:#c9a227;color:#fff}",
+    "#nur-academy-tpl .at-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
     "#nur-academy-tpl .at-btn:disabled{opacity:.45;cursor:default}",
     "#nur-academy-tpl .at-ph{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0}",
     "#nur-academy-tpl .at-ph button{border:1px dashed #ddd0b2;background:#fdfbf5;color:#7a5c14;border-radius:999px;font-family:inherit;font-size:11px;padding:4px 9px;cursor:pointer}",

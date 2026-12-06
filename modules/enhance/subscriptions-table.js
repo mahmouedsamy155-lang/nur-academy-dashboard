@@ -82,7 +82,7 @@
     "#nur-subs td{padding:8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-subs tr:last-child td{border-bottom:0}",
     "#nur-subs .sb-st{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12px;padding:5px 8px;min-height:34px;cursor:pointer}",
-    "#nur-subs .sb-st.paid{background:#f7f1e3;border-color:#ac822a;color:#7a5c14;font-weight:700}",
+    "#nur-subs .sb-st.paid{background:#f7f1e3;border-color:#c9a227;color:#7a5c14;font-weight:700}",
     "#nur-subs .sb-st.late{background:#fdeaea;border-color:#e0b4b4;color:#9b2c2c;font-weight:700}",
     "#nur-subs .sb-st.pending{background:#f4f1ea;border-color:#e6dcc4;color:#5d5546;font-weight:700}",
     "#nur-subs .sb-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
@@ -97,8 +97,8 @@
     ".sb-dv{font-weight:600;color:#2b2419;text-align:left;word-break:break-word}",
     ".sb-dfoot{display:flex;gap:8px;margin-top:12px}",
     ".sb-dbtn{flex:1;min-height:42px;border-radius:12px;border:1px solid #e2d7bd;background:#fff;color:#2b2419;font-family:inherit;font-size:13px;cursor:pointer}",
-    ".sb-dbtn.main{background:#ac822a;border-color:#ac822a;color:#fff;font-weight:700}",
-    "#nur-subs .sb-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #d4af37;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:130000;direction:rtl;font-family:Cairo,system-ui,sans-serif}"
+    ".sb-dbtn.main{background:#c9a227;border-color:#c9a227;color:#fff;font-weight:700}",
+    "#nur-subs .sb-toast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #e3c158;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:130000;direction:rtl;font-family:Cairo,system-ui,sans-serif}"
   ].join("");
 
   function injectCSS() {
@@ -284,7 +284,7 @@
     var x = cv.getContext("2d");
     x.scale(dpr, dpr);
     x.fillStyle = "#fdfbf5"; x.fillRect(0, 0, W, H);
-    x.fillStyle = "#ac822a"; x.fillRect(0, 0, W, 6);
+    x.fillStyle = "#c9a227"; x.fillRect(0, 0, W, 6);
     x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
     x.fillStyle = "#2b2419"; x.font = "700 19px Cairo, system-ui, sans-serif";
     x.fillText("اشتراكات الطلاب", W - pad, pad + 14);
