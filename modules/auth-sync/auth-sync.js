@@ -1077,8 +1077,17 @@
       var btn = el('button', 'as__btn as__btn--google');
       btn.type = 'button';
       btn.appendChild(googleMark(18));
-      btn.appendChild(document.createTextNode('الدخول بجوجل'));
+      if (useMock) {
+        /* مفيش Client ID: الزر ماينفعش يبان شغال */
+        btn.appendChild(document.createTextNode('الدخول بجوجل — غير مفعّل بعد'));
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = 'المزامنة بين الأجهزة محتاجة Client ID من Google، ولسه ما اتحطش.';
+      } else {
+        btn.appendChild(document.createTextNode('الدخول بجوجل'));
+      }
       btn.addEventListener('click', function () {
+        if (useMock) return;
         btn.disabled = true;
         signIn().catch(function () {
           /* الخطأ ظاهر في الحالة */
@@ -1089,6 +1098,15 @@
       row.appendChild(btn);
       c.appendChild(row);
 
+      if (useMock) {
+        c.appendChild(
+          el(
+            'p',
+            'as__hint',
+            'المزامنة بين الأجهزة غير مفعّلة حاليًا. بياناتك محفوظة على هذا الجهاز فقط، ولنقلها لجهاز آخر استخدم «حفظ نسخة في ملفات الجهاز» ثم «استعادة نسخة» على الجهاز التاني.'
+          )
+        );
+      }
       var hint = el(
         'p',
         'as__hint',
