@@ -257,10 +257,10 @@
     var du = document.createElement("input"); du.type = "number"; du.min = "5"; du.step = "5"; du.value = Number(l.duration_min) || 60;
     var pr = document.createElement("input"); pr.type = "number"; pr.min = "0"; pr.step = "0.5"; pr.value = Number(l.price) || 0;
     var at = document.createElement("select");
-    [["present", "حاضر"], ["unpaid_absent", "غائب"], ["paid_absent", "غياب باجر"], ["waiting", "انتظار"], ["", "غير مسجل"]].forEach(function (o) {
+    [["present", "حاضر"], ["absent", "غائب"], ["absent_paid", "غياب بأجر"], ["pending", "انتظار"], ["", "غير مسجل"]].forEach(function (o) {
       var op = document.createElement("option");
       op.value = o[0]; op.textContent = o[1];
-      if ((l.attendance || "") === o[0]) op.selected = true;
+      if ((window.__nurAtt ? window.__nurAtt.normalize(l.attendance) : l.attendance) === o[0]) op.selected = true;
       at.appendChild(op);
     });
     field("التاريخ", d); field("بداية الحصة", t); field("المدة (دقيقة)", du); field("الحضور", at); field("القيمة", pr);
@@ -586,10 +586,10 @@
         var tdA = ce("td");
         var wrapA = ce("div", "lt-att");
         [["present", "حاضر", ICON.check, "ok"],
-         ["unpaid_absent", "غائب", ICON.xmark, "bad"],
-         ["paid_absent", "غياب باجر", ICON.cash, ""],
-         ["waiting", "انتظار", ICON.clock, ""]].forEach(function (o) {
-          var on = l.attendance === o[0];
+         ["absent", "غائب", ICON.xmark, "bad"],
+         ["absent_paid", "غياب بأجر", ICON.cash, ""],
+         ["pending", "انتظار", ICON.clock, ""]].forEach(function (o) {
+          var on = (window.__nurAtt ? window.__nurAtt.normalize(l.attendance) : l.attendance) === o[0];
           var b = ce("button", "lt-attb" + (o[3] ? " " + o[3] : "") + (on ? " on" : ""));
           b.innerHTML = o[2];
           b.title = o[1];

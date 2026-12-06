@@ -134,7 +134,7 @@
     var v = l.date || l.day || l.starts_at || l.start || l.created_at || "";
     return String(v).slice(0, 10);
   }
-  var ATT = { present: "حاضر", paid_absent: "غياب بأجر", unpaid_absent: "غياب بدون أجر", waiting: "انتظار", none: "غير مسجل" };
+  var ATT = { present: "حاضر", absent: "غائب", absent_paid: "غياب بأجر", pending: "انتظار", paid_absent: "غياب بأجر", unpaid_absent: "غياب بدون أجر", waiting: "انتظار", none: "غير مسجل" };
   function attOf(l) { return String(l.attendance || "none"); }
   function attLabel(v) { return ATT[v] || "غير مسجل"; }
   function isCancelled(l) {
@@ -142,7 +142,7 @@
   }
   function isPresent(l) {
     var a = attOf(l);
-    return a === "present" || a === "paid_absent";
+    var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a; return v === "present" || v === "absent_paid";
   }
 
   function build() {
@@ -211,7 +211,7 @@
     filters.appendChild(wrapField("الطالب", selS));
 
     var selA = ce("select");
-    [["", "كل حالات الحضور"], ["present", "حاضر"], ["paid_absent", "غياب بأجر"], ["unpaid_absent", "غياب بدون أجر"], ["waiting", "انتظار"], ["none", "غير مسجل"]].forEach(function (p) {
+    [["", "كل حالات الحضور"], ["present", "حاضر"], ["absent", "غائب"], ["absent_paid", "غياب بأجر"], ["pending", "انتظار"], ["none", "غير مسجل"]].forEach(function (p) {
       selA.appendChild(opt(p[0], p[1]));
     });
     selA.value = S.att;

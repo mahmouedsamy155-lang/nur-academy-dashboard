@@ -59,8 +59,11 @@
   }
   function nameIn(list, id) { var x = list.filter(function (v) { return v.id === id; })[0]; return x ? (x.name || "") : ""; }
 
-  var ST = { present: ["حاضر", "#1f8a5b"], absent: ["غائب", "#c0392b"], late: ["غايب باجر", "#8a6a2f"], waiting: ["انتظار", "#c98a1e"] };
-  function stateOf(l) { return ST[l.attendance] ? l.attendance : "waiting"; }
+  var ST = { present: ["حاضر", "#1f8a5b"], absent: ["غائب", "#c0392b"], absent_paid: ["غياب بأجر", "#8a6a2f"], pending: ["انتظار", "#c98a1e"] };
+  function stateOf(l) {
+    var v = window.__nurAtt ? window.__nurAtt.normalize(l.attendance) : l.attendance;
+    return ST[v] ? v : "pending";
+  }
   function hhmm(t) {
     var p = String(t || "00:00").split(":"), h = Number(p[0] || 0), m = Number(p[1] || 0);
     var s = h < 12 ? "صباحًا" : "مساءً", h12 = h % 12; if (h12 === 0) h12 = 12;
@@ -117,7 +120,7 @@
       var chip = ce("button", "nur-tc-chip", ST[st][0]);
       chip.type = "button"; chip.style.background = ST[st][1];
       chip.onclick = function () {
-        var order = ["present", "absent", "late", "waiting"];
+        var order = ["present", "absent", "absent_paid", "pending"];
         var nx = order[(order.indexOf(st) + 1) % order.length];
         var v = Object.assign({}, l); v.attendance = nx;
         putLesson(v).then(function () { S.sig = ""; load().then(render); });
