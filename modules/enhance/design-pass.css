@@ -1,0 +1,55 @@
+/* design pass v1 — deeper calmer gold, gold as accent, neutral surfaces, one icon grid, motion */
+:root{
+  --gold:#96762F;
+  --gold-foreground:#FFFCF5;
+  --gold-soft:#EFE8D7;
+  --primary:#8A6C2E;
+  --primary-foreground:#FFFCF5;
+  --primary-soft:#EDE6D5;
+  --accent:#F2ECE0;
+  --accent-foreground:#3B2E12;
+  --border:#E5DFD1;
+  --input:#E9E3D6;
+  --ring:#96762F;
+  --muted-foreground:#6A6353;
+  --sidebar-primary:#8A6C2E;
+  --sidebar-accent:#F2ECE0;
+  --shadow-gold:0 10px 26px -18px #96762f80;
+  --dh-ease:cubic-bezier(.22,.7,.3,1);
+  --dh-fast:140ms;--dh-mid:220ms;--dh-slow:420ms;
+}
+
+/* surfaces: bright gold fills become neutral, gold stays as accent */
+.home-hero{
+  background:linear-gradient(120deg,#FFFDF8 0%,#F6F1E6 58%,#EFE9DB 100%);
+  border-color:var(--border);
+}
+.stat-card{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow-1);min-height:0;height:100%}
+.stat-card:nth-child(6){background:linear-gradient(155deg,#fff,#FBF7EE);border-color:var(--border)}
+.stat-icon{background:var(--accent);color:var(--gold);box-shadow:inset 0 0 0 1px #96762f14}
+.stat-icon svg{width:20px;height:20px;stroke-width:1.75px;fill:#96762f1f}
+.tool-icon{background:var(--accent);color:var(--gold);box-shadow:inset 0 0 0 1px #96762f14}
+.tool-icon svg{width:22px;height:22px;stroke-width:1.75px;fill:#96762f1f}
+
+/* gold fills that used to shout */
+button.bg-primary,a.bg-primary,[data-gold]{background-image:none;background-color:var(--primary);color:var(--primary-foreground)}
+[role=tab][aria-selected=true]{
+  color:#4A3A12;border:1px solid #96762f4d;background-image:none;background-color:var(--gold-soft);
+  box-shadow:inset 0 1px #fff9,0 1px 3px -2px #2a221a33;
+}
+.gold-surface{background-image:linear-gradient(135deg,#A98A3F,#8A6C2E)}
+nav.fixed .gold-surface{color:#FFFCF5;background-image:linear-gradient(145deg,#A98A3F,#8A6C2E);box-shadow:0 3px 10px #6f572218}
+html.glass body{background-image:linear-gradient(125deg,#FBF8F1,#F2EDE2,#FBF8F1 65%,#F5F1E7)}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes dh-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #root>div{animation:dh-rise var(--dh-slow) var(--dh-ease) both}
+  button,a,[role=button]{
+    transition:transform var(--dh-fast) var(--dh-ease),background-color var(--dh-mid) var(--dh-ease),
+      border-color var(--dh-mid) var(--dh-ease),box-shadow var(--dh-mid) var(--dh-ease),color var(--dh-mid) var(--dh-ease);
+  }
+  button:not([disabled]):active{transform:scale(.975)}
+  .stat-card{transition:transform var(--dh-mid) var(--dh-ease),box-shadow var(--dh-mid) var(--dh-ease)}
+  .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
+}
