@@ -40,6 +40,19 @@
     dirty: false
   };
 
+  /* خطوط الصفحات كعناصر (مرحلة 2): كل صفحة ليها مصفوفة خطوط في إحداثيات
+     1200×800. الصورة لسه هي اللي بتترسم، والخطوط بتتسجل معاها في الملف. */
+  var strokes = [];
+  function strokesOf(i) { if (!strokes[i]) strokes[i] = []; return strokes[i]; }
+  function fitStrokes() {
+    while (strokes.length < S.pages.length) strokes.push([]);
+    if (strokes.length > S.pages.length) strokes.length = S.pages.length;
+  }
+  function pagePt(p) {
+    var c = el.canvas;
+    return { x: Math.round(p.x * 1200 / (c ? c.width : 1200)), y: Math.round(p.y * PH / (c ? c.height : PH)) };
+  }
+
   var el = {}; // عناصر الواجهة
   var surahs = null; // قائمة السور بعد التحميل
   var partsCache = {};
@@ -789,6 +802,7 @@
     S.pages.push(newPage(1200, PH));
     S.pdfTags.push(null);
     S.noGrid.push(false);
+    strokes.push([]);
     S.i = S.pages.length - 1;
     redraw(); label(); autosave();
   }
@@ -798,6 +812,7 @@
     S.pages.splice(S.i, 1);
     S.pdfTags.splice(S.i, 1);
     S.noGrid.splice(S.i, 1);
+    strokes.splice(S.i, 1);
     S.i = Math.max(0, S.i - 1);
     redraw(); label(); autosave();
   }
@@ -843,6 +858,7 @@
     var c = el.canvas, ctx = c.getContext("2d");
     var last = null;
     var shape = null, snap = null;
+    var stroke = null;
     c.addEventListener("pointerdown", function (ev) {
       if (!cur()) return;
       try { c.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -863,7 +879,12 @@
       }
       S.drawing = true;
       pushUndo();
-      if (S.tool === "pen" || S.eraser) { last = p; drawSeg(p, p); return; }
+      if (S.tool === "pen" || S.eraser) {
+        last = p;
+        stroke = { t: S.eraser ? "eraser" : "pen", color: S.color, w: S.width, pts: [pagePt(p)] };
+        drawSeg(p, p);
+        return;
+      }
       shape = { a: p, b: p };
       snap = document.createElement("canvas");
       snap.width = c.width; snap.height = c.height;
@@ -872,7 +893,11 @@
     c.addEventListener("pointermove", function (ev) {
       if (!S.drawing) return;
       var p = pos(ev);
-      if (S.tool === "pen" || S.eraser) { drawSeg(last, p); last = p; return; }
+      if (S.tool === "pen" || S.eraser) {
+        drawSeg(last, p); last = p;
+        if (stroke) stroke.pts.push(pagePt(p));
+        return;
+      }
       if (shape) { shape.b = p; drawShapePreview(); }
     });
     function drawShapePreview() {
@@ -949,15 +974,24 @@
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") ok.click(); if (e.key === "Escape") cancel.click(); });
     }
+    function commitShape() {
+      if (!shape) return;
+      var t = S.tool;
+      if (t !== "line" && t !== "arrow" && t !== "circle" && t !== "rect") return;
+      strokesOf(S.i).push({ t: t, color: S.color, w: S.width, a: pagePt(shape.a), b: pagePt(shape.b) });
+    }
     c.addEventListener("pointerup", function () {
       if (!S.drawing) return;
-      if (shape) { drawShapePreview(); }
+      if (shape) { drawShapePreview(); commitShape(); }
+      if (stroke && stroke.pts.length) { strokesOf(S.i).push(stroke); }
+      stroke = null;
       S.drawing = false;
       shape = null; snap = null;
       persist();
     });
     c.addEventListener("pointercancel", function () {
       if (!S.drawing) return;
+      stroke = null;
       S.drawing = false; shape = null; snap = null; persist();
     });
     function drawSeg(a, b) {
@@ -987,22 +1021,25 @@
     S.pages[S.i] = tmp.toDataURL("image/png");
     autosave();
   }
+  function snapPage() { return { img: cur(), st: (strokes[S.i] || []).slice() }; }
   function pushUndo() {
     if (!cur()) return;
-    S.undo.push(cur());
+    S.undo.push(snapPage());
     if (S.undo.length > 15) S.undo.shift();
     S.redo.length = 0;
   }
   function undo() {
     if (!S.undo.length) return;
-    S.redo.push(cur());
-    S.pages[S.i] = S.undo.pop();
+    S.redo.push(snapPage());
+    var u = S.undo.pop();
+    S.pages[S.i] = u.img; strokes[S.i] = u.st || [];
     redraw(); autosave();
   }
   function redo() {
     if (!S.redo.length) return;
-    S.undo.push(cur());
-    S.pages[S.i] = S.redo.pop();
+    S.undo.push(snapPage());
+    var u = S.redo.pop();
+    S.pages[S.i] = u.img; strokes[S.i] = u.st || [];
     redraw(); autosave();
   }
   function clearPage() {
@@ -1010,6 +1047,7 @@
     if (!confirm("مسح كل محتوى الصفحة؟")) return;
     pushUndo();
     S.pages[S.i] = newPage(1200, PH);
+    strokes[S.i] = [];
     redraw(); autosave();
   }
 
@@ -1089,14 +1127,14 @@
   function removePdf() {
     var c = pdfCur(); if (!c) return;
     if (!confirm("إزالة ملف PDF من السبورة؟")) return;
-    var keep = [], kt = [], first = null;
+    var keep = [], kt = [], ks = [], first = null;
     for (var i = 0; i < S.pages.length; i++) {
       var g = S.pdfTags[i];
       if (g && g.id === c.id) { if (first === null) first = keep.length; continue; }
-      keep.push(S.pages[i]); kt.push(g || null);
+      keep.push(S.pages[i]); kt.push(g || null); ks.push(strokes[i] || []);
     }
-    if (!keep.length) { keep.push(newPage(1200, PH)); kt.push(null); first = 0; }
-    S.pages = keep; S.pdfTags = kt;
+    if (!keep.length) { keep.push(newPage(1200, PH)); kt.push(null); ks.push([]); first = 0; }
+    S.pages = keep; S.pdfTags = kt; strokes = ks;
     S.i = Math.max(0, Math.min(first === null ? 0 : first, keep.length - 1));
     redraw(); label(); autosave();
     toast("تم إزالة ملف PDF");
@@ -1207,6 +1245,7 @@
               var at = S.i + 1;
               S.pages.splice.apply(S.pages, [at, 0].concat(out.map(function (o) { return o.src; })));
               S.pdfTags.splice.apply(S.pdfTags, [at, 0].concat(out.map(function (o) { return o.tag; })));
+              strokes.splice.apply(strokes, [at, 0].concat(out.map(function () { return []; })));
               S.i = at;
               redraw(); label(); autosave();
               toast("تم فتح «" + f.name + "» (" + n + " صفحة)");
@@ -2389,6 +2428,7 @@
       S.pages.push(tmp.toDataURL("image/png"));
       S.pdfTags.push(null);
       S.noGrid.push(true);
+      strokes.push([]);
       S.i = S.pages.length - 1;
       redraw(); label(); autosave();
       m.classList.remove("on");
@@ -2563,6 +2603,13 @@
     (S.vids[i] || []).forEach(function (v) {
       out.push({ t: "video", id: v.id, x: Math.round(v.x), y: Math.round(v.y), w: Math.round(v.w), h: Math.round(v.h) });
     });
+    (strokes[i] || []).forEach(function (st) {
+      if (st.pts) {
+        out.push({ t: st.t, c: st.color, w: st.w, p: st.pts.map(function (q) { return [Math.round(q.x), Math.round(q.y)]; }) });
+      } else if (st.a && st.b) {
+        out.push({ t: st.t, c: st.color, w: st.w, a: [Math.round(st.a.x), Math.round(st.a.y)], b: [Math.round(st.b.x), Math.round(st.b.y)] });
+      }
+    });
     return out;
   }
   function pageRecord(i) {
@@ -2570,15 +2617,22 @@
   }
   /* بيقرا صفحات v2 (كائنات فيها img و els) وصفحات v1 (نصوص صور) */
   function readPages(list) {
-    var imgs = [], vids = {};
+    var imgs = [], vids = {}, sts = {};
     (list || []).forEach(function (p, i) {
       if (typeof p === "string") { imgs.push(p); return; }
       if (!p || typeof p !== "object") { imgs.push(null); return; }
       imgs.push(p.img || null);
       var vs = (p.els || []).filter(function (e) { return e && e.t === "video" && e.id; });
       if (vs.length) vids[i] = vs.map(function (e) { return { id: e.id, x: e.x, y: e.y, w: e.w, h: e.h }; });
+      var ss = [];
+      (p.els || []).forEach(function (e) {
+        if (!e || !e.t || e.t === "image" || e.t === "video") return;
+        if (e.p && e.p.length) ss.push({ t: e.t, color: e.c, w: e.w, pts: e.p.map(function (q) { return { x: q[0], y: q[1] }; }) });
+        else if (e.a && e.b) ss.push({ t: e.t, color: e.c, w: e.w, a: { x: e.a[0], y: e.a[1] }, b: { x: e.b[0], y: e.b[1] } });
+      });
+      if (ss.length) sts[i] = ss;
     });
-    return { pages: imgs, vids: vids };
+    return { pages: imgs, vids: vids, strokes: sts };
   }
   function saveFile() {
     var data = { v: 2, app: "noor-board", pages: S.pages.map(function (_, i) { return pageRecord(i); }) };
@@ -2604,6 +2658,8 @@
           var rd = readPages(d.pages);
           S.pages = rd.pages.slice(0, MAX_PAGES).map(function (p) { return p || newPage(1200, PH); });
           S.vids = rd.vids;
+          strokes = rd.pages.map(function (_, i) { return rd.strokes[i] || []; });
+          fitStrokes();
           S.pdfTags = S.pages.map(function () { return null; });
           S.i = 0; S.undo = []; S.redo = [];
           redraw(); label(); autosave();
@@ -2660,6 +2716,8 @@
           S.pdfTags = (d.pdfTags || []).slice(0, MAX_PAGES);
           while (S.pdfTags.length < S.pages.length) S.pdfTags.push(null);
           S.vids = Object.keys(rd.vids).length ? rd.vids : (d.vids || {});
+          strokes = S.pages.map(function (_, i) { return rd.strokes[i] || []; });
+          fitStrokes();
           S.i = Math.min(d.i || 0, S.pages.length - 1);
         }
       }
