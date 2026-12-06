@@ -154,7 +154,7 @@
     "#nur-students table{display:table!important;width:100%;border-collapse:collapse;font-size:12px;min-width:1080px}",
     "#nur-students td[colspan]{text-align:right!important;padding-right:10px!important}","#nur-students .st-sec td{background:#efe4c8!important;color:#5d4712!important;font-weight:800!important;font-size:12.5px!important;text-align:right!important}","#nur-students .st-sec td .st-hdr,#nur-students .st-grp td .st-hdr{display:inline-block;position:sticky;right:12px}","#nur-students .st-grp td{background:#f7f1e3!important;color:#7a5c14!important;font-weight:700!important;font-size:12px!important;text-align:right!important}",,"#nur-students thead{display:table-header-group!important}","#nur-students tbody{display:table-row-group!important}","#nur-students tr{display:table-row!important}","#nur-students th,#nur-students td{display:table-cell!important}",
     "#nur-students table th,#nur-students table td{white-space:nowrap!important}"
-    ,"#nur-students table th:first-child,#nur-students table td:first-child{min-width:150px}"
+    ,"#nur-students table th:first-child,#nur-students table td:first-child{min-width:150px}","#nur-students table th:first-child,#nur-students table td:first-child{position:sticky!important;right:0!important;z-index:9!important;background:#fffdf8!important;box-shadow:-8px 0 12px -10px rgba(0,0,0,.35)}"
     ,"#nur-students table th,#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 10px!important;white-space:nowrap;border-bottom:1px solid #eee3ca;height:auto!important}",
     "#nur-students table td,#nur-students td{padding:9px 10px!important;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-students tr:last-child td{border-bottom:0}"

@@ -9,7 +9,7 @@
     ".nur-fade-l{position:relative}" +
     ".nur-fade-l::after{content:\"\";position:absolute;top:0;bottom:0;left:0;width:26px;pointer-events:none;" +
     "background:linear-gradient(to left,rgba(255,253,248,0) 0%,rgba(255,253,248,.85) 55%,#fffdf8 100%);" +
-    "border-radius:0 0 0 12px;z-index:5}";
+    "border-radius:0 0 0 12px;z-index:30}";
   function css() {
     if (document.getElementById("nur-fade-css")) return;
     var s = document.createElement("style"); s.id = "nur-fade-css"; s.textContent = CSS; document.head.appendChild(s);
