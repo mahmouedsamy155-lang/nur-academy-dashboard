@@ -76,7 +76,7 @@
   }
   /* خط التطبيق (Cairo) بيرسم الصفر العربي-هندي نقطة، فالتواريخ والأوقات بترجع لاتيني
      لحد ما خط القديم (Thmanyah Sans / Tajawal) يبقى هو خط التطبيق. */
-  var DATES_LATIN = true;
+  var DATES_LATIN = false;
   function arabizeDates(s) {
     if (DATES_LATIN) return String(s);
     return String(s).replace(DATE_TIME, function (t) { return arabize(t); });
