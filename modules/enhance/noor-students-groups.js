@@ -77,26 +77,36 @@
     return box;
   }
 
+  function visiblePanel() {
+    var ps = document.querySelectorAll("[role=tabpanel]");
+    for (var i = 0; i < ps.length; i++) {
+      var r = ps[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return ps[i];
+    }
+    return null;
+  }
+
   function run() {
+    var old = document.getElementById("nur-sg");
     if (!onStudentsTab()) {
-      var old = document.getElementById("nur-sg");
       if (old && old.parentNode) old.parentNode.removeChild(old);
       document.body.classList.remove("nur-sg-on");
       return;
     }
-    var table = document.querySelector("main table");
+    var panel = visiblePanel();
+    if (!panel) return;
+    var table = panel.querySelector("table");
     if (!table) return;
-    var host = table.closest(".nur-tscroll") || table.parentElement;
-    var existing = document.getElementById("nur-sg");
     all().then(function (D) {
-      var sig = D.students.length + "|" + D.students.map(function (s) { return s.id; }).join(",");
+      var sig = D.students.length + "|" + D.students.map(function (s) { return s.id + (s.teacher_id || "") + (s.academy_id || ""); }).join(",");
       document.body.classList.add("nur-sg-on");
-      if (existing && existing.getAttribute("data-sig") === sig) return;
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (old && old.getAttribute("data-sig") === sig) return;
+      if (old && old.parentNode) old.parentNode.removeChild(old);
       var box = build(D);
       box.id = "nur-sg";
       box.setAttribute("data-sig", sig);
-      host.parentNode.insertBefore(box, host.nextSibling);
+      var host = table.closest(".nur-tscroll") || table.parentElement;
+      (host.parentElement || panel).insertBefore(box, host.nextSibling);
     }).catch(function () { });
   }
 
