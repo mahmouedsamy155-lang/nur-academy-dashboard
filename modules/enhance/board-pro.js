@@ -27,6 +27,7 @@
     width: 3,
     eraser: false,
     tool: "pen",
+    selVid: null,
     bar: { dock: "left", layout: "2", size: "md", hidden: false },
     grid: true,
     dark: false,
@@ -110,6 +111,7 @@
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
     ".bp-paper{position:absolute;top:12px;left:0;transform-origin:0 0;will-change:transform}",
     ".bp-vids{position:absolute;inset:0;pointer-events:none}",
+    ".bp-vids .bp-vwrap{pointer-events:auto}",
     ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
     ".bp-pdfbar .bp-ic{width:16px;height:16px;color:#ac822a}",
@@ -203,6 +205,12 @@
     ".bp-cert-hdel{width:28px;height:28px;padding:0;color:#b3261e}",
     ".bp-cert-bg{width:48px;height:32px;border-radius:6px;border:1px solid rgba(0,0,0,.18);padding:0}",
     ".bp-cert-bg.on{box-shadow:0 0 0 2px #B78A2E}",
+    ".bp-vwrap{position:absolute;z-index:5;border-radius:8px;overflow:hidden}",
+    ".bp-vwrap.on{outline:2px dashed #2c9cd6;outline-offset:2px;overflow:visible}",
+    ".bp-vhandle{position:absolute;left:-8px;bottom:-8px;width:18px;height:18px;border-radius:5px;background:#2c9cd6;border:2px solid #fff;touch-action:none}",
+    ".bp-grip{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:6px;color:rgba(36,48,36,.55);cursor:grab;touch-action:none}",
+    ".bp-grip:active{cursor:grabbing}",
+    ".bp-grip .bp-ic{width:16px;height:16px}",
     ".bp-grp{display:flex;align-items:center;gap:1px}",
     ".bp-mp3desc{font-size:12.5px;opacity:.75;margin:0 0 8px}",
     ".bp-mp3row{flex-wrap:wrap}",
@@ -360,6 +368,11 @@
     zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/>',
     center: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>',
     fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    select: '<path d="M4 3l7 17 2.5-6.5L20 11z"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    line: '<path d="M5 19 19 5"/>',
+    grip: '<path d="M9 5h.01"/><path d="M9 12h.01"/><path d="M9 19h.01"/><path d="M15 5h.01"/><path d="M15 12h.01"/><path d="M15 19h.01"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
   };
   function ico(name) {
@@ -425,9 +438,40 @@
     var tools = ce("div", "bp-tools");
     el.tools = tools;
 
+    /* زي القديم: مقبض تسحب منه الشريط نفسه وتغيّر مكانه */
+    var grip = ce("span", "bp-grip");
+    grip.setAttribute("role", "button");
+    grip.setAttribute("aria-label", "اسحب لتغيير مكان الأدوات");
+    grip.title = "اسحب لتغيير مكان الأدوات";
+    grip.innerHTML = '<svg class="bp-ic" viewBox="0 0 24 24" aria-hidden="true">' + ICON.grip + '</svg>';
+    grip.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      var r = root.getBoundingClientRect();
+      function mv(e2) {
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = e2.clientX - cx, dy = e2.clientY - cy;
+        grip.dataset.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "bottom" : "top");
+        grip.style.opacity = ".6";
+      }
+      function up() {
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", up);
+        grip.style.opacity = "";
+        var want = grip.dataset.want;
+        if (want && want !== S.bar.dock) {
+          S.bar.dock = want; S.bar.hidden = false; barSave(); applyBar();
+          toast("اتغيّر مكان الأدوات");
+        }
+      }
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", up);
+    });
+    tools.appendChild(grip);
+
     /* أدوات الرسم أولًا — بنفس ترتيب القديم (قلم · ممحاة · دائرة · مستطيل · سهم · نص) */
-    [["pen", "pen", "قلم"], ["eraser", "eraser", "ممحاة"], ["circle", "circle", "دائرة"],
-     ["rect", "rect", "مستطيل"], ["arrow", "arrow", "سهم"], ["text", "text", "نص"]].forEach(function (t) {
+    [["pen", "pen", "قلم"], ["eraser", "eraser", "ممحاة"], ["hand", "hand", "يد (تحريك)"], ["select", "select", "تحديد"],
+     ["line", "line", "خط"], ["arrow", "arrow", "سهم"], ["circle", "circle", "دائرة"],
+     ["rect", "rect", "مستطيل"], ["text", "text", "نص"]].forEach(function (t) {
       var b = ib(t[1], t[2], function () {
         if (t[0] === "eraser") { S.tool = "pen"; S.eraser = true; }
         else { S.tool = t[0]; S.eraser = false; }
@@ -439,6 +483,8 @@
     tools.appendChild(ce("span", "bp-sep"));
     tools.appendChild(ib("undo", "تراجع (Ctrl+Z)", undo));
     tools.appendChild(ib("redo", "إعادة (Ctrl+Y)", redo));
+    tools.appendChild(ib("copy", "نسخ العنصر", copySel));
+    tools.appendChild(ib("trash", "حذف العنصر", delSel, "bp-del"));
     tools.appendChild(ce("span", "bp-sep"));
 
     var addM = menu("plus", "الإضافات", [
@@ -546,6 +592,22 @@
     document.body.appendChild(root);
     bindCanvas();
     bindKeys();
+    if (el.stage) el.stage.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType !== "touch" || S.z <= 1) return;
+      var sx = ev.clientX, sy = ev.clientY, px0 = S.px, py0 = S.py, moved = false;
+      function mv(e2) {
+        var dx = e2.clientX - sx, dy = e2.clientY - sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+        moved = true;
+        S.px = px0 + dx; S.py = py0 + dy; applyZoom();
+      }
+      function up() {
+        window.removeEventListener("pointermove", mv);
+        window.removeEventListener("pointerup", up);
+      }
+      window.addEventListener("pointermove", mv);
+      window.addEventListener("pointerup", up);
+    }, { passive: true });
     if (el.stage) el.stage.addEventListener("wheel", function (ev) {
       ev.preventDefault();
       if (ev.ctrlKey || ev.metaKey) zoomAt(ev.deltaY < 0 ? 1.1 : 1 / 1.1, ev.clientX, ev.clientY);
@@ -774,6 +836,19 @@
       try { c.setPointerCapture(ev.pointerId); } catch (e) {}
       var p = pos(ev);
       if (S.tool === "text") { openText(p); return; }
+      if (S.tool === "select") {
+        S.selVid = null; renderVideos();
+        toast("مفيش عنصر تحت إيدك. دوس على عنصر عشان تحدده.");
+        return;
+      }
+      if (S.tool === "hand") {
+        var hx = ev.clientX, hy = ev.clientY, px0 = S.px, py0 = S.py;
+        function hm(e2) { S.px = px0 + (e2.clientX - hx); S.py = py0 + (e2.clientY - hy); applyZoom(); }
+        function hu() { window.removeEventListener("pointermove", hm); window.removeEventListener("pointerup", hu); }
+        window.addEventListener("pointermove", hm);
+        window.addEventListener("pointerup", hu);
+        return;
+      }
       S.drawing = true;
       pushUndo();
       if (S.tool === "pen" || S.eraser) { last = p; drawSeg(p, p); return; }
@@ -804,7 +879,9 @@
       g.lineCap = "round"; g.lineJoin = "round";
       g.lineWidth = S.width * scale;
       g.strokeStyle = S.color;
-      if (S.tool === "circle") {
+      if (S.tool === "line") {
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      } else if (S.tool === "circle") {
         var cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
         var rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
         g.beginPath(); g.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2); g.stroke();
@@ -1336,19 +1413,89 @@
     el.vids.innerHTML = "";
     var list = S.vids[S.i] || [];
     var cw = el.canvas.clientWidth || 1, chh = el.canvas.clientHeight || 1;
+    var selecting = S.tool === "select";
     list.forEach(function (v) {
+      var wrap = ce("div", "bp-vwrap" + (S.selVid === v.id ? " on" : ""));
+      wrap.style.left = (v.x / 1200 * cw) + "px";
+      wrap.style.top = (v.y / PH * chh) + "px";
+      wrap.style.width = (v.w / 1200 * cw) + "px";
+      wrap.style.height = (v.h / PH * chh) + "px";
       var vid = document.createElement("video");
-      vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+      vid.controls = selecting ? false : true;
+      vid.playsInline = true; vid.preload = "metadata";
       vGet(v.id, function (blob) {
         if (!blob) return;
         vid.src = URL.createObjectURL(blob);
       });
-      vid.style.left = (v.x / 1200 * cw) + "px";
-      vid.style.top = (v.y / PH * chh) + "px";
-      vid.style.width = (v.w / 1200 * cw) + "px";
-      vid.style.height = (v.h / PH * chh) + "px";
-      el.vids.appendChild(vid);
+      vid.style.width = "100%"; vid.style.height = "100%";
+      if (selecting) vid.style.pointerEvents = "none";
+      wrap.appendChild(vid);
+      if (selecting) {
+        wrap.addEventListener("pointerdown", function (ev) {
+          ev.stopPropagation();
+          S.selVid = v.id;
+          renderVideos();
+          var sx = ev.clientX, sy = ev.clientY, ox = v.x, oy = v.y;
+          function mv(e2) {
+            v.x = ox + (e2.clientX - sx) * (1200 / cw);
+            v.y = oy + (e2.clientY - sy) * (PH / chh);
+            wrap.style.left = (v.x / 1200 * cw) + "px";
+            wrap.style.top = (v.y / PH * chh) + "px";
+          }
+          function up() { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); autosave(); }
+          window.addEventListener("pointermove", mv);
+          window.addEventListener("pointerup", up);
+        });
+        if (S.selVid === v.id) {
+          var hd = ce("div", "bp-vhandle");
+          hd.title = "تغيير الحجم";
+          hd.addEventListener("pointerdown", function (ev) {
+            ev.stopPropagation();
+            var sx = ev.clientX, sy = ev.clientY, ow = v.w, oh = v.h;
+            function mv(e2) {
+              v.w = Math.max(80, ow + (e2.clientX - sx) * (1200 / cw));
+              v.h = Math.max(60, oh + (e2.clientY - sy) * (PH / chh));
+              wrap.style.width = (v.w / 1200 * cw) + "px";
+              wrap.style.height = (v.h / PH * chh) + "px";
+            }
+            function up() { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); autosave(); }
+            window.addEventListener("pointermove", mv);
+            window.addEventListener("pointerup", up);
+          });
+          wrap.appendChild(hd);
+        }
+      }
+      el.vids.appendChild(wrap);
     });
+  }
+  function selVidObj() {
+    var list = S.vids[S.i] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === S.selVid) return list[i];
+    return null;
+  }
+  function copySel() {
+    var v = selVidObj();
+    if (!v) { toast("اختار عنصر الأول (فعّل «تحديد» ودوس عليه)."); return; }
+    var c = { id: v.id, x: v.x + 40, y: v.y + 40, w: v.w, h: v.h };
+    var nid = "v" + Date.now();
+    vGet(v.id, function (blob) {
+      if (blob) vPut(nid, blob, function () { c.id = nid; finishCopy(); });
+      else finishCopy();
+    });
+    function finishCopy() {
+      S.vids[S.i].push(c);
+      S.selVid = c.id;
+      renderVideos(); autosave();
+      toast("تم نسخ العنصر");
+    }
+  }
+  function delSel() {
+    var v = selVidObj();
+    if (!v) { toast("اختار عنصر الأول (فعّل «تحديد» ودوس عليه)."); return; }
+    S.vids[S.i] = (S.vids[S.i] || []).filter(function (x) { return x.id !== v.id; });
+    S.selVid = null;
+    renderVideos(); autosave();
+    toast("تم حذف العنصر");
   }
   function insertVideo() {
     var inp = ce("input");
