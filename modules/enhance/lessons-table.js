@@ -107,6 +107,15 @@
     "#nur-lessons .lt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}","@media(min-width:720px){#nur-lessons .lt-bar{flex-wrap:nowrap}}",
     "#nur-lessons select,#nur-lessons .lt-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12px;padding:8px 10px;min-height:38px;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
     "#nur-lessons .lt-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
+    "#nur-lessons .lt-acts{display:flex;align-items:center;gap:6px;margin:0 0 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}",
+    "#nur-lessons .lt-acts::-webkit-scrollbar{display:none}",
+    "#nur-lessons .lt-acts .lt-btn{flex:none}",
+    "#nur-lessons .lt-acts .lt-ico2{width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:0!important;gap:0!important;flex:none}",
+    "#nur-lessons .lt-acts .lt-ico2 svg{width:17px;height:17px}",
+    "#nur-lessons .lt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
+    "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table td:nth-child(8){position:sticky;left:0;z-index:8;background:#fffdf8;min-width:126px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
+    "#nur-lessons .lt-card table th:nth-child(4),#nur-lessons .lt-card table td:nth-child(4){position:sticky;left:var(--nur-att-w,132px);z-index:7;background:#fffdf8;min-width:112px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
+    "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table th:nth-child(4){background:#faf6ec!important;z-index:12!important;color:#6b6252!important}",
     "#nur-lessons .lt-seg{display:inline-flex;border:1px solid #e2d7bd;border-radius:10px;overflow:hidden;background:#fff}",
     "#nur-lessons .lt-seg button{border:0;background:transparent;font-family:inherit;font-size:12px;padding:8px 10px;min-height:38px;cursor:pointer;color:#5c5340;white-space:nowrap}",
     "#nur-lessons .lt-seg button.on{background:#f7f1e3;color:#7a5c14;font-weight:700}",
@@ -122,7 +131,7 @@
     "#nur-lessons .lt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}",
     "#nur-lessons .lt-title{font-size:18px;font-weight:700;color:#2b2419;margin:0}",
     "#nur-lessons .lt-att{display:flex;align-items:center;gap:4px}",
-    "#nur-lessons .lt-attb{width:27px;height:27px;border-radius:999px;border:1px solid #e2d7bd;background:#fff;color:#8a7a55;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}",
+    "#nur-lessons .lt-attb{width:27px!important;min-width:27px!important;max-width:27px!important;height:27px!important;min-height:27px!important;max-height:27px!important;border-radius:999px;border:1px solid #e2d7bd;background:#fff;color:#8a7a55;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}",
     "#nur-lessons .lt-attb svg{width:14px;height:14px}",
     "#nur-lessons .lt-attb.on{background:#c9a227;border-color:#c9a227;color:#fff}",
     "#nur-lessons .lt-attb.ok.on{background:#2f7d5b;border-color:#2f7d5b}",
@@ -145,6 +154,9 @@
     ".nur-lmo-t{margin:0;font-size:16px;font-weight:700;color:#2b2419}",
     ".nur-lmo-b{margin:10px 0 0;font-size:13px;line-height:1.8;color:#5d5546}",
     ".nur-lmo-f{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}",
+    "#nur-lessons .lt-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}",
+    "#nur-lessons .lt-f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6b6252;min-width:0}",
+    "#nur-lessons .lt-f input,#nur-lessons .lt-f select{height:36px;border:1px solid #e2d7bd;border-radius:9px;padding:0 8px;font-family:inherit;font-size:13px;background:#fff;color:#2b2419;min-width:0;width:100%}",
     ".nur-lb{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;padding:9px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;min-height:40px}",
     ".nur-lb.dan{background:#9b2c2c;border-color:#9b2c2c;color:#fff}",
     ".nur-lb:disabled{opacity:.6;cursor:default}",
@@ -164,6 +176,9 @@
     xmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
     cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-.9-1.7-1.5-3-1.5-1.9 0-3 .9-3 2s1.1 1.7 3 2 3 .9 3 2-1.1 2-3 2c-1.3 0-2.4-.6-3-1.5"/><path d="M12 6v12"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>',
     calX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m17 22 5-5"/><path d="m17 17 5 5"/></svg>'
   };
 
@@ -171,6 +186,105 @@
     var t = ce("div", "nur-ltoast", msg);
     document.body.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+  }
+
+  /* تعديل الحصة: بنسأل الأول «هذه الحصة فقط» ولا «هذه والحصص القادمة»، وبعدها فورم صغير بيحفظ في السجل.
+     مفيش تحويل للتقويم زي الأول. */
+  function askEditScope(l) {
+    var repeating = !!(l.series_id || (l.repeat && l.repeat !== "none"));
+    if (!repeating) { openEditForm(l, false); return; }
+    var p = ce("div", "nur-lmo-p"), ov = ce("div", "nur-lmo");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.appendChild(p); document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    p.appendChild(ce("p", "nur-lmo-t", "تعديل حصة متكررة"));
+    p.appendChild(ce("p", "nur-lmo-b", "الحصة دي جزء من سلسلة. تحب تعدّل إيه؟"));
+    var f = ce("div", "nur-lmo-f");
+    var one = ce("button", "nur-lb pri", "هذه الحصة فقط");
+    var all = ce("button", "nur-lb", "هذه والحصص القادمة");
+    var no = ce("button", "nur-lb", "إلغاء");
+    f.appendChild(one); f.appendChild(all); f.appendChild(no); p.appendChild(f);
+    no.onclick = close;
+    one.onclick = function () { close(); openEditForm(l, false); };
+    all.onclick = function () { close(); openEditForm(l, true); };
+  }
+
+  function openEditForm(l, applyAll) {
+    var p = ce("div", "nur-lmo-p"), ov = ce("div", "nur-lmo");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.appendChild(p); document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    p.appendChild(ce("p", "nur-lmo-t", "تعديل الحصة" + (applyAll ? " والحصص القادمة" : "")));
+    var form = ce("div", "lt-form");
+    function field(label, el) {
+      var w = ce("label", "lt-f");
+      w.appendChild(ce("span", null, label));
+      w.appendChild(el);
+      form.appendChild(w);
+      return el;
+    }
+    var d = document.createElement("input"); d.type = "date"; d.value = String(l.date || "").slice(0, 10);
+    var t = document.createElement("input"); t.type = "time"; t.value = String(l.start_time || "").slice(0, 5);
+    var du = document.createElement("input"); du.type = "number"; du.min = "5"; du.step = "5"; du.value = Number(l.duration_min) || 60;
+    var pr = document.createElement("input"); pr.type = "number"; pr.min = "0"; pr.step = "0.5"; pr.value = Number(l.price) || 0;
+    var at = document.createElement("select");
+    [["present", "حاضر"], ["unpaid_absent", "غائب"], ["paid_absent", "غياب باجر"], ["waiting", "انتظار"], ["", "غير مسجل"]].forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      if ((l.attendance || "") === o[0]) op.selected = true;
+      at.appendChild(op);
+    });
+    field("التاريخ", d); field("بداية الحصة", t); field("المدة (دقيقة)", du); field("الحضور", at); field("القيمة", pr);
+    p.appendChild(form);
+    var f = ce("div", "nur-lmo-f");
+    var save = ce("button", "nur-lb pri", "حفظ");
+    var no = ce("button", "nur-lb", "إلغاء");
+    f.appendChild(save); f.appendChild(no); p.appendChild(f);
+    no.onclick = close;
+    save.onclick = function () {
+      save.disabled = true;
+      saveEdit(l, {
+        date: d.value, start_time: t.value,
+        duration_min: Number(du.value) || 0, price: Number(pr.value) || 0,
+        attendance: at.value
+      }, applyAll).then(function () {
+        close();
+        load().then(render).catch(function () { });
+      }).catch(function () { save.disabled = false; ltoast("تعذّر الحفظ"); });
+    };
+  }
+
+  function saveEdit(l, patch, applyAll) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction("rows", "readwrite");
+        var st = tx.objectStore("rows");
+        if (applyAll && l.series_id) {
+          var q = st.getAll();
+          q.onsuccess = function () {
+            (q.result || []).forEach(function (row) {
+              if (row.table === "lessons" && row.value && row.value.series_id === l.series_id &&
+                  String(row.value.date || "") >= String(l.date || "")) {
+                var v = row.value;
+                v.start_time = patch.start_time;
+                v.duration_min = patch.duration_min;
+                v.price = patch.price;
+                st.put({ key: row.key, table: "lessons", value: v });
+              }
+            });
+            tx.oncomplete = function () { res(true); };
+          };
+        } else {
+          l.date = patch.date;
+          l.start_time = patch.start_time;
+          l.duration_min = patch.duration_min;
+          l.price = patch.price;
+          l.attendance = patch.attendance;
+          st.put({ key: "lessons:" + l.id, table: "lessons", value: l });
+          tx.oncomplete = function () { res(true); };
+        }
+      });
+    });
   }
 
   function openEditor() {
@@ -325,14 +439,15 @@
     hd.appendChild(ce("h3", "lt-title", "الحصص (" + num((S.lessons || []).length) + ")"));
     root.appendChild(hd);
 
-    var bar = ce("div", "lt-bar");
+    var acts = ce("div", "lt-acts");
+    var filters = ce("div", "lt-filters");
     var seg = ce("div", "lt-seg");
     [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["custom", "فترة مخصصة"]].forEach(function (p) {
       var b = ce("button", S.period === p[0] ? "on" : null, p[1]);
       b.onclick = function () { S.period = p[0]; render(); };
       seg.appendChild(b);
     });
-    bar.appendChild(seg);
+    filters.appendChild(seg);
 
     if (S.period === "custom") {
       var fw = ce("span"); fw.style.cssText = "display:inline-flex;gap:4px;align-items:center";
@@ -341,7 +456,7 @@
       f1.onchange = function () { S.from = f1.value; render(); };
       f2.onchange = function () { S.to = f2.value; render(); };
       fw.appendChild(f1); fw.appendChild(f2);
-      bar.appendChild(fw);
+      filters.appendChild(fw);
     }
 
     var ac = ce("select");
@@ -349,7 +464,7 @@
     (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; ac.appendChild(o); });
     ac.value = S.academy;
     ac.onchange = function () { S.academy = ac.value; render(); };
-    bar.appendChild(ac);
+    filters.appendChild(ac);
 
     var ts = ce("select");
     ts.appendChild(ce("option", null, "كل المعلمين"));
@@ -359,7 +474,7 @@
     });
     ts.value = S.teacher;
     ts.onchange = function () { S.teacher = ts.value; render(); };
-    bar.appendChild(ts);
+    filters.appendChild(ts);
 
     var ss = ce("select");
     ss.appendChild(ce("option", null, "كل الطلاب"));
@@ -369,7 +484,7 @@
     });
     ss.value = S.student;
     ss.onchange = function () { S.student = ss.value; render(); };
-    bar.appendChild(ss);
+    filters.appendChild(ss);
 
 
     var add = ce("button", "lt-btn pri", "حصة جديدة");
@@ -378,23 +493,30 @@
       else if (origAdd && origAdd.isConnected) origAdd.click();
       else location.hash = "#/calendar";
     };
-    bar.appendChild(add);
+    acts.appendChild(add);
 
-    var saveImg = ce("button", "lt-btn", "حفظ الصورة");
+    var saveImg = ce("button", "lt-btn lt-ico2", "");
+    saveImg.innerHTML = ICON.save;
+    saveImg.title = "حفظ الصورة"; saveImg.setAttribute("aria-label", "حفظ الصورة");
     saveImg.onclick = function () { saveReportImage(); };
-    bar.appendChild(saveImg);
+    acts.appendChild(saveImg);
 
-    var shareImg = ce("button", "lt-btn", "مشاركة الصورة عبر واتساب");
+    var shareImg = ce("button", "lt-btn lt-ico2", "");
+    shareImg.innerHTML = ICON.share;
+    shareImg.title = "مشاركة الصورة"; shareImg.setAttribute("aria-label", "مشاركة الصورة");
     shareImg.onclick = function () { shareReportImage(); };
-    bar.appendChild(shareImg);
+    acts.appendChild(shareImg);
 
-    var rep = ce("button", "lt-btn", "تقارير الحصص");
+    var rep = ce("button", "lt-btn lt-ico2", "");
+    rep.innerHTML = ICON.chart;
+    rep.title = "تقارير الحصص"; rep.setAttribute("aria-label", "تقارير الحصص");
     rep.onclick = function () {
       if (window.nurOpenLessonReports) { window.nurOpenLessonReports({ academy: S.acadMode ? (S.academy || "") : "" }); return; }
       location.hash = "#/tools/reports";
     };
-    bar.appendChild(rep);
-    root.appendChild(bar);
+    acts.appendChild(rep);
+    root.appendChild(acts);
+    root.appendChild(filters);
 
     var rows = S.lessons.filter(function (l) {
       return inPeriod(l) && (!S.teacher || l.teacher_id === S.teacher) && (!S.student || l.student_id === S.student)
@@ -448,7 +570,7 @@
         var act = ce("div"); act.style.cssText = "display:flex;align-items:center;gap:4px";
         var ed = ce("button", "lt-ico"); ed.innerHTML = ICON.pen;
         ed.title = "تعديل"; ed.setAttribute("aria-label", "تعديل");
-        ed.onclick = function () { openEditor(); };
+        ed.onclick = function () { askEditScope(l); };
         act.appendChild(ed);
         var repeating = l.repeat && l.repeat !== "none";
         if (repeating) {
@@ -469,6 +591,12 @@
       card.appendChild(sc);
     }
     root.appendChild(card);
+    /* عمود الحضور مثبّت على الشمال، وعمود الاسم بيلزق جنبه بالعرض الحقيقي */
+    try {
+      var tEl = card.querySelector("table");
+      var aTd = card.querySelector("tbody tr td:nth-child(8)");
+      if (tEl && aTd) tEl.style.setProperty("--nur-att-w", Math.round(aTd.getBoundingClientRect().width) + "px");
+    } catch (e) { }
 
     // القديم: شريط تحت الجدول — إجمالي عدد الحصص · إجمالي الدقائق · إجمالي الوقت
     var totalMin = rows.reduce(function (a, l) { return a + (Number(l.duration_min) || 0); }, 0);
