@@ -49,31 +49,11 @@
       return new Promise(function (res, rej) {
         var t = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
         t.onsuccess = function () {
-          var g = {};
+          var out = [];
           (t.result || []).forEach(function (row) {
-            if (row && row.table && row.value) (g[row.table] = g[row.table] || []).push(row.value);
+            if (row && row.table === "students" && row.value) out.push(row.value);
           });
-          var students = g.students || [];
-          var lessons = g.lessons || [], teachers = g.teachers || [], academies = g.academies || [], tasmi = g.tasmi || [];
-          var nameIn = function (arr, id) {
-            for (var i = 0; i < arr.length; i++) if (String(arr[i].id) === String(id)) return arr[i].name || "";
-            return "";
-          };
-          students.forEach(function (st) {
-            var mine = lessons.filter(function (l) { return String(l.student_id) === String(st.id); });
-            mine.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
-            var last = mine[0];
-            st.lessons_count = String(mine.length);
-            st.academy_name = st.academy_name || (st.academy_id ? nameIn(academies, st.academy_id) : "");
-            if (!st.teacher_name && last) st.teacher_name = nameIn(teachers, last.teacher_id);
-            if (!st.time && last) { st.time = last.start_time || ""; st.date = last.date || ""; }
-            if (!st.score) {
-              var my = tasmi.filter(function (x) { return String(x.student_id) === String(st.id); });
-              my.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
-              if (my[0]) st.score = String(my[0].score == null ? "" : my[0].score);
-            }
-          });
-          res(students);
+          res(out);
         };
         t.onerror = function () { rej(t.error); };
       });
@@ -93,21 +73,17 @@
   function fill(body, s) {
     var map = {
       "اسم الطالب": s.name || s.student_name || "الطالب",
-      "اسم المعلم": s.teacher_name || "",
-      "الأكاديمية": String(s.academy_name || s.academy || "").replace(/^أكاديمية\s+/, ""),
+      "اسم المعلم": s.teacher_name || "المعلم",
+      "الأكاديمية": s.academy_name || s.academy || "الأكاديمية",
       "الوقت": s.time || "",
       "التاريخ": s.date || "",
       "الدرجة": s.score || "",
       "عدد الحصص": s.lessons_count || ""
     };
-    var b = String(body);
-    if (!map["الوقت"]) b = b.replace(/الساعة\s*\{\{الوقت\}\}/g, "").replace(/\{\{الوقت\}\}/g, "");
-    if (!map["اسم المعلم"]) b = b.replace(/مع\s*\{\{اسم المعلم\}\}/g, "").replace(/\{\{اسم المعلم\}\}/g, "");
-    if (!map["الأكاديمية"]) b = b.replace(/أكاديمية\s*\{\{الأكاديمية\}\}/g, "").replace(/\{\{الأكاديمية\}\}/g, "");
-    return b.replace(/\{\{([^}]+)\}\}/g, function (m, k) {
+    return String(body).replace(/\{\{([^}]+)\}\}/g, function (m, k) {
       var key = String(k).trim();
       return map[key] != null && map[key] !== "" ? map[key] : "";
-    }).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").replace(/ +([.،])/g, "$1");
+    }).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
   }
 
   var CSS = [
@@ -146,6 +122,8 @@
     document.body.appendChild(wrap);
     el.wrap = wrap;
     setInterval(function () { el.fab.classList.toggle("on", onWaPage()); }, 900);
+
+    window.addEventListener("hashchange", function () { if (el.wrap) el.wrap.classList.remove("on"); });
   }
 
   function open() {
