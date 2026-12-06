@@ -9,7 +9,8 @@
   var CSS = [
     ".home-page .nur-ico-add{font-size:0!important;padding:0!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}",
     ".home-page .nur-ico-add svg{width:17px!important;height:17px!important}",
-    ".home-page .nur-hd-act>button{height:34px!important;min-height:34px!important}"
+    ".home-page .nur-hd-act>button{height:34px!important;min-height:34px!important}",
+    ".home-page .nur-ic2{height:34px!important;min-height:34px!important;width:34px!important;min-width:34px!important}"
   ].join("\n");
 
   function css() {
