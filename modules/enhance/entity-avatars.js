@@ -115,7 +115,7 @@
       for (var i = 1; i <= fam2.n; i++) {
         var path = "assets/avatars/av-" + fam2.id + "-" + i + ".jpg";
         var im = ce("img");
-        im.src = path; im.alt = fam2.l; im.loading = "lazy";
+        im.src = path; im.alt = fam2.l; im.loading = "eager";
         im.onclick = function (src) {
           return function () {
             S.avatar = src;
