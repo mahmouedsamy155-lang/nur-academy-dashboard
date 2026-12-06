@@ -310,7 +310,11 @@
     if (root && root.parentNode === pn) return;
     restore();
     injectCSS();
+    var tl = pn.querySelector('[role="tablist"]');
+    var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
     Array.prototype.slice.call(pn.children).forEach(function (ch) {
+      if (keep && (ch === keep || ch.contains(keep))) return;
+      if (getComputedStyle(ch).display === "none") return;
       hidden.push({ el: ch, disp: ch.style.display });
       ch.style.display = "none";
     });
