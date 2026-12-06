@@ -156,7 +156,6 @@
     ,"#nur-students table th,#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 10px!important;white-space:nowrap;border-bottom:1px solid #eee3ca;height:auto!important}",
     "#nur-students table td,#nur-students td{padding:9px 10px!important;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-students tr:last-child td{border-bottom:0}"
-    ,"#nur-students th:first-child,#nur-students td:first-child{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-8px 0 10px -10px rgba(43,36,25,.55)}"
     ,"#nur-students table th:first-child{background:#fdfbf5!important;z-index:3}"
     ,"#nur-students table td:first-child{background:#fff!important}",
     "#nur-students th::before,#nur-students td::before{content:none!important;display:none!important}","#nur-students .st-name{font-weight:700;color:#2b2419}","#nur-students .st-tools{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;width:100%;min-width:0}"
