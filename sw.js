@@ -1,4 +1,4 @@
-const CACHE = "nur-v171";
+const CACHE = "nur-v175";
 const CORE = [
   "./",
   "./index.html",
@@ -36,6 +36,8 @@ const CORE = [
   "./modules/enhance/games-art.js",
   "./modules/enhance/fab-inline.js",
   "./modules/enhance/dates-ar.js",
+  "./modules/fonts/zero.woff2",
+  "./modules/enhance/digits-ar.js",
 ];
 
 self.addEventListener("install", (event) => {

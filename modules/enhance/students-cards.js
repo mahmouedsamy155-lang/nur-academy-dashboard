@@ -28,7 +28,7 @@
   ].join("");
 
   function wa(p) {
-    var d = String(p || "").replace(/\D/g, "");
+    var d = String(p || "").replace(/[٠-٩]/g, function (x) { return "٠١٢٣٤٥٦٧٨٩".indexOf(x); }).replace(/\D/g, "");
     if (d.length < 8) return null;
     if (/^01\d{9}$/.test(d)) return "https://wa.me/20" + d.slice(1);
     if (/^1\d{9}$/.test(d)) return "https://wa.me/20" + d;

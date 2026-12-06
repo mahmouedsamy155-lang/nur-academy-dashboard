@@ -8,13 +8,14 @@
   function ar(s) { return String(s).replace(/[0-9]/g, function (c) { return D[+c]; }); }
   var css = document.createElement("style");
   css.textContent =
-    "input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{color:transparent!important}" +
+    "input[type=number]{color:transparent!important;caret-color:var(--foreground,#1f1a10)}input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{color:transparent!important}" +
     "input[type=date]::-webkit-datetime-edit-fields-wrapper,input[type=time]::-webkit-datetime-edit-fields-wrapper{color:transparent!important}" +
-    ".nur-dl{position:absolute;display:flex;align-items:center;pointer-events:none;padding-inline:48px 14px;font:inherit;color:var(--foreground,#1f1a10);white-space:nowrap;overflow:hidden;z-index:1}" +
+    ".nur-dl{position:absolute;display:flex;align-items:center;pointer-events:none;padding-inline:14px;font:inherit;color:var(--foreground,#1f1a10);white-space:nowrap;overflow:hidden;z-index:1}" +
     ".nur-dl.ph{color:var(--muted-foreground,#625c4e)}";
   document.head.appendChild(css);
   function fmt(inp) {
     var v = inp.value;
+    if (inp.type === "number") return v ? ar(v) : "";
     if (!v) return inp.type === "date" ? "يوم / شهر / سنة" : "--:--";
     if (inp.type === "date") { var p = v.split("-"); return p.length === 3 ? ar(p[2] + "/" + p[1] + "/" + p[0]) : v; }
     var t = v.split(":"), h = +t[0], ap = h < 12 ? "ص" : "م"; h = h % 12 || 12;
@@ -30,15 +31,15 @@
     }
     var txt = fmt(inp);
     if (sp.textContent !== txt) sp.textContent = txt;
-    sp.classList.toggle("ph", !inp.value);
+    sp.classList.toggle("ph", !inp.value);sp.style.paddingInline=(inp.type==="number"?"14px":"48px 14px");
     sp.style.left = inp.offsetLeft + "px"; sp.style.top = inp.offsetTop + "px";
     sp.style.width = inp.offsetWidth + "px"; sp.style.height = inp.offsetHeight + "px";
     sp.style.display = inp.offsetWidth ? "flex" : "none";
   }
   function run() {
-    var l = document.querySelectorAll("input[type=date],input[type=time]");
+    var l = document.querySelectorAll("input[type=date],input[type=time],input[type=number]");
     for (var i = 0; i < l.length; i++) sync(l[i]);
   }
-  ["input", "change"].forEach(function (e) { document.addEventListener(e, function (ev) { var t = ev.target; if (t && t.tagName === "INPUT" && (t.type === "date" || t.type === "time")) sync(t); }, true); });
+  ["input", "change"].forEach(function (e) { document.addEventListener(e, function (ev) { var t = ev.target; if (t && t.tagName === "INPUT" && (t.type === "date" || t.type === "time" || t.type === "number")) sync(t); }, true); });
   setInterval(run, 400);
 })();
