@@ -691,7 +691,7 @@
   }
 
   function restore() {
-    hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = h.disp; });
+    hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = (h.disp === "none" ? "" : h.disp); });
     hidden = [];
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
@@ -730,6 +730,7 @@
       var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
       Array.prototype.slice.call(pn.children).forEach(function (ch) {
         if (keep && (ch === keep || ch.contains(keep))) return;
+        if (getComputedStyle(ch).display === "none") return;
         hidden.push({ el: ch, disp: ch.style.display });
         ch.style.display = "none";
       });
