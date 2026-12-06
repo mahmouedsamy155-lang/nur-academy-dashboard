@@ -111,6 +111,10 @@
     ".bp-ib.accent{background:rgba(183,138,46,.16);color:#8a6d2f}",
     ".bp-ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}",
     ".bp-dot{width:28px;height:28px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:8px}",
+    ".bp-overlay .bp-tools .bp-ib{width:30px;height:30px;min-width:30px;min-height:30px;max-width:30px;max-height:30px;border-radius:6px}",
+    ".bp-overlay .bp-tools .bp-ic{width:16px;height:16px}",
+    ".bp-overlay .bp-tools .bp-dot{width:26px;height:26px;min-width:26px;min-height:26px;max-width:26px;max-height:26px;border-radius:7px}",
+    ".bp-overlay .bp-tools .bp-sw{width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;max-height:20px;border-width:1.5px}",
     ".bp-dot i{display:block;border-radius:999px;background:currentColor}",
     ".bp-dot.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E;color:#243024}",
     ".bp-overlay.dark .bp-dot.on{color:#e8efe8}",
@@ -152,11 +156,11 @@
     ".bp-overlay[data-dock='top'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='bottom'][data-layout='grid'] .bp-tools{flex-wrap:wrap!important;overflow:visible!important}",
     ".bp-overlay[data-size='sm'] .bp-tools .bp-sw{width:20px;height:20px}",
     ".bp-overlay[data-dock='float'] .bp-tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:80;max-width:calc(100vw - 20px);border:1px solid rgba(0,0,0,.12);border-radius:14px;box-shadow:0 14px 34px -14px rgba(0,0,0,.45);padding:8px}",
-    ".bp-overlay[data-dock='left'] .bp-tools,.bp-overlay[data-dock='right'] .bp-tools{position:absolute;top:52px;bottom:52px;z-index:20;display:grid;grid-auto-rows:min-content;align-content:start;justify-content:center;gap:4px;padding:6px;overflow-y:auto;border-radius:14px;box-shadow:0 10px 26px -14px rgba(0,0,0,.4);background:#fff}",
+    ".bp-overlay[data-dock='left'] .bp-tools,.bp-overlay[data-dock='right'] .bp-tools{position:absolute;top:52px;bottom:52px;z-index:20;display:grid;grid-auto-rows:min-content;align-content:start;justify-content:center;gap:3px;padding:5px;overflow-y:auto;border-radius:12px;box-shadow:0 10px 26px -14px rgba(0,0,0,.4);background:#fff}",
     ".bp-overlay.dark[data-dock='left'] .bp-tools,.bp-overlay.dark[data-dock='right'] .bp-tools{background:#1b231c}",
-    ".bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:32px}",
-    ".bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,32px)}",
-    ".bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,32px)}",
+    ".bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:30px}",
+    ".bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,30px)}",
+    ".bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,30px)}",
     ".bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,minmax(0,1fr))}",
     ".bp-overlay[data-dock='left'] .bp-menu>div{inset-inline-start:auto;left:calc(100% + 6px);top:0}",
     ".bp-overlay[data-dock='right'] .bp-menu>div{inset-inline-start:auto;right:calc(100% + 6px);top:0}",
@@ -536,7 +540,7 @@
       b.title = "حجم " + w;
       b.setAttribute("aria-label", "حجم " + w);
       var dot = ce("i");
-      var d = Math.min(18, w + 2);
+      var d = Math.min(13, w + 2);
       dot.style.width = d + "px"; dot.style.height = d + "px";
       b.appendChild(dot);
       b.onclick = function () { S.width = w; S.eraser = false; sync(); };
