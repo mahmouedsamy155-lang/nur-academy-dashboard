@@ -724,7 +724,12 @@
       root = ce("div"); root.id = "nur-lessons";
       host.appendChild(root);
     } else {
+      /* مهم: شريط التابات بتاع التطبيق لازم يفضل ظاهر وشغّال، وإلا أي تاب تاني بيبقى مش قابل للوصول.
+         بنخفي كارت المحتوى بس (اللي تحت الشريط) ونسيب الشريط. */
+      var tl = pn.querySelector('[role="tablist"]');
+      var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
       Array.prototype.slice.call(pn.children).forEach(function (ch) {
+        if (keep && (ch === keep || ch.contains(keep))) return;
         hidden.push({ el: ch, disp: ch.style.display });
         ch.style.display = "none";
       });
