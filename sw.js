@@ -1,4 +1,5 @@
-const CACHE = "nur-v383";
+const CACHE = "nur-v384";
+const PAGES = "nur-mushaf-pages-v1";
 const CORE = [
   "./",
   "./index.html",
@@ -132,10 +133,28 @@ async function staleWhileRevalidate(request) {
   return new Response("", { status: 504 });
 }
 
+/* صور صفحات المصحف من jsDelivr: بتتحفظ أول ما تفتح، وتفضل شغالة بدون نت بعدها */
+async function pageFirst(request) {
+  const cache = await caches.open(PAGES);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const res = await fetch(request);
+    if (res && (res.ok || res.type === "opaque")) cache.put(request, res.clone());
+    return res;
+  } catch (e) {
+    return new Response("", { status: 504 });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.hostname === "cdn.jsdelivr.net" && url.pathname.indexOf("madina_images") > -1) {
+    event.respondWith(pageFirst(req));
+    return;
+  }
   if (url.origin !== location.origin) return;
 
   if (req.mode === "navigate") {
