@@ -113,6 +113,8 @@
     "#nur-lessons .lt-acts .lt-ico2{width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:0!important;gap:0!important;flex:none}",
     "#nur-lessons .lt-acts .lt-ico2 svg{width:17px;height:17px}",
     "#nur-lessons .lt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}",
+    "#nur-lessons .lt-fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}",
+    "#nur-lessons .lt-fsel select{width:100%;min-width:0;height:36px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;font-family:inherit;font-size:11.5px;color:#2b2419;padding:0 6px}",
     "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table td:nth-child(8){position:sticky;left:0;z-index:8;background:#fffdf8;min-width:126px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
     "#nur-lessons .lt-card table th:nth-child(4),#nur-lessons .lt-card table td:nth-child(4){position:sticky;left:var(--nur-att-w,132px);z-index:7;background:#fffdf8;min-width:112px;white-space:nowrap;box-shadow:-8px 0 12px -10px rgba(0,0,0,.45)}",
     "#nur-lessons .lt-card table th:nth-child(8),#nur-lessons .lt-card table th:nth-child(4){background:#faf6ec!important;z-index:12!important;color:#6b6252!important}",
@@ -160,7 +162,18 @@
     ".nur-lb{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;padding:9px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;min-height:40px}",
     ".nur-lb.dan{background:#9b2c2c;border-color:#9b2c2c;color:#fff}",
     ".nur-lb:disabled{opacity:.6;cursor:default}",
-    ".nur-ltoast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #e3c158;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:100000;direction:rtl;font-family:Cairo,system-ui,sans-serif}"
+    ".nur-ltoast{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);left:50%;transform:translateX(-50%);background:#fffdf8;border:1px solid #e3c158;color:#2b2419;border-radius:12px;padding:10px 16px;font-size:12.5px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);z-index:100000;direction:rtl;font-family:Cairo,system-ui,sans-serif}",
+    "@media(max-width:520px){",
+    "  #nur-lessons .lt-card table th:nth-child(1),#nur-lessons .lt-card table td:nth-child(1){display:none!important}",
+    "  #nur-lessons .lt-card table th:nth-child(3),#nur-lessons .lt-card table td:nth-child(3){display:none!important}",
+    "  #nur-lessons .lt-att{gap:3px!important}",
+    "  #nur-lessons .lt-card table td:nth-child(8),#nur-lessons .lt-card table th:nth-child(8){width:112px!important;max-width:112px!important;min-width:112px!important}",
+    "  #nur-lessons .lt-card table th,#nur-lessons .lt-card table td{padding-left:6px!important;padding-right:6px!important}",
+    "  #nur-lessons .lt-attb{width:22px!important;min-width:22px!important;max-width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important}",
+    "  #nur-lessons .lt-attb svg{width:12px!important;height:12px!important}",
+
+    "  #nur-lessons .lt-card table td:nth-child(4),#nur-lessons .lt-card table th:nth-child(4){min-width:100px!important;max-width:130px!important}",
+    "}",
   ].join("");
 
   function injectCSS() {
@@ -459,12 +472,13 @@
       filters.appendChild(fw);
     }
 
+    var fsel = ce("div", "lt-fsel");
     var ac = ce("select");
     ac.appendChild(ce("option", null, "كل الأكاديميات")); ac.firstChild.value = "";
     (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; ac.appendChild(o); });
     ac.value = S.academy;
     ac.onchange = function () { S.academy = ac.value; render(); };
-    filters.appendChild(ac);
+    fsel.appendChild(ac);
 
     var ts = ce("select");
     ts.appendChild(ce("option", null, "كل المعلمين"));
@@ -474,7 +488,7 @@
     });
     ts.value = S.teacher;
     ts.onchange = function () { S.teacher = ts.value; render(); };
-    filters.appendChild(ts);
+    fsel.appendChild(ts);
 
     var ss = ce("select");
     ss.appendChild(ce("option", null, "كل الطلاب"));
@@ -484,7 +498,8 @@
     });
     ss.value = S.student;
     ss.onchange = function () { S.student = ss.value; render(); };
-    filters.appendChild(ss);
+    fsel.appendChild(ss);
+    filters.appendChild(fsel);
 
 
     var add = ce("button", "lt-btn pri", "حصة جديدة");
