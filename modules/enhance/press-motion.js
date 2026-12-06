@@ -21,6 +21,10 @@
     "    transform: scale(.96);",
     "  }",
     "  a[href]:active { transform: scale(.97); }",
+    "  .tool-card, .stat-card, .nur-tc, .nur-stack-row, .nur-tl-row, tr { transition: transform 140ms cubic-bezier(.2,.8,.3,1), background-color 140ms ease-out; }",
+    "  .tool-card:active, .stat-card:active { transform: scale(.97); }",
+    "  @keyframes nurPageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }",
+    "  .nur-page-in { animation: nurPageIn 200ms cubic-bezier(.2,.8,.3,1); }",
     "}",
     /* شرائح التسميع: صف كامل زي القديم، مقاس 34px، والاختيار ذهبي */
     ".tasmi-chips-field, div:has(> .tasmi-chips) { grid-column: 1 / -1; }",
@@ -54,6 +58,20 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add);
-  else add();
+  function pageIn() {
+    var m = document.querySelector("main");
+    if (!m) return;
+    m.classList.remove("nur-page-in");
+    void m.offsetWidth;
+    m.classList.add("nur-page-in");
+  }
+
+  function boot() {
+    add();
+    pageIn();
+    window.addEventListener("hashchange", function () { setTimeout(pageIn, 30); });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
