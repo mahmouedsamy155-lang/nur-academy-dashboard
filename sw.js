@@ -1,4 +1,4 @@
-const CACHE = "nur-v66";
+const CACHE = "nur-v67";
 const CORE = [
   "./",
   "./index.html",
