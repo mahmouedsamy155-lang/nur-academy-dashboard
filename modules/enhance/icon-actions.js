@@ -6,7 +6,7 @@
   window.__nurIconActions = true;
 
   var NS = "http://www.w3.org/2000/svg";
-  var TARGETS = { "معلم جديد": 1, "إضافة حصة": 1, "حصة جديدة": 1 };
+  var RE = /^(معلم جديد|إضافة حصة|حصة جديدة|أكاديمية جديدة)$/;
   var CSS = [
     ".nur-act-ico{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;font-size:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important}",
     ".nur-act-ico svg{width:17px!important;height:17px!important}"
@@ -34,8 +34,8 @@
       if (b.classList.contains("nur-act-ico")) continue;
       if (b.closest("#nur-lessons")) continue;
       var t = (b.textContent || "").trim();
-      if (!TARGETS[t]) continue;
-      if (b.querySelector("svg") && b.children.length === 1) continue;
+      if (!RE.test(t)) continue;
+
       b.setAttribute("aria-label", t);
       b.setAttribute("title", t);
       while (b.firstChild) b.removeChild(b.firstChild);
