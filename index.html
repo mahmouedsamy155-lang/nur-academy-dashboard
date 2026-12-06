@@ -55,7 +55,21 @@
     <script>
       (function () {
         window.__dhBooted = false;
+        function rootEmpty() {
+          var root = document.getElementById("root");
+          return !root || root.children.length === 0;
+        }
         function show() {
+          /* إصلاح ذاتي: لو الصفحة فضلت فاضية بعد التحميل، امسح الكاش والـservice worker وأعد التحميل مرة واحدة */
+          if (rootEmpty()) {
+            var already = false;
+            try { already = sessionStorage.getItem("nur-selfheal") === "1"; } catch (e) { /* التخزين محجوب */ }
+            if (!already) {
+              try { sessionStorage.setItem("nur-selfheal", "1"); } catch (e) { /* التخزين محجوب */ }
+              window.dhRepair();
+              return;
+            }
+          }
           if (window.__dhBooted) return;
           var el = document.getElementById("dh-boot-error");
           if (el) el.style.display = "block";
