@@ -145,7 +145,9 @@
     "#nur-students .st-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 10px}",
     "#nur-students .st-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:9px 12px;min-height:40px;cursor:pointer}",
     "#nur-students .st-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
-    "#nur-students .st-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
+    "#nur-students .st-card{position:relative;border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}"
+    ,"#nur-students .st-card::after{content:\"\";position:absolute;top:0;bottom:0;left:0;width:26px;background:linear-gradient(to right,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;z-index:4}"
+    ,"#nur-students .st-card.at-end::after{opacity:0}",
     "#nur-students .st-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-students .st-scroll::-webkit-scrollbar{height:8px}","#nur-students .st-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-students .st-scroll::-webkit-scrollbar-track{background:#f4efe2}",
     "#nur-students table{display:table!important;width:100%;border-collapse:collapse;font-size:12px;min-width:1080px}",
     "#nur-students thead{display:table-header-group!important}","#nur-students tbody{display:table-row-group!important}","#nur-students tr{display:table-row!important}","#nur-students th,#nur-students td{display:table-cell!important}",
@@ -249,9 +251,17 @@
     }
     tb.appendChild(tbody);
     sc.appendChild(tb);
+    sc.onscroll = function () {
+      var max = sc.scrollWidth - sc.clientWidth;
+      var pos = Math.abs(sc.scrollLeft);
+      card.classList.toggle("at-end", pos >= max - 4);
+      card.classList.toggle("at-start", pos <= 4);
+    };
     card.appendChild(sc);
     if (isEmpty) card.appendChild(ce("div", "st-empty", S.q ? "لا يوجد طالب مطابق للبحث" : "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
     root.appendChild(card);
+    var hint = ce("p", "st-hint", "اسحب الجدول أفقيًا لبقية الأعمدة");
+    root.appendChild(hint);
     writing = false;
   }
 
