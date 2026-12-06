@@ -21,6 +21,15 @@
   }
 
   function txt(el) { return ((el && el.textContent) || "").trim(); }
+  /* نص الخلية من غير دايرة الأفاتار (الحرف الأول) اللي جوه الخلية */
+  function cellText(td) {
+    if (!td) return "";
+    var clone = td.cloneNode(true);
+    var junk = clone.querySelectorAll("[data-slot=avatar],[class*=rounded-full],[class*=nur-av],[class*=avatar]");
+    for (var i = 0; i < junk.length; i++) if (junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]);
+    var t = (clone.textContent || "").replace(/\s+/g, " ").trim();
+    return t;
+  }
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 
   function build(table) {
@@ -32,8 +41,14 @@
     for (var i = 0; i < rows.length; i++) {
       var tds = rows[i].querySelectorAll("td");
       if (!tds.length) continue;
+      /* صف عنوان مجموعة (colspan) — يبقى عنوان قسم مش كارت طالب */
+      var colspanRow = tds.length === 1 || (tds[0].colSpan > 1 && !cellText(tds[1] || null));
+      if (colspanRow) {
+        box.appendChild(ce("div", "nur-stack-sec", cellText(tds[0])));
+        continue;
+      }
       var card = ce("div", "nur-stack-row");
-      var name = txt(tds[0]) || txt(tds[1]) || "";
+      var name = cellText(tds[0]) || cellText(tds[1]) || "";
       var head = ce("div", "n");
       var initial = (name.replace(/^(الشيخ|الأستاذ|أستاذ|د\.)\s*/, "").trim().charAt(0)) || "؟";
       head.appendChild(ce("span", "av", initial));
@@ -41,7 +56,7 @@
       card.appendChild(head);
       var meta = ce("div", "m");
       for (var j = 1; j < tds.length && j < heads.length; j++) {
-        var v = txt(tds[j]);
+        var v = cellText(tds[j]);
         if (!v || v === "—" || v === "-") continue;
         if (/^(إجراءات|الإجراءات)$/.test(heads[j])) continue;
         var line = ce("span");
