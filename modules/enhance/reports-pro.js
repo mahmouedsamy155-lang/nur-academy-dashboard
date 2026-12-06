@@ -142,11 +142,13 @@
 
   function build() {
     var st = ce("style"); st.textContent = CSS; document.head.appendChild(st);
+    var alignedStyle = document.createElement("style"); alignedStyle.textContent = "\n.rpx-fab{position:static;inset:auto;min-height:44px;margin:0 0 12px;padding:10px 16px;gap:8px;background:var(--primary,#c9a227);color:var(--primary-foreground,#2a2415);border:1px solid var(--border,#e3ce92);box-shadow:0 4px 12px #57441912;font:600 14px var(--font-sans,Tajawal,sans-serif)}\n.rpx-fab svg{width:18px;height:18px;flex-shrink:0}\n.rpx-wrap{box-sizing:border-box;padding:16px 12px 90px;overscroll-behavior:contain;background:#17140f66}\n.rpx-card{box-sizing:border-box;max-width:100%;min-width:0;background:var(--card,#fff);color:var(--foreground,#2a2415);border:1px solid var(--border,#e3ce92);border-radius:var(--radius,1rem);font-family:var(--font-sans,Tajawal,sans-serif);overflow-x:auto;box-shadow:0 20px 60px #342b1926}\n.rpx-card h3{font-family:inherit;font-weight:700}\n.rpx-card button,.rpx-card input,.rpx-card select,.rpx-card textarea{box-sizing:border-box;min-height:44px;max-width:100%;font:inherit;border-color:var(--border,#e3ce92);color:var(--foreground,#2a2415);background:var(--card,#fff);border-radius:12px}\n.rpx-card button{cursor:pointer;touch-action:manipulation}\n.rpx-card .gold,.rpx-card .green{background:var(--primary,#c9a227);color:var(--primary-foreground,#2a2415);border-color:var(--border,#e3ce92)}\n.rpx-card button:focus-visible,.rpx-fab:focus-visible,.rpx-card input:focus-visible,.rpx-card select:focus-visible,.rpx-card textarea:focus-visible{outline:3px solid var(--primary,#c9a227);outline-offset:2px}\n.rpx-card .rpx-hint,.rpx-card .rpx-sub{color:var(--foreground,#51452f);line-height:1.7}\n.rpx-card button,.rpx-fab{transition:transform 120ms ease,box-shadow 150ms ease,background-color 150ms ease}\n.rpx-card button:active,.rpx-fab:active{transform:scale(.97)}\n.rpx-wrap.on .rpx-card{animation:module-in 160ms ease-out}\n@keyframes module-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}\n@media(prefers-reduced-motion:reduce){.rpx-wrap.on .rpx-card{animation:none}.rpx-card button,.rpx-fab{transition:none}.rpx-card button:active,.rpx-fab:active{transform:none}}\n@media(max-width:480px){.rpx-filters{display:grid;grid-template-columns:1fr 1fr}.rpx-filters .rpx-f{width:100%}.rpx-filters .rpx-f:first-child{grid-column:1/-1}.rpx-grid{grid-template-columns:1fr}.rpx-filters{align-items:stretch}.rpx-f{flex:1 1 130px;min-width:0}.rpx-row{flex-direction:column}.rpx-row select,.rpx-row input,.rpx-row textarea{width:100%;min-width:0}.rpx-actions{flex-wrap:wrap}.rpx-opt b{font-size:20px}.rpx-card .rpx-sub{font-size:13px}}\n"; document.head.appendChild(alignedStyle);
 
-    var fab = ce("button", "rpx-fab", "📊 التقارير");
+
+    var fab = ce("button", "rpx-fab", "التقارير");
     fab.type = "button";
     fab.addEventListener("click", openPanel);
-    el.fab = fab;
+    el.fab = fab; window.addEventListener("hashchange",function(){if(el.wrap)el.wrap.classList.remove("on");}); var icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("fill","none");icon.setAttribute("stroke","currentColor");icon.setAttribute("stroke-width","1.8");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");icon.setAttribute("aria-hidden","true");var path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M4 20h16M7 16v-5M12 16V4M17 16V8");icon.appendChild(path);fab.prepend(icon);
     document.body.appendChild(fab);
 
     var wrap = ce("div", "rpx-wrap");
@@ -154,7 +156,7 @@
     el.wrap = wrap;
     document.body.appendChild(wrap);
 
-    setInterval(function () { el.fab.classList.toggle("on", onReportsTab()); }, 900);
+    setInterval(function () { el.fab.classList.toggle("on", onReportsTab()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && el.fab.parentElement!==host) host.prepend(el.fab); }, 900);
   }
 
   function openPanel() {

@@ -1,9 +1,10 @@
-const CACHE = "nur-v123";
+const CACHE = "nur-v124";
 const CORE = [
   "./",
   "./index.html",
   "./logo-data.js",
   "./app.js",
+  "./app-book.js",
   "./app-react.js",
   "./app-router.js",
   "./app-icons.js",

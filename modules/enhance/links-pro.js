@@ -112,16 +112,18 @@
 
   function build() {
     var st = h("style"); st.textContent = CSS; document.head.appendChild(st);
-    var fab = h("button", "wa-fab", "💬 رسائل واتساب");
+    var alignedStyle = document.createElement("style"); alignedStyle.textContent = "\n.wa-fab{position:static;inset:auto;min-height:44px;margin:0 0 12px;padding:10px 16px;gap:8px;background:var(--primary,#c9a227);color:var(--primary-foreground,#2a2415);border:1px solid var(--border,#e3ce92);box-shadow:0 4px 12px #57441912;font:600 14px var(--font-sans,Tajawal,sans-serif)}\n.wa-fab svg{width:18px;height:18px;flex-shrink:0}\n.wa-wrap{box-sizing:border-box;padding:16px 12px 90px;overscroll-behavior:contain;background:#17140f66}\n.wa-card{box-sizing:border-box;max-width:100%;min-width:0;background:var(--card,#fff);color:var(--foreground,#2a2415);border:1px solid var(--border,#e3ce92);border-radius:var(--radius,1rem);font-family:var(--font-sans,Tajawal,sans-serif);overflow-x:auto;box-shadow:0 20px 60px #342b1926}\n.wa-card h3{font-family:inherit;font-weight:700}\n.wa-card button,.wa-card input,.wa-card select,.wa-card textarea{box-sizing:border-box;min-height:44px;max-width:100%;font:inherit;border-color:var(--border,#e3ce92);color:var(--foreground,#2a2415);background:var(--card,#fff);border-radius:12px}\n.wa-card button{cursor:pointer;touch-action:manipulation}\n.wa-card .gold,.wa-card .green{background:var(--primary,#c9a227);color:var(--primary-foreground,#2a2415);border-color:var(--border,#e3ce92)}\n.wa-card button:focus-visible,.wa-fab:focus-visible,.wa-card input:focus-visible,.wa-card select:focus-visible,.wa-card textarea:focus-visible{outline:3px solid var(--primary,#c9a227);outline-offset:2px}\n.wa-card .wa-hint,.wa-card .wa-sub{color:var(--foreground,#51452f);line-height:1.7}\n.wa-card button,.wa-fab{transition:transform 120ms ease,box-shadow 150ms ease,background-color 150ms ease}\n.wa-card button:active,.wa-fab:active{transform:scale(.97)}\n.wa-wrap.on .wa-card{animation:module-in 160ms ease-out}\n@keyframes module-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}\n@media(prefers-reduced-motion:reduce){.wa-wrap.on .wa-card{animation:none}.wa-card button,.wa-fab{transition:none}.wa-card button:active,.wa-fab:active{transform:none}}\n@media(max-width:480px){.wa-grid{grid-template-columns:1fr}.wa-filters{align-items:stretch}.wa-f{flex:1 1 130px;min-width:0}.wa-row{flex-direction:column}.wa-row select,.wa-row input,.wa-row textarea{width:100%;min-width:0}.wa-actions{flex-wrap:wrap}.wa-opt b{font-size:20px}.wa-card .wa-sub{font-size:13px}}\n"; document.head.appendChild(alignedStyle);
+
+    var fab = h("button", "wa-fab", "رسائل واتساب");
     fab.type = "button";
     fab.addEventListener("click", open);
     document.body.appendChild(fab);
-    el.fab = fab;
+    el.fab = fab; var icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("fill","none");icon.setAttribute("stroke","currentColor");icon.setAttribute("stroke-width","1.8");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");icon.setAttribute("aria-hidden","true");var path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z");icon.appendChild(path);fab.prepend(icon);
     var wrap = h("div", "wa-wrap");
     wrap.addEventListener("click", function (e) { if (e.target === wrap) wrap.classList.remove("on"); });
     document.body.appendChild(wrap);
     el.wrap = wrap;
-    setInterval(function () { el.fab.classList.toggle("on", onWaPage()); }, 900);
+    setInterval(function () { el.fab.classList.toggle("on", onWaPage()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && el.fab.parentElement!==host) host.prepend(el.fab); }, 900);
 
     window.addEventListener("hashchange", function () { if (el.wrap) el.wrap.classList.remove("on"); });
   }
