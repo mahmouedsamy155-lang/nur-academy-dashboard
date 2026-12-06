@@ -469,7 +469,8 @@
     var pgGroup = ce("div", "bp-grp");
     foot.appendChild(pgGroup);
     pgGroup.appendChild(ib("prev", "الصفحة السابقة", function () { go(-1); }));
-    el.pageLabel = ce("span", "bp-count", "١ / ١");
+    el.pageLabel = ce("span", "bp-count", "1 / 1");
+    el.pageLabel.setAttribute("data-keep-latin", "1");
     pgGroup.appendChild(el.pageLabel);
     pgGroup.appendChild(ib("next", "الصفحة التالية", function () { go(1); }));
     pgGroup.appendChild(ib("plus", "إضافة صفحة", addPage));
@@ -477,7 +478,8 @@
     var zgGroup = ce("div", "bp-grp");
     foot.appendChild(zgGroup);
     zgGroup.appendChild(ib("zoomOut", "تصغير", function () { zoomAt(1 / 1.2); }));
-    el.zoomLabel = ce("span", "bp-zoom", "١٠٠٪");
+    el.zoomLabel = ce("span", "bp-zoom", "100%");
+    el.zoomLabel.setAttribute("data-keep-latin", "1");
     zgGroup.appendChild(el.zoomLabel);
     zgGroup.appendChild(ib("zoomIn", "تكبير", function () { zoomAt(1.2); }));
     zgGroup.appendChild(ib("center", "إعادة التمركز", centerView));
@@ -549,7 +551,7 @@
   function applyZoom() {
     if (!el.paper) return;
     el.paper.style.transform = "translate(" + S.px + "px," + S.py + "px) scale(" + S.z + ")";
-    if (el.zoomLabel) el.zoomLabel.textContent = toAr(Math.round(S.z * 100)) + "٪";
+    if (el.zoomLabel) el.zoomLabel.textContent = Math.round(S.z * 100) + "%";
   }
   function zoomAt(f, cx, cy) {
     var st = el.stage; if (!st) return;
@@ -649,7 +651,7 @@
     redraw(); label(); autosave();
   }
   function label() {
-    el.pageLabel.textContent = toAr(S.i + 1) + " / " + toAr(S.pages.length);
+    el.pageLabel.textContent = (S.i + 1) + " / " + S.pages.length;
     renderPdfBar();
     renderVideos();
   }
@@ -926,10 +928,11 @@
       var raw = String(el.pdfNum.value).replace(/[\u0660-\u0669]/g, function (d) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); });
       var t = parseInt(raw, 10);
       if (t >= 1 && t <= c.total) pdfGo(t);
-      else { el.pdfNum.value = toAr(c.n); toast("اكتب رقمًا من " + toAr(1) + " إلى " + toAr(c.total)); }
+      else { el.pdfNum.value = String(c.n); toast("اكتب رقمًا من 1 إلى " + c.total); }
     });
     bar.appendChild(el.pdfNum);
     el.pdfTotal = ce("span", "bp-pdftotal");
+    el.pdfTotal.setAttribute("data-keep-latin", "1");
     bar.appendChild(el.pdfTotal);
     bar.appendChild(ib("next", "صفحة PDF التالية", function () { var c = pdfCur(); if (c) pdfGo(c.n + 1); }));
     bar.appendChild(ib("fit", "ملاءمة الصفحة للشاشة", function () { resizeCanvas(); }));
@@ -947,8 +950,8 @@
     if (!bar.parentNode && el.foot && el.foot.parentNode) el.foot.parentNode.insertBefore(bar, el.foot);
     bar.style.display = "";
     el.pdfName.textContent = c.name; el.pdfName.title = c.name;
-    if (document.activeElement !== el.pdfNum) el.pdfNum.value = toAr(c.n);
-    el.pdfTotal.textContent = "/ " + toAr(c.total);
+    if (document.activeElement !== el.pdfNum) el.pdfNum.value = String(c.n);
+    el.pdfTotal.textContent = "/ " + c.total;
     el.pdfGone.style.display = pdfCount(c.id) < c.total ? "" : "none";
     layoutBars();
   }
@@ -970,7 +973,7 @@
             var total = doc.numPages;
             var room = Math.max(0, MAX_PAGES - S.pages.length);
             var n = Math.min(total, room);
-            if (!n) return toast("الحد " + toAr(MAX_PAGES) + " صفحات");
+            if (!n) return toast("الحد " + MAX_PAGES + " صفحات");
             var out = [];
             var chain = Promise.resolve();
             for (var i = 1; i <= n; i++) (function (pg) {
@@ -1014,7 +1017,7 @@
               S.pdfTags.splice.apply(S.pdfTags, [at, 0].concat(out.map(function (o) { return o.tag; })));
               S.i = at;
               redraw(); label(); autosave();
-              toast("تم فتح «" + f.name + "» (" + toAr(n) + " صفحة)");
+              toast("تم فتح «" + f.name + "» (" + n + " صفحة)");
             }).catch(function () { toast("تعذر فتح ملف PDF — تأكد أن الملف سليم وغير محمي بكلمة مرور"); });
           }).catch(function () { toast("تعذر فتح ملف PDF — تأكد أن الملف سليم وغير محمي بكلمة مرور"); });
         };
