@@ -7,7 +7,7 @@
   if (window.__nurStudentsTable) return;
   window.__nurStudentsTable = true;
 
-  var S = { students: [], teachers: [], academies: [], lessons: [] };
+  var S = { students: [], teachers: [], academies: [], lessons: [], q: "" };
   var root = null, hidden = [], writing = false, origAdd = null, editing = false;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -47,6 +47,84 @@
     td.textContent = (s && s.name) || "—";
     return td;
   }
+  function matchQ(s, q) {
+    if (!q) return true;
+    var hay = [s.name, s.phone, s.guardian_name, s.guardian_phone, s.mother_name, s.mother_phone, s.nationality, s.memorized, aName(s.academy_id), tName(s.teacher_id)].join(" ").toLowerCase();
+    return hay.indexOf(q.toLowerCase()) !== -1;
+  }
+  function stoast(msg) {
+    var t = document.getElementById("nur-st-toast");
+    if (!t) { t = ce("div"); t.id = "nur-st-toast"; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.className = "on";
+    clearTimeout(t.__tm);
+    t.__tm = setTimeout(function () { t.className = ""; }, 2200);
+  }
+  function reportGrid() {
+    var t = root.querySelector("table");
+    if (!t) return [];
+    var trs = Array.prototype.slice.call(t.querySelectorAll("tr"));
+    var grid = trs.map(function (tr) {
+      return Array.prototype.slice.call(tr.children).map(function (c) { return (c.innerText || "").trim().replace(/\s+/g, " "); });
+    });
+    var actionCol = -1;
+    if (grid.length) for (var i = 0; i < grid[0].length; i++) if (/^الإجراءات$/.test(grid[0][i])) actionCol = i;
+    if (actionCol >= 0) grid = grid.map(function (row) { return row.filter(function (_, i) { return i !== actionCol; }); });
+    return grid;
+  }
+  function drawImage() {
+    var grid = reportGrid();
+    if (grid.length < 2) return Promise.resolve(null);
+    var cols = grid[0].length, dpr = 2, pad = 24, W = Math.max(720, cols * 118 + pad * 2), rowH = 40;
+    var H = pad + 54 + grid.length * rowH + pad;
+    var cv = document.createElement("canvas");
+    cv.width = W * dpr; cv.height = H * dpr;
+    var x = cv.getContext("2d");
+    x.scale(dpr, dpr);
+    x.fillStyle = "#fdfbf5"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#c9a227"; x.fillRect(0, 0, W, 6);
+    x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
+    x.fillStyle = "#2b2419"; x.font = "700 20px Cairo, system-ui, sans-serif";
+    x.fillText("طلاب الأكاديميات", W - pad, pad + 16);
+    var colW = (W - pad * 2) / cols;
+    grid.forEach(function (row, ri) {
+      var y = pad + 54 + ri * rowH + rowH / 2;
+      if (ri === 0) { x.fillStyle = "#f7f1e3"; x.fillRect(pad, y - rowH / 2, W - pad * 2, rowH); }
+      row.forEach(function (cell, ci) {
+        var cx = W - pad - ci * colW;
+        x.fillStyle = ri === 0 ? "#7a5c14" : "#2b2419";
+        x.font = (ri === 0 ? "700 " : "400 ") + "12.5px Cairo, system-ui, sans-serif";
+        var txt = String(cell == null ? "" : cell);
+        if (x.measureText(txt).width > colW - 12) {
+          while (txt.length > 1 && x.measureText(txt + "…").width > colW - 12) txt = txt.slice(0, -1);
+          txt = txt + "…";
+        }
+        x.fillText(txt, cx - 6, y);
+      });
+      x.strokeStyle = "#f1e9d8"; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(pad, y + rowH / 2); x.lineTo(W - pad, y + rowH / 2); x.stroke();
+    });
+    return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, "image/png"); });
+  }
+  function saveShot() {
+    drawImage().then(function (b) {
+      if (!b) { stoast("لا يوجد ما يُحفظ"); return; }
+      var u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = "طلاب-الأكاديميات.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      stoast("تم حفظ الصورة");
+    }).catch(function () { stoast("تعذّر حفظ الصورة"); });
+  }
+  function shareShot() {
+    drawImage().then(function (b) {
+      if (!b) { stoast("لا يوجد ما يُشارك"); return; }
+      var f = new File([b], "طلاب-الأكاديميات.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: "طلاب الأكاديميات" });
+      saveShot();
+      return null;
+    }).catch(function () { stoast("تعذّرت المشاركة"); });
+  }
 
   var CSS = [
     "#nur-students{font-family:Cairo,system-ui,sans-serif;direction:rtl;color:#2b2419}",
@@ -60,7 +138,7 @@
     "#nur-students th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
     "#nur-students td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-students tr:last-child td{border-bottom:0}",
-    "#nur-students th::before,#nur-students td::before{content:none!important;display:none!important}","#nur-students .st-name{font-weight:700;color:#2b2419}","#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
+    "#nur-students th::before,#nur-students td::before{content:none!important;display:none!important}","#nur-students .st-name{font-weight:700;color:#2b2419}","#nur-students .st-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}","#nur-students .st-q{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:8px 10px;min-height:40px;width:180px}","#nur-students .st-btn:active{transform:scale(.97);transition:transform 160ms ease-out}","#nur-st-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#2b2419;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:12.5px;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 160ms ease-out;z-index:9999}","#nur-st-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}","#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
     "#nur-students .st-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}"
   ].join("");
 
@@ -79,17 +157,40 @@
     ttl.style.cssText = "font-size:13.5px;font-weight:700";
     ttl.textContent = "طلاب الأكاديميات (" + num(S.students.length) + ")";
     bar.appendChild(ttl);
+    var tools = ce("div", "st-tools");
+    var q = ce("input", "st-q");
+    q.type = "search";
+    q.placeholder = "بحث بالاسم أو الهاتف";
+    q.value = S.q;
+    q.setAttribute("aria-label", "بحث");
+    q.oninput = function () {
+      S.q = q.value;
+      render();
+      var again = root.querySelector(".st-q");
+      if (again) { again.focus(); try { again.setSelectionRange(again.value.length, again.value.length); } catch (e) { } }
+    };
+    tools.appendChild(q);
+    var shot = ce("button", "st-btn", "لقطة شاشة");
+    shot.type = "button";
+    shot.onclick = saveShot;
+    tools.appendChild(shot);
+    var share = ce("button", "st-btn", "مشاركة اللقطة");
+    share.type = "button";
+    share.onclick = shareShot;
+    tools.appendChild(share);
     var add = ce("button", "st-btn pri", "طالب جديد");
     add.onclick = function () {
       if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
       else if (origAdd && origAdd.isConnected) origAdd.click();
       else location.hash = "#/students";
     };
-    bar.appendChild(add);
+    tools.appendChild(add);
+    bar.appendChild(tools);
     root.appendChild(bar);
 
     var card = ce("div", "st-card");
-    var isEmpty = !S.students.length;
+    var list = S.students.filter(function (s) { return matchQ(s, S.q); });
+    var isEmpty = !list.length;
     var sc = ce("div", "st-scroll");
     var tb = ce("table");
     var thead = ce("thead"), tr = ce("tr");
@@ -99,7 +200,7 @@
     if (isEmpty) {
       /* القديم: الأعمدة الثلاثة عشر تفضل ظاهرة والجدول فاضي */
     } else {
-      S.students.forEach(function (s) {
+      list.forEach(function (s) {
         var r = ce("tr");
         var tdName = ce("td"); tdName.appendChild(nameCell(s)); r.appendChild(tdName);
         var p1 = ce("td"); p1.dir = "ltr"; p1.textContent = ph(s.phone); r.appendChild(p1);
@@ -126,7 +227,7 @@
     tb.appendChild(tbody);
     sc.appendChild(tb);
     card.appendChild(sc);
-    if (isEmpty) card.appendChild(ce("div", "st-empty", "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
+    if (isEmpty) card.appendChild(ce("div", "st-empty", S.q ? "لا يوجد طالب مطابق للبحث" : "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
     root.appendChild(card);
     writing = false;
   }
