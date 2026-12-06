@@ -14,6 +14,7 @@
   var LS_ON = "nurboard-pro-enabled";
   var COLORS = ["#2B2B2B", "#B78A2E", "#2f6f4f", "#c0392b", "#2c5aa0", "#8e44ad", "#d35400", "#0f766e"];
   var MAX_PAGES = 12;
+  var PH = 800;
 
   var S = {
     pages: [],
@@ -70,20 +71,20 @@
     ".bp-overlay{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:#FBFBF6;color:#243024;font-family:Cairo,system-ui,sans-serif}",
     ".bp-overlay.on{display:flex}",
     ".bp-overlay.dark{background:#141a15;color:#e8efe8}",
-    ".bp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-head{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-overlay.dark .bp-head{background:#1b231c;border-color:rgba(255,255,255,.08)}",
     ".bp-title{font-family:Amiri,serif;font-size:18px;font-weight:700;margin-inline-end:auto}",
-    ".bp-btn{border:1px solid rgba(0,0,0,.14);background:#fff;color:inherit;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1.2}",
+    ".bp-btn{white-space:nowrap;flex:none;border:1px solid rgba(0,0,0,.14);background:#fff;color:inherit;border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1.2}",
     ".bp-btn:hover{background:rgba(183,138,46,.12)}",
     ".bp-btn.on{background:#B78A2E;border-color:#B78A2E;color:#fff}",
     ".bp-overlay.dark .bp-btn{background:#232d24;border-color:rgba(255,255,255,.14)}",
-    ".bp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-tools{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-overlay.dark .bp-tools{background:#1b231c;border-color:rgba(255,255,255,.08)}",
-    ".bp-sw{width:26px;height:26px;border-radius:999px;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0}",
+    ".bp-sw{flex:none;width:24px;height:24px;border-radius:999px;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0}",
     ".bp-sw.on{box-shadow:0 0 0 3px #C9A227}",
     ".bp-sep{width:1px;height:22px;background:rgba(0,0,0,.12);margin:0 4px}",
-    ".bp-stage{flex:1;position:relative;overflow:auto;padding:10px;display:flex;align-items:flex-start;justify-content:center}",
-    ".bp-canvas{background:#fff;border-radius:12px;box-shadow:0 8px 24px -12px rgba(119,94,59,.35);touch-action:none;max-width:100%}",
+    ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
+    ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
     ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
     ".bp-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
@@ -98,7 +99,7 @@
     ".bp-toast{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#243024;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:1;transition:opacity .4s}",
     ".bp-toast.out{opacity:0}",
     ".bp-focus .bp-head,.bp-focus .bp-tools,.bp-focus .bp-foot{display:none}",
-    ".bp-hint{font-size:11px;opacity:.6;padding:0 12px 6px}"
+    ".bp-title{flex:none}",".bp-foot{padding:4px}",".bp-hint{font-size:11px;opacity:.6;padding:0 12px 6px}"
   ].join("\n");
 
   /* ---------- بناء الواجهة ---------- */
@@ -220,13 +221,11 @@
   /* ---------- الصفحات ---------- */
   function cur() { return S.pages[S.i]; }
   function resizeCanvas() {
-    if (!S.pages.length) S.pages.push(newPage(1200, 800));
     var stage = el.canvas.parentNode;
-    var availW = Math.max(320, stage.clientWidth - 24);
-    var availH = Math.max(320, window.innerHeight - (el.root.classList.contains("bp-focus") ? 80 : 220));
-    var ratio = 1200 / 800;
-    var w = Math.min(availW, availH * ratio);
-    var h = Math.round(w / ratio);
+    var sw = stage.clientWidth || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
+    if (!S.pages.length) { PH = Math.max(600, Math.round(1200 * sh / sw)); S.pages.push(newPage(1200, PH)); }
+    var w = sw;
+    var h = Math.round(w * PH / 1200);
     el.canvas.style.width = w + "px";
     el.canvas.style.height = h + "px";
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
@@ -281,7 +280,7 @@
   }
   function addPage() {
     if (S.pages.length >= MAX_PAGES) return toast("الحد " + MAX_PAGES + " صفحات");
-    S.pages.push(newPage(1200, 800));
+    S.pages.push(newPage(1200, PH));
     S.i = S.pages.length - 1;
     redraw(); label(); autosave();
   }
@@ -346,10 +345,10 @@
     if (!cur()) return;
     // نُخزّن بنفس دقة 1200×800
     var tmp = document.createElement("canvas");
-    tmp.width = 1200; tmp.height = 800;
+    tmp.width = 1200; tmp.height = PH;
     var x = tmp.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 800);
-    x.drawImage(el.canvas, 0, 0, 1200, 800);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, PH);
+    x.drawImage(el.canvas, 0, 0, 1200, PH);
     S.pages[S.i] = tmp.toDataURL("image/png");
     autosave();
   }
@@ -375,7 +374,7 @@
     if (!cur()) return;
     if (!confirm("مسح كل محتوى الصفحة؟")) return;
     pushUndo();
-    S.pages[S.i] = newPage(1200, 800);
+    S.pages[S.i] = newPage(1200, PH);
     redraw(); autosave();
   }
 
@@ -622,7 +621,6 @@
         }
       }
     } catch (e) {}
-    if (!S.pages.length) S.pages.push(newPage(1200, 800));
   }
 
   function bindKeys() {
