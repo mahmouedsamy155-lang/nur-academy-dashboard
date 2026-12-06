@@ -106,7 +106,17 @@
     }
   }
 
-  /* الأفاتار: «الشيخ عبد الله» أول حرف فيه «ا» اللي بتطلع شرطة، فبنشيل «ال» التعريف */
+  /* الأفاتار: أول حرف من أول اسم حقيقي — بنتخطى الألقاب (الشيخ/الأستاذ/د.) و«ال» التعريف.
+     «الشيخ عبد الله» ← ع، «الشيخ مصطفى كامل» ← م، «أحمد محمود سيد» ← أ */
+  var TITLES = /^(ال)?(شيخ|شيخة|أستاذ|أستاذة|استاذ|استاذة|دكتور|دكتورة|مهندس|مهندسة|حاج|حاجة|معلم|معلمة|طالب|طالبة|أ|د)$/;
+  function initialOf(name) {
+    var words = String(name || "").replace(/[\u064B-\u065F\u0670]/g, "").split(/\s+/).filter(Boolean);
+    var i = 0;
+    while (i < words.length - 1 && TITLES.test(words[i].replace(/[.،,]/g, ""))) i++;
+    var w = words[i] || "";
+    w = w.replace(/^ال/, "").replace(/^ا/, "أ");
+    return w.charAt(0);
+  }
   function fixAvatars() {
     var avs = document.querySelectorAll("[data-slot=avatar]");
     for (var i = 0; i < avs.length; i++) {
@@ -115,10 +125,19 @@
       if (!host) continue;
       var name = (host.textContent || "").replace((av.textContent || ""), "").trim();
       if (!name) name = (host.textContent || "").trim();
-      var core = name.replace(/^ال/, "").replace(/^ا/, "أ").trim();
-      var letter = core.charAt(0);
+      var letter = initialOf(name);
       if (!letter) continue;
       if (av.textContent !== letter) av.textContent = letter;
+      /* الاسم اللي مأخدش لون من صاحبه بياخد البني المحايد؛ ساعتها دايرة الأفاتار كمان بتتحول لذهبي هادي
+         بدل ما تفضل حمرا (اللي بتتقري كإنذار) أو سودا. */
+      var nm = host.lastElementChild;
+      var nc = nm ? getComputedStyle(nm).color : "";
+      if (nc === "rgb(138, 106, 28)" && !av.dataset.nurNeutral) {
+        av.dataset.nurNeutral = "1";
+        av.style.setProperty("border-color", "#e3c158", "important");
+        av.style.setProperty("background-color", "#f7f0d6", "important");
+        av.style.setProperty("color", "#8a6a1c", "important");
+      }
     }
   }
 
