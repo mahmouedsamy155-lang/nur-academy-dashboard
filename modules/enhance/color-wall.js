@@ -6,7 +6,7 @@
   window.__nurColorWall = true;
 
   var CSS = [
-    ".nur-colwall{display:grid!important;grid-template-columns:repeat(10,18px)!important;gap:5px!important;justify-content:flex-start!important;align-items:center!important;width:auto!important;max-width:100%!important;margin:6px 0 0!important;padding:0!important}",
+    ".nur-colwall{display:grid!important;grid-template-columns:repeat(10,18px)!important;gap:4px!important;justify-content:center!important;align-items:center!important;width:auto!important;max-width:100%!important;margin:6px 0 0!important;padding:0!important}",
     ".nur-colwall>button{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;border-radius:6px!important;padding:0!important;margin:0!important;border:1px solid rgba(0,0,0,.12)!important;box-shadow:none!important}",
     ".nur-colwall>button[aria-pressed=true],.nur-colwall>button.on{outline:2px solid #c9a227!important;outline-offset:1px!important}"
   ].join("\n");
@@ -63,7 +63,8 @@
         if (g.items.length < 6) return;
         if (!g.parent.classList.contains("nur-colwall")) g.parent.classList.add("nur-colwall");
         var sorted = g.items.slice().sort(function (a, b) {
-          return lightness(getComputedStyle(a).backgroundColor) - lightness(getComputedStyle(b).backgroundColor);
+          /* من الفاتح للغامق */
+          return lightness(getComputedStyle(b).backgroundColor) - lightness(getComputedStyle(a).backgroundColor);
         });
         for (var k = 0; k < sorted.length; k++) sorted[k].style.order = String(k + 1);
       });
