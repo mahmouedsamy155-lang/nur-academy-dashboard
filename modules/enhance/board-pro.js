@@ -20,6 +20,7 @@
     pages: [],
     pdfTags: [],
     vids: {},
+    z: 1, px: 0, py: 0,
     i: 0,
     color: "#2B2B2B",
     width: 3,
@@ -106,6 +107,7 @@
     ".bp-mushaf{width:1200px;padding:32px;box-sizing:border-box;background:#fff;color:#111;font:52px/1.9 'Amiri Quran',Amiri,serif;text-align:justify;text-align-last:start;text-justify:inter-word}",
     ".bp-pagebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}",
     ".bp-pdfbar>*{flex:none;white-space:nowrap}",
+    ".bp-paper{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}",
     ".bp-vids{position:absolute;inset:0;pointer-events:none}",
     ".bp-vids video{position:absolute;pointer-events:auto;border-radius:8px;background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.55)}",
     ".bp-pdfbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;border-top:1px solid rgba(0,0,0,.10);background:rgba(183,138,46,.10);padding:4px 6px;font-size:11.5px;overflow:hidden}",
@@ -154,11 +156,14 @@
     ".bp-stage{flex:1;position:relative;overflow:auto;padding:0;display:block;background:#fff}",
     ".bp-canvas{display:block;background:#fff;border-radius:0;box-shadow:none;touch-action:none;max-width:none}",
     ".bp-canvas.grid{background-image:linear-gradient(rgba(0,0,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.08) 1px,transparent 1px);background-size:28px 28px}",
-    ".bp-foot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:4px 6px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
+    ".bp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;padding:4px 4px;font-size:12px;border-top:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-foot span{white-space:nowrap}",
-    ".bp-foot .bp-ib{width:30px;height:30px;padding:0}",
+    ".bp-foot .bp-ib{width:26px;height:26px;padding:0}",
     ".bp-foot .bp-del{color:#b3261e}",
-    ".bp-count{font-weight:700;min-width:40px;text-align:center;font-size:12px}",
+    ".bp-count{font-weight:700;min-width:34px;text-align:center;font-size:12px}",
+    ".bp-grp{display:flex;align-items:center;gap:1px}",
+    ".bp-grp .bp-ib{width:26px;height:26px;padding:0}",
+    ".bp-zoom{font-weight:700;min-width:40px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}",
     ".bp-overlay.dark .bp-foot{background:#1b231c;border-color:rgba(255,255,255,.08)}",
     ".bp-modal{position:absolute;inset:0;background:rgba(20,26,21,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:200}",
     ".bp-modal.on{display:flex}",
@@ -289,6 +294,9 @@
     next: '<path d="m9 18 6-6-6-6"/>',
     prev: '<path d="m15 18-6-6 6-6"/>',
     file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+    zoomIn: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6"/><path d="M8 11h6"/>',
+    zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/>',
+    center: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>',
     fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
   };
@@ -425,21 +433,34 @@
 
     var stage = ce("div", "bp-stage");
     el.stage = stage;
+    var paper = ce("div", "bp-paper");
+    el.paper = paper;
     var canvas = ce("canvas", "bp-canvas");
     el.canvas = canvas;
-    stage.appendChild(canvas);
+    paper.appendChild(canvas);
     el.vids = ce("div", "bp-vids");
-    stage.appendChild(el.vids);
+    paper.appendChild(el.vids);
+    stage.appendChild(paper);
     root.appendChild(stage);
 
     var foot = ce("div", "bp-foot");
     el.foot = foot;
-    foot.appendChild(ib("prev", "الصفحة السابقة", function () { go(-1); }));
+    var pgGroup = ce("div", "bp-grp");
+    foot.appendChild(pgGroup);
+    pgGroup.appendChild(ib("prev", "الصفحة السابقة", function () { go(-1); }));
     el.pageLabel = ce("span", "bp-count", "١ / ١");
-    foot.appendChild(el.pageLabel);
-    foot.appendChild(ib("next", "الصفحة التالية", function () { go(1); }));
-    foot.appendChild(ib("plus", "إضافة صفحة", addPage));
-    foot.appendChild(ib("trash", "حذف الصفحة", delPage, "bp-del"));
+    pgGroup.appendChild(el.pageLabel);
+    pgGroup.appendChild(ib("next", "الصفحة التالية", function () { go(1); }));
+    pgGroup.appendChild(ib("plus", "إضافة صفحة", addPage));
+    pgGroup.appendChild(ib("trash", "حذف الصفحة", delPage, "bp-del"));
+    var zgGroup = ce("div", "bp-grp");
+    foot.appendChild(zgGroup);
+    zgGroup.appendChild(ib("zoomOut", "تصغير", function () { zoomAt(1 / 1.2); }));
+    el.zoomLabel = ce("span", "bp-zoom", "١٠٠٪");
+    zgGroup.appendChild(el.zoomLabel);
+    zgGroup.appendChild(ib("zoomIn", "تكبير", function () { zoomAt(1.2); }));
+    zgGroup.appendChild(ib("center", "إعادة التمركز", centerView));
+    zgGroup.appendChild(ib("fit", "إعادة ضبط العرض", resetView));
     root.appendChild(foot);
 
     var modal = ce("div", "bp-modal");
@@ -449,7 +470,12 @@
     document.body.appendChild(root);
     bindCanvas();
     bindKeys();
-    window.addEventListener("resize", resizeCanvas);
+    if (el.stage) el.stage.addEventListener("wheel", function (ev) {
+      ev.preventDefault();
+      if (ev.ctrlKey || ev.metaKey) zoomAt(ev.deltaY < 0 ? 1.1 : 1 / 1.1, ev.clientX, ev.clientY);
+      else { S.px -= ev.deltaX; S.py -= ev.deltaY; applyZoom(); }
+    }, { passive: false });
+    window.addEventListener("resize", function () { resizeCanvas(); layoutBars(); });
     window.addEventListener("hashchange", sync);
     setInterval(sync, 800);
 
@@ -498,18 +524,47 @@
 
   /* ---------- الصفحات ---------- */
   function cur() { return S.pages[S.i]; }
+  /* ---------- تكبير/تصغير — نفس حساب القديم ---------- */
+  function applyZoom() {
+    if (!el.paper) return;
+    el.paper.style.transform = "translate(" + S.px + "px," + S.py + "px) scale(" + S.z + ")";
+    if (el.zoomLabel) el.zoomLabel.textContent = toAr(Math.round(S.z * 100)) + "٪";
+  }
+  function zoomAt(f, cx, cy) {
+    var st = el.stage; if (!st) return;
+    var r = st.getBoundingClientRect();
+    var ax = cx == null ? r.left + r.width / 2 : cx;
+    var ay = cy == null ? r.top + r.height / 2 : cy;
+    var nz = Math.min(8, Math.max(0.1, S.z * f));
+    var rx = ax - r.left, ry = ay - r.top;
+    S.px = rx - (rx - S.px) / S.z * nz;
+    S.py = ry - (ry - S.py) / S.z * nz;
+    S.z = nz;
+    applyZoom();
+  }
+  function resetView() { S.z = 1; S.px = 0; S.py = 0; applyZoom(); }
+  function centerView() {
+    var st = el.stage; if (!st || !el.paper) return resetView();
+    var pw = el.paper.offsetWidth || el.canvas.clientWidth, ph = el.paper.offsetHeight || el.canvas.clientHeight;
+    S.px = (st.clientWidth - pw * S.z) / 2;
+    S.py = (st.clientHeight - ph * S.z) / 2;
+    applyZoom();
+  }
   function resizeCanvas() {
     var stage = el.canvas.parentNode;
     var sw = stage.clientWidth || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 120;
-    if (!S.pages.length) { PH = Math.max(600, Math.round(1200 * sh / sw)); S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); }
+    if (!S.pages.length) { S.pages.push(newPage(1200, PH)); S.pdfTags.push(null); }
     var w = sw;
     var h = Math.round(w * PH / 1200);
     el.canvas.style.width = w + "px";
     el.canvas.style.height = h + "px";
     el.canvas.width = Math.round(w * (window.devicePixelRatio || 1));
     el.canvas.height = Math.round(h * (window.devicePixelRatio || 1));
+    if (el.paper) { el.paper.style.width = w + "px"; el.paper.style.height = h + "px"; }
     redraw();
     renderVideos();
+    applyZoom();
+    layoutBars();
   }
   var imgCache = {};
   function getImg(src) {
