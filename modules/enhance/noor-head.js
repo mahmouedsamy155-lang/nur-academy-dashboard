@@ -157,6 +157,8 @@
       var g = grids[i];
       if (g.classList.contains("nur-filters")) continue;
       if (g.closest("[role=dialog]")) continue;
+      /* صفحة نور الدين/الحصص بس — مش فورم تقرير المتابعة */
+      if (!g.closest(".nur-hd") && !document.getElementById("nur-lessons") && location.hash.indexOf("follow-up") > -1) continue;
       if (g.querySelectorAll("[role=combobox]").length < 3) continue;
       g.classList.add("nur-filters");
     }
