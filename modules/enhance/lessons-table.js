@@ -682,6 +682,8 @@
       host.appendChild(root);
     } else {
       Array.prototype.slice.call(pn.children).forEach(function (ch) {
+        /* شريط التبويبات يفضل ظاهر (بند ٦١) */
+        if (ch.querySelector && ch.querySelector("button[role=tab]")) return;
         hidden.push({ el: ch, disp: ch.style.display });
         ch.style.display = "none";
       });
