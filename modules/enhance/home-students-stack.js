@@ -9,6 +9,7 @@
   var CSS = [
     ".nur-stack{display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px 12px 12px!important}",
     ".nur-stack-row{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}",
+    ".nur-stack-sec{font-size:12px;font-weight:700;color:#8a6d1f;padding:8px 2px 0;text-align:right}",
     ".nur-stack-row .n{font-weight:700;font-size:13.5px;color:var(--foreground);display:flex;align-items:center;gap:8px}",
     ".nur-stack-row .m{font-size:11.5px;color:var(--muted-foreground);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 12px}",
     ".nur-stack-row .m b{font-weight:600;color:#6b6252}",
