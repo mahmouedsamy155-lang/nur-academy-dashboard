@@ -189,3 +189,6 @@ div:has(>button[role=tab])>button[role=tab][data-state=active],div:has(>button[r
 
 /* شريط تابات نور الدين كان بيتغطى بالهيدر الثابت فمافيش تاب بيتفتح: نرفعه فوقه */
 .route-content [role="tablist"]{position:relative;z-index:60}
+
+/* حقول التاريخ في الرواتب: النص كان بيتقطع (يوم / شهر / سنة) */
+.route-content input[placeholder*="يوم"]{min-width:0!important;font-size:12px!important;padding-inline:6px!important}
