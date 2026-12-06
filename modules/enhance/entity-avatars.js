@@ -91,9 +91,9 @@
     box.appendChild(ce("h4", null, info.kind === "academies" ? "شعار الأكاديمية أو الافاتار" : "الصورة واللون"));
     var fam = ce("div", "nur-av-fam");
     FAMILIES.forEach(function (f) {
-      var b = ce("button", f.id === S.family ? "on" : null, f.l);
-      b.type = "button";
-      b.onclick = function () { S.family = f.id; renderGrid(); Array.prototype.slice.call(fam.children).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); };
+      var b = ce("button", null, f.l);
+      b.type = "button"; b.dataset.fam = f.id;
+      b.onclick = function () { S.family = b.dataset.fam; sync(); };
       fam.appendChild(b);
     });
     box.appendChild(fam);
@@ -109,6 +109,10 @@
     });
     box.appendChild(sw);
 
+    function sync() {
+      Array.prototype.slice.call(fam.children).forEach(function (x) { x.classList.toggle("on", x.dataset.fam === S.family); });
+      renderGrid();
+    }
     function renderGrid() {
       grid.innerHTML = "";
       var fam2 = FAMILIES.filter(function (f) { return f.id === S.family; })[0] || FAMILIES[0];
@@ -126,7 +130,7 @@
         grid.appendChild(im);
       }
     }
-    renderGrid();
+    sync();
 
     var saveBtn = Array.prototype.slice.call(d.querySelectorAll("button")).filter(function (b) { return /^حفظ$|^إضافة$|^إنشاء$/.test((b.textContent || "").trim()); })[0];
     var footer = saveBtn ? (saveBtn.closest("div.flex") || saveBtn.parentElement) : null;
