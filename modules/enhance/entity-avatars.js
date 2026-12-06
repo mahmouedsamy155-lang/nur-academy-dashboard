@@ -19,7 +19,7 @@
     { id: "youth-w", l: "شابات ١٥–٢٥", n: 5 },
     { id: "men", l: "رجال ٢٥–٥٠", n: 5 },
     { id: "women", l: "نساء ٢٥–٥٠", n: 5 },
-    { id: "teachers", l: "معلمون", n: 5 },
+    { id: "teachers", l: "معلمون", n: 10 },
     { id: "academies", l: "أكاديميات", n: 6 }
   ];
   var FILES = window.__NUR_AVATARS || {};
