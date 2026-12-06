@@ -35,7 +35,7 @@
   /* بند ٣٨: زر الإضافة يتبع التبويب المختار في الكارت */
   var BY_TAB = {
     "الطلاب": { label: "طالب جديد", route: null, target: null },
-    "المعلمون": { label: "معلم جديد", route: "#/noor", target: "معلم جديد" },
+    "المعلمون": { label: "معلم جديد", route: "#/noor", tab: "المعلمون", target: "معلم جديد" },
     "الأكاديميات": { label: "أكاديمية جديدة", route: "#/academies", target: "أكاديمية جديدة" }
   };
 
@@ -67,7 +67,10 @@
       ev.preventDefault();
       ev.stopPropagation();
       if (cfg.route) location.hash = cfg.route;
-      if (cfg.target) setTimeout(function () { clickByText(cfg.target); }, 600);
+      setTimeout(function () {
+        if (cfg.tab) clickByText(cfg.tab);
+        if (cfg.target) setTimeout(function () { clickByText(cfg.target); }, 500);
+      }, 700);
     }, true);
   }
 
