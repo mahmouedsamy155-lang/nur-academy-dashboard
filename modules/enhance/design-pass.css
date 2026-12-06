@@ -196,3 +196,7 @@ body.nur-modal .command-dock-action,body.nur-modal div.fixed.bottom-24.start-4{d
 /* نافذة منبثقة: الفوتر يفضل ثابت تحت والنموذج بيسكرول جواه (بند ٢٠) */
 [role="dialog"] div.flex.justify-end{position:sticky;bottom:0;z-index:5;background:#fffdf7;padding:.6rem .2rem .55rem;border-top:1px solid #eee3ca;margin-top:.35rem;box-shadow:0 -8px 12px -10px rgba(0,0,0,.25)}
 @media (prefers-color-scheme:dark){[role="dialog"] div.flex.justify-end:last-child{background:#1c1a16}}
+
+/* the scrollport must end exactly where the sticky footer begins: no strip of scrollable content below it */
+[role="dialog"]{padding-bottom:0 !important}
+[role="dialog"] div.flex.justify-end{position:sticky;bottom:0;z-index:6;margin-bottom:0;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
