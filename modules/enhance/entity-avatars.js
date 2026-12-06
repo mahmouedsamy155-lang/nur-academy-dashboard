@@ -111,6 +111,8 @@
 
     function sync() {
       Array.prototype.slice.call(fam.children).forEach(function (x) { x.classList.toggle("on", x.dataset.fam === S.family); });
+      var on = fam.querySelector("button.on");
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { } }
       renderGrid();
     }
     function renderGrid() {
