@@ -8,6 +8,10 @@
   window.__nurNoorHead = true;
 
   var CSS = [
+    /* القديم: حقول الفورم 36px وزراير حفظ/إلغاء تحت بعض بعرض كامل */
+    "[role=dialog] input:not([type=file]),[role=dialog] select,[role=dialog] [role=combobox]{height:36px!important;min-height:36px!important;font-size:13.5px}",
+    "[role=dialog] .nur-dlgfoot{display:flex!important;flex-direction:column-reverse!important;gap:8px!important;width:100%;background:transparent!important;margin-top:12px!important}",
+    "[role=dialog] .nur-dlgfoot>button{width:100%!important;height:36px!important;min-height:36px!important}",
     ".nur-hd{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding-bottom:8px!important}",
     ".nur-hd>h1,.nur-hd>h2,.nur-hd>h3,.nur-hd>h4{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;width:100%!important;margin:0!important;flex:none!important}",
     ".nur-hd-act{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none!important;max-width:100%}",
@@ -158,7 +162,12 @@
     }
   }
 
-  function run() { injectCss(); fixHeaders(); fixAvatars(); fixFilters(); }
+  function fixDialogFoot() {
+    var fs = document.querySelectorAll("[role=dialog] div.flex.justify-end");
+    for (var i = 0; i < fs.length; i++) fs[i].classList.add("nur-dlgfoot");
+  }
+
+  function run() { injectCss(); fixHeaders(); fixAvatars(); fixFilters(); fixDialogFoot(); }
 
   var t = null;
   function schedule() { clearTimeout(t); t = setTimeout(run, 80); }
