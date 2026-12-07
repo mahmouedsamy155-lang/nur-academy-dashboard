@@ -32,9 +32,59 @@
     return { table: t, heads: heads };
   }
 
+  function loadLessons() {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var q = d.transaction("rows", "readonly").objectStore("rows").getAll();
+        q.onsuccess = function () {
+          res((q.result || []).filter(function (r) { return r.table === "lessons"; }).map(function (r) { return r.value || {}; }));
+        };
+        q.onerror = function () { res([]); };
+      });
+    });
+  }
+  /* ٣ أعمدة القديم الناقصة: الحالة · عدد الحصص · الراتب المستحق (قبل الإجراءات) */
+  function extraCols(f) {
+    if (f.heads.indexOf("الحالة") > -1) return;
+    loadTeachers().then(function (teachers) {
+      return loadLessons().then(function (lessons) {
+        var headRow = f.table.querySelector("thead tr");
+        var rows = f.table.querySelectorAll("tbody tr");
+        var lastTh = headRow.children[headRow.children.length - 1];
+        ["الحالة", "عدد الحصص", "الراتب المستحق"].forEach(function (h) {
+          var th = document.createElement("th");
+          th.textContent = h;
+          headRow.insertBefore(th, lastTh);
+        });
+        /* القديم ٩ أعمدة: عمود «تواصل» مش موجود عنده — بنخفيه (مش بنشيله من الدوم) */
+        var hid = f.heads.indexOf("تواصل");
+        if (hid > -1) {
+          headRow.children[hid].style.setProperty("display", "none", "important");
+          for (var q = 0; q < rows.length; q++) {
+            if (rows[q].children[hid]) rows[q].children[hid].style.setProperty("display", "none", "important");
+          }
+        }
+        for (var i = 0; i < rows.length; i++) {
+          var t = teachers[i] || {};
+          var mine = lessons.filter(function (l) { return l.teacher_id === t.id; });
+          var n = mine.length;
+          var rate = Number(t.rate_per_lesson || 0);
+          var vals = [t.status || (t.active === false ? "متوقف" : "نشط"), String(n), (n * rate).toFixed(2) + " $"];
+          var lastTd = rows[i].children[rows[i].children.length - 1];
+          vals.forEach(function (v) {
+            var td = document.createElement("td");
+            td.textContent = v;
+            rows[i].insertBefore(td, lastTd);
+          });
+        }
+      });
+    }).catch(function () { });
+  }
+
   function run() {
     var f = findTable();
     if (!f) return;
+    extraCols(f);
     if (f.heads.indexOf("خصم الأكاديمية") > -1) return;
     var idx = f.heads.indexOf("الأكاديمية");
     if (idx === -1) return;
