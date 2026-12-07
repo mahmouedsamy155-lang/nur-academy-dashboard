@@ -155,6 +155,14 @@
     "#nur-lessons .lt-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-lessons .lt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}","#nur-lessons .lt-scroll::-webkit-scrollbar{height:8px}","#nur-lessons .lt-scroll::-webkit-scrollbar-thumb{background:#c9b48a;border-radius:999px}","#nur-lessons .lt-scroll::-webkit-scrollbar-track{background:#f4efe2}",
     "#nur-lessons table{width:100%;border-collapse:collapse;font-size:12px;min-width:860px}",
+    "#nur-lessons .lt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px;flex-wrap:wrap}",
+    "#nur-lessons .lt-accard{display:flex;align-items:center;gap:8px;border:1px solid #e6dcc4;background:#fffdf8;border-radius:12px;padding:6px 10px}",
+    "#nur-lessons .lt-aclbl{font-size:11.5px;color:#7a7059}",
+    "#nur-lessons .lt-count{font-size:11.5px;color:#7a7059}",
+    "#nur-lessons .lt-chips-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}",
+    "#nur-lessons .lt-chip{height:36px;border:1px solid #e6dcc4;background:#fff;color:#5c5341;border-radius:999px;padding:0 14px;font-size:12.5px;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a89a7c 50%),linear-gradient(135deg,#a89a7c 50%,transparent 50%);background-position:calc(0% + 12px) 16px,calc(0% + 17px) 16px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:30px}",
+    "#nur-lessons .lt-chip.lt-pri{background:linear-gradient(135deg,#c9a227,#b08d1d);border-color:#a8841a;color:#fffdf7;background-image:none;padding-left:14px;font-weight:700}",
+    "#nur-lessons .lt-chip.lt-out{background:#fff;border-color:#c9a227;color:#8a6d1f;background-image:none;padding-left:14px;font-weight:700}",
     "#nur-lessons th{background:#fdfbf5;color:#7a7059;font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap;border-bottom:1px solid #eee3ca}",
     "#nur-lessons td{padding:9px 8px;border-bottom:1px solid #f1e9d8;white-space:nowrap}",
     "#nur-lessons tr:last-child td{border-bottom:0}",
@@ -504,54 +512,45 @@
     hd.appendChild(ce("h3", "lt-title", "الحصص (" + num((S.lessons || []).length) + ")"));
     root.appendChild(hd);
 
-    var acts = ce("div", "lt-acts");
-    var filters = ce("div", "lt-filters");
-    var seg = ce("div", "lt-seg");
-    [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["custom", "فترة مخصصة"]].forEach(function (p) {
-      var b = ce("button", S.period === p[0] ? "on" : null, p[1]);
-      b.onclick = function () { S.period = p[0]; render(); };
-      seg.appendChild(b);
+    /* شيبس بليبل زي القديم: كارت «الأكاديمية الحالية» + «تسجيل الحصص (N)» + سطر شيبس */
+    var head = ce("div", "lt-head");
+    var acCard = ce("div", "lt-accard");
+    acCard.appendChild(ce("span", "lt-aclbl", "الأكاديمية الحالية"));
+    var acSel = ce("select", "lt-chip lt-acsel");
+    var oAll = ce("option", null, "كل الأكاديميات"); oAll.value = ""; acSel.appendChild(oAll);
+    (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; acSel.appendChild(o); });
+    acSel.value = S.academy || "";
+    acSel.onchange = function () { S.academy = acSel.value; render(); };
+    acCard.appendChild(acSel);
+    head.appendChild(acCard);
+    head.appendChild(ce("div", "lt-count", "تسجيل الحصص (" + num(S.lessons.length) + " حصة معروضة)"));
+    root.appendChild(head);
+
+    var chips = ce("div", "lt-chips-row");
+    var perSel = ce("select", "lt-chip");
+    [["week", "هذا الأسبوع"], ["month", "هذا الشهر"], ["custom", "فترة مخصصة"]].forEach(function (p2) {
+      var o = ce("option", null, p2[1]); o.value = p2[0]; if (S.period === p2[0]) o.selected = true; perSel.appendChild(o);
     });
-    filters.appendChild(seg);
+    perSel.onchange = function () { S.period = perSel.value; render(); };
+    chips.appendChild(perSel);
 
-    if (S.period === "custom") {
-      var fw = ce("span"); fw.style.cssText = "display:inline-flex;gap:4px;align-items:center";
-      var f1 = ce("input"); f1.type = "date"; f1.value = S.from || ""; f1.title = "من";
-      var f2 = ce("input"); f2.type = "date"; f2.value = S.to || ""; f2.title = "إلى";
-      f1.onchange = function () { S.from = f1.value; render(); };
-      f2.onchange = function () { S.to = f2.value; render(); };
-      fw.appendChild(f1); fw.appendChild(f2);
-      filters.appendChild(fw);
-    }
+    var acSel2 = ce("select", "lt-chip");
+    var oAll2 = ce("option", null, "كل الأكاديميات"); oAll2.value = ""; acSel2.appendChild(oAll2);
+    (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; acSel2.appendChild(o); });
+    acSel2.value = S.academy || "";
+    acSel2.onchange = function () { S.academy = acSel2.value; render(); };
+    chips.appendChild(acSel2);
 
-    var fsel = ce("div", "lt-fsel");
-    function chipGroup(items, cur, onPick) {
-      var box = ce("div", "lt-chips");
-      items.forEach(function (it) {
-        var b = ce("button", cur === it[0] ? "on" : null, it[1]);
-        b.onclick = function () { onPick(it[0]); };
-        box.appendChild(b);
-      });
-      return box;
-    }
-    fsel.appendChild(chipGroup(
-      [["", "كل الأكاديميات"]].concat((S.academies || []).map(function (a) { return [a.id, a.name || "بدون اسم"]; })),
-      S.academy, function (v) { S.academy = v; render(); }));
-    fsel.appendChild(chipGroup(
-      [["", "كل المعلمين"]].concat(S.teachers.map(function (t) { return [t.id, t.name]; })),
-      S.teacher, function (v) { S.teacher = v; render(); }));
-    fsel.appendChild(chipGroup(
-      [["", "كل الطلاب"]].concat(S.students.map(function (t) { return [t.id, t.name]; })),
-      S.student, function (v) { S.student = v; render(); }));
-    filters.appendChild(fsel);
+    var stSel = ce("select", "lt-chip");
+    var oAll3 = ce("option", null, "كل الطلاب"); oAll3.value = ""; stSel.appendChild(oAll3);
+    (S.students || []).forEach(function (t) { var o = ce("option", null, t.name || "بدون اسم"); o.value = t.id; stSel.appendChild(o); });
+    stSel.value = S.student || "";
+    stSel.onchange = function () { S.student = stSel.value; render(); };
+    chips.appendChild(stSel);
 
-
-    var add = ce("button", "lt-btn pri lt-ico2", "");
-    add.innerHTML = ICON.plus || "";
-    add.title = "حصة جديدة"; add.setAttribute("aria-label", "حصة جديدة");
+    var add = ce("button", "lt-chip lt-pri", "+ حصة جديدة");
     add.onclick = function () {
       revealApp();
-      /* بنختار الزرار الظاهر فعلاً (فيه نسخة مخفية من الصفحة، والزرار اللي جواها بيفتح نافذة جوه الشجرة المخفية) */
       var vis = Array.prototype.slice.call(document.querySelectorAll(".route-content button")).filter(function (b) {
         return /حصة جديدة/.test(b.textContent || "") && !b.closest('[id^="nur-"]') && b.offsetParent !== null;
       })[0];
@@ -561,30 +560,15 @@
       else { hideApp(); location.hash = "#/calendar"; return; }
       watchDialog();
     };
-    acts.appendChild(add);
+    chips.appendChild(add);
 
-    var saveImg = ce("button", "lt-btn lt-ico2", "");
-    saveImg.innerHTML = ICON.save;
-    saveImg.title = "حفظ الصورة"; saveImg.setAttribute("aria-label", "حفظ الصورة");
-    saveImg.onclick = function () { saveReportImage(); };
-    acts.appendChild(saveImg);
-
-    var shareImg = ce("button", "lt-btn lt-ico2", "");
-    shareImg.innerHTML = ICON.share;
-    shareImg.title = "مشاركة الصورة"; shareImg.setAttribute("aria-label", "مشاركة الصورة");
-    shareImg.onclick = function () { shareReportImage(); };
-    acts.appendChild(shareImg);
-
-    var rep = ce("button", "lt-btn lt-ico2", "");
-    rep.innerHTML = ICON.chart;
-    rep.title = "تقارير الحصص"; rep.setAttribute("aria-label", "تقارير الحصص");
+    var rep = ce("button", "lt-chip lt-out", "تقارير الحصص");
     rep.onclick = function () {
       if (window.nurOpenLessonReports) { window.nurOpenLessonReports({ academy: S.acadMode ? (S.academy || "") : "" }); return; }
       location.hash = "#/tools/reports";
     };
-    acts.appendChild(rep);
-    root.appendChild(filters);
-    root.appendChild(acts);
+    chips.appendChild(rep);
+    root.appendChild(chips);
 
     var rows = S.lessons.filter(function (l) {
       return inPeriod(l) && (!S.teacher || l.teacher_id === S.teacher) && (!S.student || l.student_id === S.student)
