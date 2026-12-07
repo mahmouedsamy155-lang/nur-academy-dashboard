@@ -171,7 +171,10 @@
     var tables = [], i;
     for (i = 0; i < all.length; i++) {
       var head = all[i].querySelector("thead");
-      if (head && /اسم الطالب/.test(head.textContent || "")) tables.push(all[i]);
+      if (!head || !/اسم الطالب/.test(head.textContent || "")) continue;
+      var vis = all[i].getBoundingClientRect();
+      if (all[i].offsetParent === null || vis.width === 0) continue; /* جدول مخفي/مكرر */
+      tables.push(all[i]);
     }
     var lists = document.querySelectorAll(".nsc-list");
     if (!tables.length) {
@@ -186,7 +189,10 @@
       var rows = [].filter.call(t.querySelectorAll("tbody tr"), isStudentRow);
       for (var r = 0; r < rows.length; r++) {
         var row = rows[r], c = row.children;
-        var nm = (c[m["اسم الطالب"] != null ? m["اسم الطالب"] : 0] || {}).textContent || "";
+        var nameCell = c[m["اسم الطالب"] != null ? m["اسم الطالب"] : 0];
+        var nm = (nameCell || {}).textContent || "";
+        var av = nameCell ? nameCell.querySelector("[data-slot=avatar]") : null;
+        if (av) nm = nm.slice((av.textContent || "").trim().length);
         var ph = (c[m["رقم هاتف الطالب"] != null ? m["رقم هاتف الطالب"] : 1] || {}).textContent || "";
         var k = nm.replace(/\s+/g, " ").trim() + "|" + ph.replace(/\s+/g, "");
         if (seen[k]) continue;
