@@ -15,7 +15,7 @@
     ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
     ".nsc-av{position:absolute;left:10px;top:-18px;width:47px;height:47px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
     ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}",
-    ".nsc-name{font-size:13.5px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:8px 0 0 58px}",
+    ".nsc-name{font-size:13.5px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:8px 0 0 68px}",
     ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important;letter-spacing:-0.1px}",
     ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
     ".nsc-nat{font-size:11.5px;color:#5c5341}",
@@ -167,56 +167,66 @@
 
   function run() {
     css();
-    var tables = [];
     var all = document.querySelectorAll(".route-content table");
-    for (var q = 0; q < all.length; q++) {
-      var head = all[q].querySelector("thead");
-      if (head && /اسم الطالب/.test(head.textContent || "")) tables.push(all[q]);
+    var tables = [], i;
+    for (i = 0; i < all.length; i++) {
+      var head = all[i].querySelector("thead");
+      if (head && /اسم الطالب/.test(head.textContent || "")) tables.push(all[i]);
     }
     var lists = document.querySelectorAll(".nsc-list");
     if (!tables.length) {
-      for (var z = 0; z < lists.length; z++) lists[z].remove();
+      for (i = 0; i < lists.length; i++) lists[i].remove();
       return;
     }
-    for (var i = 0; i < tables.length; i++) {
+    var seen = {}, picked = [], map = null, host = null;
+    for (i = 0; i < tables.length; i++) {
       var t = tables[i];
       t.style.setProperty("display", "none", "important");
+      var m = headMap(t);
+      var rows = [].filter.call(t.querySelectorAll("tbody tr"), isStudentRow);
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r], c = row.children;
+        var nm = (c[m["اسم الطالب"] != null ? m["اسم الطالب"] : 0] || {}).textContent || "";
+        var ph = (c[m["رقم هاتف الطالب"] != null ? m["رقم هاتف الطالب"] : 1] || {}).textContent || "";
+        var k = nm.replace(/\s+/g, " ").trim() + "|" + ph.replace(/\s+/g, "");
+        if (seen[k]) continue;
+        seen[k] = 1;
+        picked.push({ row: row, map: m });
+        if (!map) map = m;
+      }
+      if (!host) {
+        var wrap = t.closest(".nur-mtable-on") || t.parentElement;
+        host = (wrap.parentElement || wrap);
+      }
+      // إخفاء تلميح السحب
       var hint = t.parentElement ? t.parentElement.parentElement : null;
       if (hint) {
         var cands = hint.querySelectorAll("p,div,span");
         for (var h = 0; h < cands.length; h++) {
-          if (/اسحب الجدول/.test((cands[h].textContent || "")) && cands[h].children.length === 0) cands[h].style.setProperty("display", "none", "important");
+          if (/اسحب الجدول/.test(cands[h].textContent || "") && cands[h].children.length === 0) cands[h].style.setProperty("display", "none", "important");
         }
       }
-      var wrap = t.closest(".nur-mtable-on") || t.parentElement;
-      var host = wrap.parentElement || wrap;
-      var map = headMap(t);
-      var rows = [].filter.call(t.querySelectorAll("tbody tr"), isStudentRow);
-      var sig = i + "|" + rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
-      var existing = null;
-      for (var k = 0; k < lists.length; k++) {
-        if (lists[k].getAttribute("data-for") === String(i)) { existing = lists[k]; break; }
+    }
+    if (!picked.length || !host) return;
+    var sig = picked.length + "|" + picked.map(function (o) { return (o.row.textContent || "").trim().slice(0, 50); }).join("#");
+    var existing = document.querySelector(".nsc-list");
+    if (existing && existing.getAttribute("data-sig") === sig) return;
+    var list = document.createElement("div");
+    list.className = "nsc-list";
+    list.setAttribute("data-sig", sig);
+    for (var q = 0; q < picked.length; q++) list.appendChild(build(picked[q].row, q + 1, picked[q].map));
+    if (existing) existing.replaceWith(list);
+    else host.insertBefore(list, host.firstChild);
+    var pnl = host;
+    for (var up = 0; up < 3 && pnl; up++) {
+      if (pnl.classList && (pnl.classList.contains("st-card") || (pnl.classList.contains("rounded-xl") && pnl.classList.contains("border")))) {
+        pnl.style.setProperty("background", "transparent", "important");
+        pnl.style.setProperty("background-color", "transparent", "important");
+        pnl.style.setProperty("border-color", "transparent", "important");
+        pnl.style.setProperty("box-shadow", "none", "important");
+        break;
       }
-      if (existing && existing.getAttribute("data-sig") === sig) continue;
-      var list = document.createElement("div");
-      list.className = "nsc-list";
-      list.setAttribute("data-sig", sig);
-      list.setAttribute("data-for", String(i));
-      for (var r2 = 0; r2 < rows.length; r2++) list.appendChild(build(rows[r2], r2 + 1, map));
-      if (existing) existing.replaceWith(list);
-      else host.insertBefore(list, wrap.nextSibling);
-      // شيل البانل الأبيض حوالين الكروت (القديم: الكارت على الكريم مباشرة)
-      var pnl = host;
-      for (var up = 0; up < 3 && pnl; up++) {
-        if (pnl.classList && (pnl.classList.contains("st-card") || (pnl.classList.contains("rounded-xl") && pnl.classList.contains("border")))) {
-          pnl.style.setProperty("background", "transparent", "important");
-          pnl.style.setProperty("background-color", "transparent", "important");
-          pnl.style.setProperty("border-color", "transparent", "important");
-          pnl.style.setProperty("box-shadow", "none", "important");
-          break;
-        }
-        pnl = pnl.parentElement;
-      }
+      pnl = pnl.parentElement;
     }
   }
 
