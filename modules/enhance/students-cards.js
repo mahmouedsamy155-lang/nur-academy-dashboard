@@ -1,88 +1,154 @@
-/* students-cards.js — شكل كروت لجدول الطلاب على الموبايل (تحت ٦٤٠px).
-   الجدول نفسه بيفضل كما هو على الشاشات الكبيرة (١٤ عمود زي الأصل).
-   الكارت: الاسم + الأكاديمية/المعلم فوق، ثم الوالد والوالدة وأرقامهم كروابط واتساب، ثم الأعداد. */
+/* students-cards.js — كومپوننت كارت الطالب على الموبايل (زي القديم)
+   على ≤639px الجدول بيتخفي خالص والكروت بتترسم من نفس صفوفه.
+   أزرار الكارت بتنده أزرار الصف الأصلي (فالهاندلر الحقيقي شغال). */
 (function () {
   "use strict";
+  if (window.__nurStudentsCards) return;
+  window.__nurStudentsCards = true;
+
   var CSS = [
-    "@media (max-width:639px){",
-    "table.nur-scards{border-collapse:separate;border-spacing:0}",
-    "table.nur-scards thead{display:none}",
-    "table.nur-scards tbody{display:flex;flex-direction:column;gap:10px}",
-    "table.nur-scards tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border:1px solid var(--border,#e3ce92);border-radius:14px;padding:12px;background:var(--card,#fff)}",
-    "table.nur-scards td{display:block;padding:0!important;border:0!important;white-space:normal!important;font-size:12px;line-height:1.6;width:auto}",
-    "table.nur-scards td[data-l]:not(.nur-empty)::before{content:attr(data-l) \": \";color:var(--muted-foreground,#625c4e);font-size:11px}",
-    "table.nur-scards td.nur-empty{display:none}",
-    "table.nur-scards td:nth-child(1){order:1;width:100%;font-weight:700;font-size:15px;margin-bottom:2px}",
-    "table.nur-scards td:nth-child(7){order:2;width:100%;color:var(--muted-foreground,#625c4e);font-size:11px}",
-    "table.nur-scards td:nth-child(8){order:3;width:100%;color:var(--muted-foreground,#625c4e);font-size:11px;margin-bottom:4px}",
-    "table.nur-scards td:nth-child(3),table.nur-scards td:nth-child(5){order:4;width:calc(50% - 6px)}",
-    "table.nur-scards td:nth-child(4),table.nur-scards td:nth-child(6){order:5;width:calc(50% - 6px);margin-bottom:2px}",
-    "table.nur-scards td:nth-child(10),table.nur-scards td:nth-child(11),table.nur-scards td:nth-child(12){order:6;margin-top:4px}",
-    "table.nur-scards td:nth-child(2),table.nur-scards td:nth-child(9),table.nur-scards td:nth-child(13),table.nur-scards td:nth-child(14){order:7;margin-top:6px}",
-    "table.nur-scards td:nth-child(14){width:100%;display:flex;gap:6px}",
-    "table.nur-scards a.nur-wa{color:#0f766e;text-decoration:underline}",
-    "table.nur-scards.nur-strip tbody{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}",
-    "table.nur-scards.nur-strip tbody::-webkit-scrollbar{display:none}",
-    "table.nur-scards.nur-strip tr{flex:0 0 80%;scroll-snap-align:start;scroll-margin-inline:2px;box-shadow:var(--shadow-soft,0 4px 14px #0001)}",
+    "@media(max-width:639px){",
+    "table.nur-scards{display:none!important}",
+    ".nsc-list{display:flex!important;flex-direction:column!important;gap:12px!important;margin:4px 0 8px}",
+    ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:14px 14px 10px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
+    ".nsc-av{position:relative;width:47px;height:47px;border-radius:999px;background:#f7f0d6;border:2px solid #e3c158;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:17px;margin-top:-24px;margin-right:2px}",
+    ".nsc-num{position:absolute;top:-4px;right:-6px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}",
+    ".nsc-name{font-size:15px;font-weight:800;color:#3d3527;margin:2px 0 4px}",
+    ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.7}",
+    ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
+    ".nsc-nat{font-size:11.5px;color:#5c5341}",
+    ".nsc-st{font-size:11px;font-weight:700;color:#8a6a1c;background:#f3ebcf;border:1px solid #e8dcbc;border-radius:6px;padding:2px 8px}",
+    ".nsc-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px dashed #f0e8d4}",
+    ".nsc-acts button{width:32px;height:32px;border-radius:9px;border:1px solid #eee3cc;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}",
+    ".nsc-acts button svg{width:15px;height:15px}",
+    ".nsc-acts .nsc-del{color:#d9534f}.nsc-acts .nsc-ed{color:#c9a13c}.nsc-acts .nsc-wa{color:#25a35a}",
     "}"
   ].join("");
 
-  function wa(p) {
-    var d = String(p || "").replace(/[٠-٩]/g, function (x) { return "٠١٢٣٤٥٦٧٨٩".indexOf(x); }).replace(/\D/g, "");
-    if (d.length < 8) return null;
-    if (/^01\d{9}$/.test(d)) return "https://wa.me/20" + d.slice(1);
-    if (/^1\d{9}$/.test(d)) return "https://wa.me/20" + d;
-    if (d.indexOf("00") === 0) return "https://wa.me/" + d.slice(2);
-    return "https://wa.me/" + d;
+  var STATUS = { paused: "متوقف مؤقت", active: "نشط", inactive: "متوقف", stopped: "متوقف مؤقت", archived: "مؤرشف", pending: "قيد الانتظار" };
+  var FLAG = { "مصري": "🇪🇬", "سعودي": "🇸🇦", "سوداني": "🇸🇩", "يمني": "🇾🇪", "ليبي": "🇱🇾", "أردني": "🇯🇴", "سوري": "🇸🇾", "فلسطيني": "🇵🇸", "مغربي": "🇲🇦", "جزائري": "🇩🇿", "تونسي": "🇹🇳", "عراقي": "🇮🇶", "كويتي": "🇰🇼", "إماراتي": "🇦🇪", "قطري": "🇶🇦", "بحريني": "🇧🇭", "عماني": "🇴🇲" };
+
+  function css() {
+    if (document.getElementById("nsc-css")) return;
+    var s = document.createElement("style");
+    s.id = "nsc-css";
+    s.textContent = CSS;
+    document.head.appendChild(s);
   }
 
-  function enhance() {
-    var tables = document.querySelectorAll("table");
-    for (var i = 0; i < tables.length; i++) {
-      var t = tables[i];
-      var head = t.querySelector("thead tr");
-      if (!head) continue;
-      var hs = [].map.call(head.children, function (th) { return (th.textContent || "").trim(); });
-      if (hs.indexOf("هاتف الوالدة") === -1) continue;
-      t.classList.add("nur-scards"); t.classList.toggle("nur-strip", /^#?\/?(home)?\/?$/.test(location.hash));
-      var rows = t.querySelectorAll("tbody tr");
-      for (var r = 0; r < rows.length; r++) {
-        var tds = rows[r].children;
-        for (var c = 0; c < tds.length; c++) {
-          var td = tds[c];
-          var label = hs[c] || "";
-          if (label && label !== "الإجراءات" && c !== 0) td.setAttribute("data-l", label);
-          var txt = (td.textContent || "").trim();
-          if (!txt || txt === "—") td.classList.add("nur-empty");
-          if ((c === 3 || c === 5) && !td.querySelector("a") && txt && txt !== "—") {
-            var url = wa(txt);
-            if (url) {
-              var a = document.createElement("a");
-              a.className = "nur-wa";
-              a.href = url;
-              a.target = "_blank";
-              a.rel = "noreferrer";
-              a.setAttribute("dir", "ltr");
-              a.textContent = txt;
-              td.textContent = "";
-              td.appendChild(a);
-            }
-          }
-        }
-      }
+  var ICONS = {
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+    ed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z"/></svg>'
+  };
+
+  function kind(btn) {
+    var svg = btn.querySelector("svg");
+    var cls = svg ? (svg.getAttribute("class") || "") : "";
+    var t = (btn.getAttribute("title") || btn.getAttribute("aria-label") || "").toLowerCase();
+    if (/واتس|whats/.test(t) || /whats/.test(cls)) return "wa";
+    if (/trash|delete|حذف/.test(cls + t)) return "del";
+    if (/pencil|edit|تعديل/.test(cls + t)) return "ed";
+    return "";
+  }
+
+  function build(tr, idx) {
+    var c = tr.children;
+    var txt = function (i) { return ((c[i] && c[i].textContent) || "").trim(); };
+    var nameEl = c[0] ? c[0].querySelector("[data-slot=avatar]") : null;
+    var initial = nameEl ? (nameEl.textContent || "").trim().slice(0, 1) : (txt(0).slice(0, 1) || "؟");
+    var name = txt(0).replace(/^\s*\S\s*/, "") || txt(0);
+    if (nameEl) name = txt(0).slice(initial.length).trim() || name;
+
+    var card = document.createElement("div");
+    card.className = "nsc";
+
+    var av = document.createElement("div");
+    av.className = "nsc-av";
+    av.textContent = initial;
+    var num = document.createElement("i");
+    num.className = "nsc-num";
+    num.textContent = window.__nurAr ? window.__nurAr(idx) : String(idx);
+    av.appendChild(num);
+    card.appendChild(av);
+
+    var nameD = document.createElement("div");
+    nameD.className = "nsc-name";
+    nameD.textContent = name;
+    card.appendChild(nameD);
+
+    var det = document.createElement("div");
+    det.className = "nsc-det";
+    var lessons = txt(9), mem = txt(10), phone = txt(1);
+    var parts = [];
+    if (lessons) parts.push("عدد الحصص " + lessons);
+    if (mem) parts.push("المحفوظ: " + mem);
+    if (phone) parts.push("رقم هاتف الطالب " + phone);
+    det.textContent = parts.join(" · ");
+    card.appendChild(det);
+
+    var meta = document.createElement("div");
+    meta.className = "nsc-meta";
+    var nat = txt(8);
+    if (nat) {
+      var n = document.createElement("span");
+      n.className = "nsc-nat";
+      n.textContent = "الجنسية: " + (FLAG[nat] ? FLAG[nat] + " " : "") + nat;
+      meta.appendChild(n);
     }
+    var st = txt(12);
+    if (st) {
+      var s = document.createElement("span");
+      s.className = "nsc-st";
+      s.textContent = STATUS[st.toLowerCase()] || st;
+      meta.appendChild(s);
+    }
+    card.appendChild(meta);
+
+    var acts = document.createElement("div");
+    acts.className = "nsc-acts";
+    var src = c[13] ? c[13].querySelectorAll("button") : [];
+    var order = [["del", "nsc-del"], ["ed", "nsc-ed"], ["wa", "nsc-wa"]];
+    order.forEach(function (pair) {
+      var target = null;
+      for (var i = 0; i < src.length; i++) { if (kind(src[i]) === pair[0]) { target = src[i]; break; } }
+      if (!target) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = pair[1];
+      b.innerHTML = ICONS[pair[0]];
+      b.onclick = function () { target.click(); };
+      acts.appendChild(b);
+    });
+    if (acts.children.length) card.appendChild(acts);
+    return card;
   }
 
+  function run() {
+    css();
+    var table = document.querySelector("table.nur-scards");
+    var old = document.querySelector(".nsc-list");
+    if (!table) { if (old) old.remove(); return; }
+    var rows = table.querySelectorAll("tbody tr");
+    var sig = rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
+    if (old && old.getAttribute("data-sig") === sig) return;
+    var list = document.createElement("div");
+    list.className = "nsc-list";
+    list.setAttribute("data-sig", sig);
+    for (var i = 0; i < rows.length; i++) list.appendChild(build(rows[i], i + 1));
+    if (old) old.replaceWith(list);
+    else table.parentElement.insertBefore(list, table.nextSibling);
+  }
+
+  var pending = null;
+  function schedule() { if (pending) return; pending = setTimeout(function () { pending = null; try { run(); } catch (e) { } }, 300); }
   function boot() {
-    var st = document.createElement("style");
-    st.textContent = CSS;
-    document.head.appendChild(st);
-    enhance();
-    var mo = new MutationObserver(function () { enhance(); });
-    mo.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("hashchange", function () { setTimeout(enhance, 300); });
+    run();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("resize", schedule);
+    setInterval(schedule, 2000);
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
