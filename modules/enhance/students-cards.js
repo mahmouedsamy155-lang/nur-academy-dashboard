@@ -205,6 +205,18 @@
       for (var r2 = 0; r2 < rows.length; r2++) list.appendChild(build(rows[r2], r2 + 1, map));
       if (existing) existing.replaceWith(list);
       else host.insertBefore(list, wrap.nextSibling);
+      // شيل البانل الأبيض حوالين الكروت (القديم: الكارت على الكريم مباشرة)
+      var pnl = host;
+      for (var up = 0; up < 3 && pnl; up++) {
+        if (pnl.classList && (pnl.classList.contains("st-card") || (pnl.classList.contains("rounded-xl") && pnl.classList.contains("border")))) {
+          pnl.style.setProperty("background", "transparent", "important");
+          pnl.style.setProperty("background-color", "transparent", "important");
+          pnl.style.setProperty("border-color", "transparent", "important");
+          pnl.style.setProperty("box-shadow", "none", "important");
+          break;
+        }
+        pnl = pnl.parentElement;
+      }
     }
   }
 
