@@ -11,6 +11,8 @@
     certificates: "certificates", "lesson-counts": "links"
   };
   var KEY = "nur-alias-target";
+  /* القديم: /noor = الرئيسية (صفر تابات). عندنا بنوجّهها للرئيسية بنفس المحتوى. */
+  var DIRECT = { noor: "home" };
 
   function slugNow() {
     var h = (location.hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");
@@ -19,7 +21,15 @@
     return MAP.hasOwnProperty(slug) ? MAP[slug] : null;
   }
 
+  function directNow() {
+    var h = (location.hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");
+    var slug = h.split("?")[0].split("/")[0];
+    return DIRECT.hasOwnProperty(slug) ? DIRECT[slug] : null;
+  }
+
   function fix() {
+    var d = directNow();
+    if (d) { location.replace("#/" + d); return; }
     var target = slugNow();
     if (!target) return;
     try { sessionStorage.setItem(KEY, target); } catch (e) { /* محجوب */ }
