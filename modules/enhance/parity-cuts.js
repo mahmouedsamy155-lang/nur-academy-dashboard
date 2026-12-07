@@ -64,7 +64,15 @@
         var e = ps[j];
         if (e.children.length) continue;
         if (!/^[\s]*[\u0660-\u0669\d]+[\s]*$/.test(e.textContent || "")) continue;
-        if (e.getAttribute("data-keep-latin") !== "1") e.setAttribute("data-keep-latin", "1");
+        if (e.getAttribute("data-keep-latin") !== "1") {
+          e.setAttribute("data-keep-latin", "1");
+          var t0 = e.textContent || "";
+          if (/[\u0660-\u0669]/.test(t0)) {
+            var v0 = "";
+            for (var k = 0; k < t0.length; k++) { var ix = "٠١٢٣٤٥٦٧٨٩".indexOf(t0.charAt(k)); v0 += ix >= 0 ? String(ix) : t0.charAt(k); }
+            e.textContent = v0;
+          }
+        }
       }
     }
   }
