@@ -28,7 +28,7 @@
     var t = document.querySelector("table");
     if (!t) return null;
     var heads = [].map.call(t.querySelectorAll("thead th"), function (h) { return (h.textContent || "").trim(); });
-    if (heads.indexOf("اسم المعلم") === -1) return null;
+    if (heads.indexOf("اسم المعلم") === -1 && heads.indexOf("الاسم") === -1) return null;
     return { table: t, heads: heads };
   }
 

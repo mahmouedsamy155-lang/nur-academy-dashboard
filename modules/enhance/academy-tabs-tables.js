@@ -13,7 +13,9 @@
     "الحصص": { title: "تسجيل الحصص (٠ حصة معروضة)", empty: "لا توجد حصص مسجلة",
       cols: ["التاريخ", "بداية الحصة", "انتهاء الحصة", "الأكاديمية", "الطالب", "الحصة / الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"] },
     "الاشتراكات": { title: "الاشتراكات", empty: "لا توجد بيانات بعد",
-      cols: ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"] }
+      cols: ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"] },
+    "اشتراكات-٦": { title: "الاشتراكات", empty: "لا توجد بيانات بعد",
+      cols: ["الطالب", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"] }
   };
 
   var CSS = [
@@ -56,7 +58,16 @@
       if ((c.innerText || "").trim().length < 3) continue;
       best = c;
     }
-    return best;
+    if (best) return best;
+    /* مفيش كارت مرسوم: نستخدم آخر بلوك مرئي في route-content، وإلا الصفحة نفسها */
+    var rc = document.querySelector(".route-content");
+    if (!rc) return null;
+    var kids = [].slice.call(rc.children).reverse();
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList && kids[i].classList.contains("nur-tabs-sticky")) continue;
+      if (shown(kids[i])) return kids[i];
+    }
+    return rc;
   }
 
   /* صف فاضي جوه الجدول نفسه، وإخفاء كارت «لا يوجد ... بعد» اللي حواليه */
@@ -139,7 +150,8 @@
     var spec = SPEC[tab];
     if (!spec) return;
     style();
-    if (isAcademies()) { academiesRun(); return; }
+    /* /noor: تاب الاشتراكات عنده ٦ أعمدة (القديم)، /academies ٧ */
+    if (tab === "الاشتراكات" && (location.hash || "").indexOf("#/academies") !== 0) spec = SPEC["اشتراكات-٦"];
     var card = cardFor();
     if (!card) return;
     /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
@@ -161,6 +173,10 @@
     var box = build(spec);
     box.setAttribute("data-tab", tab);
     card.appendChild(box);
+    if (!shown(box)) {
+      var rc0 = document.querySelector(".route-content");
+      if (rc0 && card !== rc0) { rc0.appendChild(box); }
+    }
   }
 
   var pending = null;
