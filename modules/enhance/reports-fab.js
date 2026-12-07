@@ -7,7 +7,7 @@
 
   var CSS = [
     "@media(max-width:700px){",
-    ".nur-fab-rep{position:fixed;top:8px;right:10px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
+    ".nur-fab-rep{position:fixed;top:auto;bottom:82px;right:12px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
     "border:0;border-radius:999px;background:linear-gradient(135deg,#e8c968,#c9a13c);color:#3a2f16;font-size:12px;font-weight:800;line-height:1;",
     "box-shadow:0 4px 12px rgba(201,161,60,.32);cursor:pointer}",
     ".nur-fab-rep.on{display:inline-flex}",
@@ -60,44 +60,6 @@
       var sib = strip.nextElementSibling;
       if (sib) sib.style.setProperty("margin-top", "62px", "important");
     }
-    // لو الزرار واقف فوق أي نص، ننزّل الحاوية اللي فيها النص
-    var fr = btn.getBoundingClientRect();
-    var probes = [[fr.left + fr.width / 2, fr.bottom + 3], [fr.left + 6, fr.bottom + 3], [fr.right - 6, fr.bottom + 3]];
-    for (var pi = 0; pi < probes.length; pi++) {
-      var stack = document.elementsFromPoint(probes[pi][0], probes[pi][1]) || [];
-      for (var si = 0; si < stack.length; si++) {
-        var el3 = stack[si];
-        if (!el3 || el3 === btn || el3.contains(btn)) continue;
-        var txt = (el3.textContent || "").trim();
-        if (!txt || el3.children.length > 3) continue;
-        if (el3.getAttribute("data-fabpad")) break;
-        el3.setAttribute("data-fabpad", "1");
-        var pad2 = Math.round(fr.bottom - el3.getBoundingClientRect().top) + 10;
-        if (pad2 > 0) el3.style.setProperty("padding-top", pad2 + "px", "important");
-        break;
-      }
-    }
-
-    // شرائح العدادات: القديم 17px / fs10 بدل 22px / fs12
-    var chips = document.querySelectorAll(".route-content *");
-    for (var ci = 0; ci < chips.length; ci++) {
-      var el2 = chips[ci];
-      if (el2.children.length > 0) continue;
-      var cs2 = getComputedStyle(el2);
-      if (parseFloat(cs2.fontSize) !== 12 || cs2.lineHeight !== "16px") continue;
-      var hh = Math.round(el2.getBoundingClientRect().height);
-      if (hh < 18 || hh > 24) continue;
-      el2.style.setProperty("font-size", "10px", "important");
-      el2.style.setProperty("line-height", "15px", "important");
-      el2.style.setProperty("padding", "1px 8px", "important");
-      el2.style.setProperty("height", "17px", "important");
-      el2.style.setProperty("min-height", "17px", "important");
-      el2.style.setProperty("max-height", "17px", "important");
-      el2.style.setProperty("display", "inline-flex", "important");
-      el2.style.setProperty("align-items", "center", "important");
-      el2.style.setProperty("background-color", "#F3EBCF", "important");
-    }
-
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
     var all = document.querySelectorAll(".route-content *");
     for (var k = 0; k < all.length; k++) {
