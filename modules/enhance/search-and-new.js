@@ -32,6 +32,7 @@
     if (h.indexOf("#/noor") === 0) {
       if (tab === "الطلاب") return { key: "noor-students", add: "طالب جديد" };
       if (tab === "المعلمون") return { key: "noor-teachers", add: "" };
+      if (tab === "الاشتراكات") return { key: "noor-subs", add: "" };
       return null;
     }
     if (h.indexOf("#/academies") === 0) {
@@ -95,8 +96,79 @@
     return b;
   }
 
+
+  /* لقطة للجدول الظاهر كصورة PNG + مشاركتها */
+  function tableCanvas(tbl) {
+    var rows = [].slice.call(tbl.querySelectorAll("tr"));
+    if (!rows.length) return null;
+    var grid = rows.map(function (tr) {
+      return [].slice.call(tr.children).map(function (c) {
+        var sel = c.querySelector("select");
+        return (sel ? sel.options[sel.selectedIndex].text : (c.innerText || "")).trim().replace(/\s+/g, " ");
+      });
+    });
+    var cols = Math.max.apply(null, grid.map(function (r) { return r.length; }));
+    var dpr = 2, pad = 20, W = Math.max(700, cols * 128 + pad * 2), rowH = 38;
+    var H = pad + 46 + grid.length * rowH + pad;
+    var cv = document.createElement("canvas");
+    cv.width = W * dpr; cv.height = H * dpr;
+    var x = cv.getContext("2d");
+    x.scale(dpr, dpr);
+    x.fillStyle = "#fdfbf5"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#c9a227"; x.fillRect(0, 0, W, 6);
+    x.direction = "rtl"; x.textAlign = "right"; x.textBaseline = "middle";
+    var step = (W - pad * 2) / cols;
+    grid.forEach(function (row, ri) {
+      var y = pad + 46 + ri * rowH;
+      if (ri === 0) { x.fillStyle = "#f4ecd8"; x.fillRect(0, pad + 20, W, rowH); }
+      x.fillStyle = ri === 0 ? "#6b6152" : "#3d3527";
+      x.font = (ri === 0 ? "700 " : "") + "14px Cairo, system-ui, sans-serif";
+      row.forEach(function (cell, ci) {
+        var tx = cell || "";
+        if (tx.length > 18) tx = tx.slice(0, 18) + "…";
+        x.fillText(tx, W - pad - ci * step, y);
+      });
+      x.strokeStyle = "#f0e8d4"; x.beginPath(); x.moveTo(0, y + rowH / 2); x.lineTo(W, y + rowH / 2); x.stroke();
+    });
+    return cv;
+  }
+  function toast(msg) {
+    var t = document.createElement("div");
+    t.textContent = msg;
+    t.style.cssText = "position:fixed;bottom:90px;right:50%;transform:translateX(50%);background:#2b2419;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:10px;z-index:9999;font-family:inherit";
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
+  }
+  function doShot(share) {
+    var tbl = document.querySelector(".route-content table");
+    var cv = tbl ? tableCanvas(tbl) : null;
+    if (!cv) { toast("لا يوجد ما يُحفظ"); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { toast("تعذّر إنشاء الصورة"); return; }
+      var file = new File([blob], "nur-table.png", { type: "image/png" });
+      if (share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "جدول" }).catch(function () { });
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "nur-table.png"; a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast(share ? "الصورة اتحفظت" : "الصورة اتحفظت");
+    });
+  }
+
+  function css() {
+    if (document.getElementById("nur-sn-css")) return;
+    var st = document.createElement("style");
+    st.id = "nur-sn-css";
+    st.textContent = ".nur-bar-btn{height:38px;white-space:nowrap;border-radius:10px;border:1px solid #e2d7bd;background:#fff;color:#7a5c14;font-family:inherit;font-size:12.5px;font-weight:600;padding:0 12px;cursor:pointer}";
+    document.head.appendChild(st);
+  }
+
   var lastKey = "";
   function run() {
+    css();
     var s = screen();
     var old = document.querySelectorAll(".nur-search-wrap,.nur-new-btn");
     for (var i = 0; i < old.length; i++) if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
@@ -122,6 +194,16 @@
       row.className = "nur-search-row";
       row.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;width:100%";
       row.appendChild(makeInput(null, true));
+      if (s.bar) {
+        var bs1 = document.createElement("button");
+        bs1.type = "button"; bs1.className = "nur-bar-btn"; bs1.textContent = "لقطة شاشة";
+        bs1.onclick = function () { doShot(false); };
+        row.appendChild(bs1);
+        var bs2 = document.createElement("button");
+        bs2.type = "button"; bs2.className = "nur-bar-btn"; bs2.textContent = "مشاركة اللقطة";
+        bs2.onclick = function () { doShot(true); };
+        row.appendChild(bs2);
+      }
       if (s.add) {
         /* لو التطبيق عنده زرار الإضافة بنفسه، مانكررش زرار تاني */
         var own = false, ab = document.querySelectorAll(".route-content button");
@@ -134,13 +216,24 @@
       if (host && host.parentNode) host.parentNode.insertBefore(row, host);
     } else {
       var tbl = document.querySelector(".route-content table");
+      if (!tbl || !tbl.parentNode) return;
       var box = document.createElement("div");
       box.className = "nur-search-row";
-      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0";
+      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap";
+      box.appendChild(makeInput(null, true));
       if (s.add) box.appendChild(makeBtn(s.add));
-      box.appendChild(makeInput(null));
-      if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl);
-      else return;
+      if (s.bar) {
+        var q1 = document.createElement("button");
+        q1.type = "button"; q1.className = "nur-bar-btn"; q1.textContent = "لقطة شاشة";
+        q1.onclick = function () { doShot(false); };
+        box.appendChild(q1);
+        var q2 = document.createElement("button");
+        q2.type = "button"; q2.className = "nur-bar-btn"; q2.textContent = "مشاركة اللقطة";
+        q2.onclick = function () { doShot(true); };
+        box.appendChild(q2);
+      }
+      var host = tbl.closest(".nur-tscroll") || tbl;
+      host.parentNode.insertBefore(box, host);
     }
     /* بعض الموديولات بتفضّي نص الأزرار — بنرجّعه */
     var nb = document.querySelectorAll(".nur-new-btn");
