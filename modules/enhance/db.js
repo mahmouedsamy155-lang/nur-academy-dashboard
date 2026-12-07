@@ -91,15 +91,42 @@
     });
   }
 
+  /* تنظيف التكرار: نفس (table + id) بمفاتيح مختلفة → نسيب المفتاح القانوني table:id */
+  function dedupe(d) {
+    return new Promise(function (res) {
+      var tx;
+      try { tx = d.transaction("rows", "readwrite"); } catch (e) { return res(0); }
+      var st = tx.objectStore("rows");
+      var q = st.getAll();
+      var removed = 0;
+      q.onsuccess = function () {
+        var all = q.result || [];
+        var seen = {};
+        all.forEach(function (r) {
+          var v = r.value || {};
+          var id = v.id || r.key;
+          var sig = (r.table || "") + "|" + id;
+          var canon = (r.table || "") + ":" + id;
+          if (!seen[sig]) { seen[sig] = r.key; return; }
+          if (r.key === canon) { seen[sig] = canon; return; }
+          try { st.delete(r.key); removed++; } catch (e) { }
+        });
+        tx.oncomplete = function () { res(removed); };
+        tx.onerror = function () { res(removed); };
+      };
+      q.onerror = function () { res(0); };
+    });
+  }
+
   function open() {
     return openVer(VER).then(function (d) {
-      return migrate(d).then(function () { return d; });
+      return migrate(d).then(function () { return dedupe(d); }).then(function () { return d; });
       var ok = d.objectStoreNames.contains("rows") && d.objectStoreNames.contains("meta");
       if (ok) return d;
       var next = (d.version || VER) + 1;
       try { d.close(); } catch (e) { }
       return openVer(next).then(function (d2) {
-        return migrate(d2).then(function () { return d2; });
+        return migrate(d2).then(function () { return dedupe(d2); }).then(function () { return d2; });
       });
     });
   }
