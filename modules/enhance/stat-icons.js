@@ -65,6 +65,7 @@
   }
 
   var CSS = [
+    ".nur-stat-grid{display:grid!important;grid-template-columns:repeat(auto-fill,115px)!important;gap:10px!important;justify-content:start!important;align-items:start!important}",
     ".nur-stat-card{width:115px!important;min-height:134px!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:10px 7px!important;text-align:center}",
     ".nur-stat-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--accent,#c9a227);color:#fff}",
     ".nur-stat-ico svg{width:20px;height:20px}",
@@ -107,6 +108,8 @@
         span.className = "nur-stat-ico";
         span.appendChild(makeIcon(pick(label)));
         c.insertBefore(span, c.firstChild);
+        var grid = c.parentElement;
+        if (grid && !grid.classList.contains("nur-stat-grid")) grid.classList.add("nur-stat-grid");
       }
       digits(box.querySelector("p:last-child"));
     }
