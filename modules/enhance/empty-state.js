@@ -23,23 +23,17 @@
     var rc = document.querySelector(".route-content");
     if (!rc) return;
     css();
+    /* رسالة الفاضي بتاعة التطبيق ممكن تكون عقدة نص لوحدها جوه الكارت (مش عنصر)،
+       فبنلف على عُقد النص. لو لقيناها برّه جدول، الجدول بتاعنا يختفي ونخلّي رسالتها. */
     var outsideMsg = false;
-    var leaves = rc.querySelectorAll("*");
-    for (var i = 0; i < leaves.length; i++) {
-      var e = leaves[i];
-      var s2 = (e.textContent || "").trim();
-      if (s2.indexOf("لا توجد") !== 0 || s2.length > 30) continue;
-      if (e.closest("table")) continue;
+    var tw = document.createTreeWalker(rc, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = tw.nextNode())) {
+      var tv = (node.nodeValue || "").trim();
+      if (tv.indexOf("لا توجد") !== 0 || tv.length > 30) continue;
+      if (node.parentElement && node.parentElement.closest("table")) continue;
       outsideMsg = true;
       break;
-    }
-    if (outsideMsg) {
-      for (var q = 0; q < leaves.length; q++) {
-        var el = leaves[q];
-        var sq = (el.textContent || "").trim();
-        if (sq.indexOf("لا توجد") !== 0 || sq.length > 30) continue;
-        if (el.closest("table")) el.style.setProperty("display", "none", "important");
-      }
     }
     var tables = rc.querySelectorAll("table");
     for (var t = 0; t < tables.length; t++) {
