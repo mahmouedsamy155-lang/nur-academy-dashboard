@@ -37,18 +37,38 @@
     tl.classList.toggle("nur-at-end", pos >= max - 2);
   }
 
+  function visible(tl, act) {
+    var a = act.getBoundingClientRect(), c = tl.getBoundingClientRect();
+    return a.left >= c.left - 1 && a.right <= c.right + 1;
+  }
+
   function center(tl, force) {
     var act = tl.querySelector('[aria-selected="true"]');
     if (!act) return;
     var sel = (act.textContent || "").trim();
-    if (!force && tl.__nurSel === sel) return;
+    var seen = tl.__nurSel === sel;
     tl.__nurSel = sel;
-    /* scrollIntoView بيسحب كل الحاويات القابلة للسحب حوالين الشريط، ومنها جداولنا،
-       فبنسجّل مواضعها ونرجّعها زي ما كانت (الجدول لازم يفضل عند scroll 0 = أول عمود كامل) */
-    var others = Array.prototype.slice.call(document.querySelectorAll(".st-scroll,.nur-tscroll,.lt-scroll")).map(function (el) { return [el, el.scrollLeft]; });
-    try { act.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { }
-    others.forEach(function (pair) { try { pair[0].scrollLeft = pair[1]; } catch (e) { } });
-    edges(tl);
+    if (!force && seen && visible(tl, act)) return;
+    /* بنمرّر الشريط بنفسنا (مش scrollIntoView) عشان منسحبش حاويات تانية،
+       وبنعيد المحاولة على أول فريمات بعد رسم البانل لحد ما التاب النشط يبان */
+    var step = function () {
+      var a = act.getBoundingClientRect(), c = tl.getBoundingClientRect();
+      if (a.width && c.width) {
+        tl.scrollLeft += (a.left + a.width / 2) - (c.left + c.width / 2);
+      }
+      edges(tl);
+    };
+    step();
+    if (visible(tl, act)) return;
+    var n = 0;
+    var again = function () {
+      if (!act.isConnected) return;
+      step();
+      if (visible(tl, act) || ++n >= 8) return;
+      setTimeout(again, 90);
+    };
+    requestAnimationFrame(again);
+    setTimeout(again, 250);
   }
 
   function headerH() {
