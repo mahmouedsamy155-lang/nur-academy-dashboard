@@ -86,12 +86,21 @@
     return h;
   }
 
+  function addBar() {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "إضافة حصة";
+    b.style.cssText = "height:36px;padding:0 18px;border:0;border-radius:12px;background:#8a6d3b;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin:2px 0 12px";
+    b.onclick = openNew;
+    return b;
+  }
+
   function dayCard(label, sub) {
     var c = document.createElement("div");
     c.style.cssText = "position:relative;background:#fffdf7;border:1px solid #efe6d2;border-radius:16px;min-height:210px;padding:12px;margin-bottom:10px";
     var plus = document.createElement("button");
     plus.type = "button"; plus.textContent = "+";
-    plus.style.cssText = "position:absolute;inset-inline-start:12px;top:10px;width:26px;height:26px;border:0;background:transparent;color:#8a7f66;font-size:20px;line-height:1;cursor:pointer";
+    plus.style.cssText = "position:absolute;inset-inline-end:12px;top:10px;width:26px;height:26px;border:0;background:transparent;color:#8a7f66;font-size:20px;line-height:1;cursor:pointer";
     plus.onclick = openNew;
     var t = document.createElement("div");
     t.textContent = label + " " + sub;
@@ -128,7 +137,8 @@
     if (document.getElementById("nur-cal-css")) return;
     var st = document.createElement("style");
     st.id = "nur-cal-css";
-    st.textContent = ".nur-cal-alt .route-content [data-nur-hidden='1']{display:none !important}";
+    st.textContent = ".nur-cal-alt .route-content [data-nur-hidden='1']{display:none !important}" +
+      ".nur-cal-alt .route-content button[aria-label='إضافة حصة']{display:none !important}";
     document.head.appendChild(st);
   }
 
@@ -152,10 +162,25 @@
     });
   }
 
+  function label() {
+    if (mode === "week") {
+      var b = saturdayOf(new Date()); b.setDate(b.getDate() + offset * 7);
+      return "أسبوع السبت " + dm(b) + "/" + b.getFullYear();
+    }
+    var n = new Date(); var m0 = new Date(n.getFullYear(), n.getMonth() + offset, 1);
+    return MONTHS[m0.getMonth()] + " " + m0.getFullYear();
+  }
+
+  function applyChrome() {
+    hideAppViews(true);
+    markTabs(mode === "week" ? "أسبوعي" : "شهري");
+    decorateHeader(label());
+  }
+
   function rehide() {
     if (mode === "day") return;
-    setTimeout(function () { if (mode !== "day") hideAppViews(true); }, 400);
-    setTimeout(function () { if (mode !== "day") hideAppViews(true); }, 1200);
+    setTimeout(function () { if (mode !== "day") applyChrome(); }, 500);
+    setTimeout(function () { if (mode !== "day") applyChrome(); }, 1400);
   }
 
   /* العرض اليومي: ساعات العمل تبدأ ١٠:٠٠ صباحًا زي القديم (مش ١٢:٠٠ صباحًا) */
@@ -187,12 +212,69 @@
       if (t !== "يومي" && t !== "أسبوعي" && t !== "شهري") continue;
       var on = t === active;
       bs[i].setAttribute("aria-selected", on ? "true" : "false");
-      bs[i].classList.toggle("bg-card", on);
-      bs[i].classList.toggle("text-foreground", on);
-      bs[i].classList.toggle("bg-primary", !on);
-      bs[i].classList.toggle("text-primary-foreground", !on);
-      bs[i].style.background = on ? "#fff" : "";
-      bs[i].style.color = on ? "#2b2419" : "";
+      bs[i].style.setProperty("background", on ? "#ffffff" : "#f0e8d6", "important");
+      bs[i].style.setProperty("color", on ? "#2b2419" : "#6b5f47", "important");
+      bs[i].style.setProperty("box-shadow", on ? "0 1px 3px rgba(0,0,0,.12)" : "none", "important");
+      bs[i].style.setProperty("font-size", "11.5px", "important");
+      bs[i].style.setProperty("padding", "0 6px", "important");
+      bs[i].style.setProperty("min-width", "0", "important");
+      bs[i].style.setProperty("height", "30px", "important");
+    }
+  }
+
+  function decorateHeader(text) {
+    var host = rc();
+    if (!host) return;
+    var card = null, kids = [].slice.call(host.children);
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].id === "nur-cal-view") continue;
+      if (kids[i].querySelector && kids[i].querySelector('[role="tab"]')) { card = kids[i]; break; }
+    }
+    if (!card) return;
+    var el = card.querySelector("[data-nur-date]");
+    if (!el) {
+      var re = /^(السبت|الأحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|أسبوع|يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)/;
+      var leaves = card.querySelectorAll("div,span,p,h1,h2,h3");
+      for (var j = 0; j < leaves.length; j++) {
+        var e = leaves[j];
+        if (e.children.length) continue;
+        var t = (e.textContent || "").trim();
+        if (!t || t.length > 40) continue;
+        if (!re.test(t)) continue;
+        if (/^\d/.test(t)) continue;
+        el = e; el.setAttribute("data-nur-date", "1");
+        el.setAttribute("data-nur-orig", t);
+        break;
+      }
+    }
+    if (el) {
+      var want = text || el.getAttribute("data-nur-orig");
+      if ((el.textContent || "").trim() !== want) { el.textContent = want; el.setAttribute("data-keep-latin", "1"); }
+    }
+    var fl = card.querySelectorAll("button");
+    for (var q = 0; q < fl.length; q++) {
+      if (((fl[q].textContent || "").trim()) === "فلتر") {
+        fl[q].style.setProperty("font-size", "11.5px", "important");
+        fl[q].style.setProperty("padding", "0 8px", "important");
+        fl[q].style.setProperty("height", "30px", "important");
+      }
+    }
+    var addBtn = card.querySelector('button[aria-label="إضافة حصة"]');
+    if (!addBtn) {
+      var bs = card.querySelectorAll("button");
+      for (var k = 0; k < bs.length; k++) {
+        if (((bs[k].textContent || "").trim()) === "إضافة حصة") { addBtn = bs[k]; break; }
+      }
+    }
+    if (addBtn) {
+      if (!addBtn.getAttribute("data-nur-orig")) addBtn.setAttribute("data-nur-orig", addBtn.innerHTML);
+      if (text) {
+        addBtn.style.setProperty("display", "none", "important");
+      } else {
+        addBtn.style.removeProperty("display");
+        if (addBtn.getAttribute("data-nur-orig")) addBtn.innerHTML = addBtn.getAttribute("data-nur-orig");
+        ["width", "min-width", "padding", "height", "background", "color", "border-radius", "font-size", "font-weight", "white-space"].forEach(function (pp) { addBtn.style.removeProperty(pp); });
+      }
     }
   }
 
@@ -215,39 +297,32 @@
 
   function render() {
     lastRender = Date.now();
-    window.__nurCalMode = mode;
     var host = rc();
     if (!host) return;
     if ((location.hash || "").indexOf("#/calendar") !== 0) return;
     var old = document.getElementById("nur-cal-view");
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (mode === "day") { hideAppViews(false); trimEarlySlots(); markTabs("يومي"); return; }
+    if (mode === "day") { hideAppViews(false); trimEarlySlots(); markTabs("يومي"); decorateHeader(null); return; }
     hideAppViews(true);
     markTabs(mode === "week" ? "أسبوعي" : "شهري");
     var box = document.createElement("div");
     box.id = "nur-cal-view";
-    var title, back, fwd;
     if (mode === "week") {
-      var base = saturdayOf(new Date()); base.setDate(base.getDate() + offset * 7);
-      title = "أسبوع السبت " + dm(base) + "/" + ar(base.getFullYear());
-      back = function () { offset--; render(); };
-      fwd = function () { offset++; render(); };
-      box.appendChild(header(title, back, fwd));
-      box.appendChild(titleEl("المواعيد المتاحة هذا الأسبوع"));
+      var base = saturdayOf(new Date());
+      base.setDate(base.getDate() + offset * 7);
+      decorateHeader("أسبوع السبت " + dm(base) + "/" + base.getFullYear());
+      box.appendChild(addBar());
       for (var i = 0; i < 7; i++) {
         var d = new Date(base.getTime()); d.setDate(d.getDate() + i);
         box.appendChild(dayCard(DAYS[i], dm(d)));
       }
-      box.appendChild(titleEl("ساعات العمل"));
+      box.appendChild(titleEl("المواعيد المتاحة هذا الأسبوع"));
       box.appendChild(slotGrid());
     } else {
       var now = new Date();
       var m0 = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-      title = MONTHS[m0.getMonth()] + " " + ar(m0.getFullYear());
-      back = function () { offset--; render(); };
-      fwd = function () { offset++; render(); };
-      box.appendChild(header(title, back, fwd));
-      box.appendChild(titleEl("أيام الشهر"));
+      decorateHeader(MONTHS[m0.getMonth()] + " " + m0.getFullYear());
+      box.appendChild(addBar());
       var days = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
       for (var j = 0; j < days; j++) {
         var dd = new Date(m0.getTime()); dd.setDate(dd.getDate() + j);
