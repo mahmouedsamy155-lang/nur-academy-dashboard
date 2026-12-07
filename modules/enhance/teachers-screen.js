@@ -55,7 +55,7 @@
   function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
 
   var CSS = [
-    ".nur-tt-on>*:not(#nur-teachers){display:none!important}",
+    ".nur-tt-on>*:not(#nur-teachers):not(.nur-tabs-sticky){display:none!important}",
     "#nur-teachers{direction:rtl;margin-top:8px}",
     "#nur-teachers .tt-card{background:#fffdf8;border:1px solid #e9e0c9;border-radius:16px;padding:14px}",
     "#nur-teachers .tt-search{position:relative;width:100%;margin-bottom:14px}",
@@ -68,7 +68,8 @@
     "#nur-teachers .tt-btn svg{width:17px;height:17px}",
     "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
-    "#nur-teachers table{width:660px;table-layout:fixed;border-collapse:collapse;font-size:12.5px}",
+    "#nur-teachers table{display:table!important;width:660px!important;table-layout:fixed!important;border-collapse:collapse;font-size:12.5px}",
+    "#nur-teachers thead{display:table-header-group!important}","#nur-teachers tbody{display:table-row-group!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers th,#nur-teachers td{display:table-cell!important}","#nur-teachers colgroup{display:table-column-group!important}","#nur-teachers col{display:table-column!important}",
     "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;font-size:11px;line-height:1.2;padding:9px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;overflow:visible}",
     "#nur-teachers td{padding:9px 8px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#nur-teachers .tt-empty{padding:16px 4px;text-align:left;color:#8a7f6a;font-size:12.5px}",
@@ -123,6 +124,7 @@
     for (var i = 0; i < pn.children.length; i++) {
       var ch = pn.children[i];
       if (ch.id === "nur-teachers") continue;
+      if (ch.classList && ch.classList.contains("nur-tabs-sticky")) continue;
       hidden.push([ch, ch.style.display]);
       ch.style.display = "none";
     }
