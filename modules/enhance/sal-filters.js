@@ -98,33 +98,61 @@
   }
 
   /* أكاديمية نور الدين تتحدد افتراضيًا في نافذة الدورة زي القديم */
-  /* «الأكاديمية» عندنا dropdown مخصص (button[role=combobox])، مش select.
-     بنفتحه ونختار «أكاديمية نور الدين» زي القديم. */
-  var acadTried = null;
-  function prefillAcademy() {
+  /* تصحيحات نافذة «دورة اشتراك الطالب» زي القديم:
+     placeholder «اختر...» · نوع الاشتراك يبدأ «باقة» · بداية الدورة بتاريخ النهارده ·
+     الزرار «تأكيد بيانات الدورة». */
+  var dlgDone = null;
+  function fixDialog() {
     var d = document.querySelector("div[role='dialog']");
-    if (!d) { acadTried = null; return; }
-    if (acadTried === d) return;
-    acadTried = d;
-    var cb = d.querySelector("button[role='combobox']");
-    if (!cb) return;
-    var cur = (cb.textContent || "").replace(/\s+/g, " ").trim();
-    if (cur && cur !== "—" && cur !== "-") return;
-    cb.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
-    cb.click();
-    setTimeout(function () {
-      var opts = document.querySelectorAll("[role='option'],[role='menuitem'],[data-radix-collection-item]");
-      for (var i = 0; i < opts.length; i++) {
-        var t = (opts[i].textContent || "").trim();
-        if (/نور الدين/.test(t)) {
-          opts[i].dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
-          opts[i].click();
-          return;
+    if (!d) { dlgDone = null; return; }
+    if (dlgDone === d) return;
+    dlgDone = d;
+
+    /* ١) placeholder */
+    var cbs = d.querySelectorAll("button[role='combobox']");
+    for (var i = 0; i < cbs.length; i++) {
+      var t = (cbs[i].textContent || "").trim();
+      if (t === "—" || t === "-") cbs[i].textContent = "اختر...";
+    }
+
+    /* ٢) نوع الاشتراك يبدأ «باقة» */
+    var sub = null;
+    for (var k = 0; k < cbs.length; k++) if (/شهري/.test(cbs[k].textContent || "")) sub = cbs[k];
+    if (sub) {
+      sub.click();
+      setTimeout(function () {
+        var opts = document.querySelectorAll("[role='option']");
+        for (var o = 0; o < opts.length; o++) {
+          if (/باقة/.test(opts[o].textContent || "")) { opts[o].click(); return; }
         }
-      }
-      try { document.body.click(); } catch (e) {}
-    }, 400);
+      }, 260);
+    }
+
+    /* ٣) بداية الدورة = تاريخ النهارده */
+    var labs = d.querySelectorAll("label");
+    for (var L = 0; L < labs.length; L++) {
+      if (!/بداية الدورة/.test(labs[L].textContent || "")) continue;
+      var box = labs[L].parentElement;
+      var inp = box && box.querySelector("input[type='date']");
+      if (!inp || inp.value) break;
+      var now = new Date();
+      var iso = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+      var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+      setter.call(inp, iso);
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+      break;
+    }
+
+    /* ٤) زرار الحفظ باسم القديم */
+    var btns = d.querySelectorAll("button");
+    for (var x = 0; x < btns.length; x++) {
+      if ((btns[x].textContent || "").trim() === "حفظ") { btns[x].textContent = "تأكيد بيانات الدورة"; break; }
+    }
   }
+
+  /* «الأكاديمية» عندنا dropdown مخصص (button[role=combobox]) — مش بنفتحه برمجيًا:
+     الضغط البرمجي بيفتح ويقفل القائمة وبيتعارض مع ضغطة المستخدم. بنسيب الاختيار ليه. */
 
   function run() {
     if (!onSalaries()) return;
@@ -141,8 +169,8 @@
     order(rc.children[0]);
     retitleDialog();
     markOverlay();
+    fixDialog();
     compactFilters(rc);
-    prefillAcademy();
   }
 
   setInterval(run, 1200);
