@@ -5,6 +5,16 @@
   if (window.__nurParityCuts) return;
   window.__nurParityCuts = true;
   var CUT = [/^تسجيل صرف$/];
+  var CSS = [
+    "header img,img[alt=\"شعار\"],img[alt=\"logo\"]{object-fit:cover!important;object-position:center!important}",
+    "header img{width:40px!important;height:48px!important;object-fit:contain!important}",
+    "img.size-12[alt=\"شعار\"],img[alt=\"شعار\"].size-12{width:128px!important;height:144px!important;object-fit:contain!important}"
+  ].join("\n");
+  function css() {
+    if (document.getElementById("nur-cuts-css")) return;
+    var s = document.createElement("style"); s.id = "nur-cuts-css"; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
   function run() {
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
@@ -19,7 +29,7 @@
   var t = null;
   function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 250); }
   function boot() {
-    run();
+    css(); run();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     setInterval(schedule, 1800);

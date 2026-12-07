@@ -39,6 +39,7 @@
       var heads = [].map.call(head.children, function (th) { return (th.textContent || "").trim(); });
       if (heads.length < 6) continue;
       if (t.classList.contains("nur-scards")) continue; /* كارت الطالب في student-cards.js */
+      if (t.closest("#nur-students") || t.closest("#nur-teachers")) continue; /* جدول حقيقي زي القديم */
       t.classList.add("nur-mtable");
       var g = t.closest(".nur-gcard") || t.parentElement;
       if (g && window.innerWidth <= 700) g.classList.add("nur-mtable-on");
