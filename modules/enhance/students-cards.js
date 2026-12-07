@@ -209,14 +209,14 @@
     }
     if (!picked.length || !host) return;
     var sig = picked.length + "|" + picked.map(function (o) { return (o.row.textContent || "").trim().slice(0, 50); }).join("#");
-    var existing = document.querySelector(".nsc-list");
-    if (existing && existing.getAttribute("data-sig") === sig) return;
+    var olds = document.querySelectorAll(".nsc-list");
+    if (olds.length === 1 && olds[0].getAttribute("data-sig") === sig) return;
+    for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
     var list = document.createElement("div");
     list.className = "nsc-list";
     list.setAttribute("data-sig", sig);
     for (var q = 0; q < picked.length; q++) list.appendChild(build(picked[q].row, q + 1, picked[q].map));
-    if (existing) existing.replaceWith(list);
-    else host.insertBefore(list, host.firstChild);
+    host.insertBefore(list, host.firstChild);
     var pnl = host;
     for (var up = 0; up < 3 && pnl; up++) {
       if (pnl.classList && (pnl.classList.contains("st-card") || (pnl.classList.contains("rounded-xl") && pnl.classList.contains("border")))) {
