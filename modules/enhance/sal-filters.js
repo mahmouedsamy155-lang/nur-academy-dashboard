@@ -7,7 +7,7 @@
   window.__nurSalFilters = true;
 
   function onSalaries() {
-    return (location.hash || "").indexOf("#/salaries") === 0;
+    return (location.hash || "").indexOf("salaries") > -1;
   }
 
   /* ترتيب الصفحة زي القديم: التابات → أزرار «تحديد آخر حصة/طباعة/تحديث…» → الفلاتر

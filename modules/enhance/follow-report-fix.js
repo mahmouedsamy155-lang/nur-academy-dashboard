@@ -89,7 +89,7 @@
 (function () {
   function fixLabels() {
     var h = location.hash || "";
-    if (h.indexOf("#/follow-up") !== 0 && h.indexOf("#/followup") !== 0) return;
+    if (h.indexOf("follow-up") === -1 && h.indexOf("followup") === -1) return;
     var nodes = document.querySelectorAll("button,span,div,li");
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
