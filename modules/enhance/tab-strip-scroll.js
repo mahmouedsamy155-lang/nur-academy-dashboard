@@ -69,6 +69,12 @@
       while (n && n !== rc && depth < 12) { depth++; n = n.parentElement; }
       var over = list[i].scrollWidth > list[i].clientWidth + 2;
       var many = list[i].querySelectorAll('[role=tab]').length >= 5;
+      /* شريط تابات كتير وهو مش أول حاجة في الشاشة = مدفون تحت بلوك طويل: نطلّعه أول حاجة */
+      if (many && w.parentElement === rc && rc.firstElementChild !== w) {
+        try { rc.insertBefore(w, rc.firstElementChild); } catch (e) { }
+        w.classList.add("nur-tabs-sticky");
+        continue;
+      }
       if ((depth >= 3 || (depth >= 2 && (over || many))) && !/nur-tabs-sticky/.test(String(w.className||""))) {
         /* الشريط مدفون جوّه كارت قصير فـsticky مش بيمسك: نطلّعه فوق المحتوى زي باقي الشاشات */
         if (w.parentElement !== rc) { try { rc.insertBefore(w, rc.firstChild); } catch (e) { } }
