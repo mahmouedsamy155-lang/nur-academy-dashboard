@@ -142,6 +142,11 @@
   function boot() {
     run();
     setInterval(digitsOnly, 400);
+    /* أي إعادة رسم من React بترجّع الرقم لاتيني: بنحوّله في نفس اللحظة (microtask) */
+    try {
+      var mo2 = new MutationObserver(function () { queueMicrotask(digitsOnly); });
+      mo2.observe(document.body, { characterData: true, childList: true, subtree: true });
+    } catch (e) { }
     var mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", schedule);
