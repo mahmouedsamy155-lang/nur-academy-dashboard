@@ -10,10 +10,58 @@
     return (location.hash || "").indexOf("#/salaries") === 0;
   }
 
+  /* ترتيب الصفحة زي القديم: التابات → أزرار «تحديد آخر حصة/طباعة/تحديث…» → الفلاتر
+     → كروت الإحصائيات → «اختر المعلم» + «السجلات الموقوفة» → الجدول.
+     بنعمل ده بـ flex order على الحاوية نفسها — من غير ما نحرّك أي عنصر React. */
+  function css() {
+    if (document.getElementById("nur-salf-css")) return;
+    var st = document.createElement("style"); st.id = "nur-salf-css";
+    st.textContent = ".route-content input[type='date']{direction:ltr;text-align:right;font-family:inherit;font-size:13px}";
+    document.head.appendChild(st);
+  }
+
+  function order(wrap) {
+    if (!wrap) return;
+    if (wrap.style.display !== "flex") {
+      wrap.style.display = "flex";
+      wrap.style.flexDirection = "column";
+      wrap.style.width = "100%";
+    }
+    var kids = wrap.children, tabs = null, kpis = null, filters = null, mid = null, table = null, bottom = null;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i], t = (k.innerText || "");
+      if (/رواتب المعلمين/.test(t) && /أرباح الحصص/.test(t) && k.querySelector("button")) tabs = k;
+      else if (/إجمالي اشتراكات الطلاب/.test(t)) kpis = k;
+      else if (k.querySelector("details")) filters = k;
+      else if (/تصفية متقدمة|الشهر/.test(t) && k.querySelector("select")) filters = k;
+      else if (/اختر المعلم لعرض طلابه/.test(t)) mid = k;
+      else if (k.querySelector("table")) table = k;
+      else if (/تحديد آخر حصة وصل إليها الطالب/.test(t)) bottom = k;
+    }
+    if (tabs) tabs.style.order = 1;
+    if (bottom) bottom.style.order = 2;
+    if (filters) filters.style.order = 3;
+    if (kpis) kpis.style.order = 4;
+    if (mid) mid.style.order = 5;
+    if (table) table.style.order = 6;
+  }
+
+  /* عنوان نافذة «دورة اشتراك جديدة» في القديم «دورة اشتراك الطالب» */
+  function retitleDialog() {
+    var d = document.querySelector('[role="dialog"]');
+    if (!d) return;
+    var hs = d.querySelectorAll("h1,h2,h3");
+    for (var i = 0; i < hs.length; i++) {
+      var t = (hs[i].textContent || "").trim();
+      if (t === "تسجيل دفع الاشتراك") { hs[i].textContent = "دورة اشتراك الطالب"; return; }
+    }
+  }
+
   function run() {
     if (!onSalaries()) return;
     var rc = document.querySelector(".route-content");
     if (!rc) return;
+    css();
     var ds = rc.querySelectorAll("details");
     for (var i = 0; i < ds.length; i++) {
       if (ds[i].hasAttribute("open")) continue;
@@ -21,6 +69,8 @@
       if (!ds[i].querySelector("input[type='date']")) continue;
       ds[i].setAttribute("open", "");
     }
+    order(rc.children[0]);
+    retitleDialog();
   }
 
   setInterval(run, 1200);
