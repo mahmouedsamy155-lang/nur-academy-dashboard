@@ -1,5 +1,5 @@
 /* teachers-screen.js — شاشة «إدارة المعلمين» زي القديم:
-   تولبار (بحث + لقطة + مشاركة + معلم جديد) + جدول ٩ أعمدة + dialog «بيانات المعلم». */
+   تولبار (بحث + لقطة + مشاركة + معلم جديد) + جدول ٩ أعمدة (660px داخل 358) + dialog «بيانات المعلم». */
 (function () {
   "use strict";
   if (window.__nurTeachersScreen) return;
@@ -18,6 +18,7 @@
       camera: ["M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z", "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
       share: ["M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7", "M16 6l-4-4-4 4", "M12 2v13"],
       plus: ["M5 12h14", "M12 5v14"],
+      search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z", "M21 21l-4.3-4.3"],
       ed: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"],
       del: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6"]
     }[kind] || [];
@@ -55,65 +56,77 @@
 
   var CSS = [
     "#nur-teachers{direction:rtl;margin-top:8px}",
-    "#nur-teachers .tt-card{background:#fffdf8;border:1px solid #e9e0c9;border-radius:16px;padding:12px}",
-    "#nur-teachers .tt-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}",
-    "#nur-teachers .tt-ttl{font-size:15px;font-weight:800;color:#3d3527}",
-    "#nur-teachers .tt-search{position:relative;width:100%;max-width:260px;margin-bottom:8px}",
-    "#nur-teachers .tt-search input{width:100%;height:38px;border:1px solid #e6dcc4;border-radius:12px;padding:0 12px 0 34px;font-size:13px;font-family:inherit;background:#fff}",
-    "#nur-teachers .tt-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}",
-    "#nur-teachers .tt-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px solid #e6dcc4;background:#fff;color:#5c5341;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}",
-    "#nur-teachers .tt-btn svg{width:15px;height:15px}",
-    "#nur-teachers .tt-add{background:linear-gradient(135deg,#dcb84e,#c9a227);border:1px solid #c9a227;color:#fffdf7}",
-    "#nur-teachers .tt-scroll{overflow-x:auto}",
-    "#nur-teachers table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}",
-    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9}",
-    "#nur-teachers td{padding:9px 10px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap}",
-    "#nur-teachers .tt-empty{padding:26px 10px;text-align:center;color:#8a7f6a;font-size:13px}",
+    "#nur-teachers .tt-card{background:#fffdf8;border:1px solid #e9e0c9;border-radius:16px;padding:14px}",
+    "#nur-teachers .tt-search{position:relative;width:100%;margin-bottom:14px}",
+    "#nur-teachers .tt-search input{width:100%;height:46px;border:1px solid #e6dcc4;border-radius:12px;padding:0 40px 0 14px;font-size:13.5px;font-family:inherit;background:#fff;color:#5c5341}",
+    "#nur-teachers .tt-search svg{position:absolute;top:50%;transform:translateY(-50%);right:14px;width:17px;height:17px;color:#a89a7c}",
+    "#nur-teachers .tt-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}",
+    "#nur-teachers .tt-ttl{font-size:17px;font-weight:800;color:#3d3527;padding-top:6px}",
+    "#nur-teachers .tt-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}",
+    "#nur-teachers .tt-btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:12px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;min-width:186px;justify-content:center}",
+    "#nur-teachers .tt-btn svg{width:17px;height:17px}",
+    "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
+    "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
+    "#nur-teachers table{width:660px;table-layout:fixed;border-collapse:collapse;font-size:12.5px}",
+    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;overflow:hidden;text-overflow:ellipsis}",
+    "#nur-teachers td{padding:9px 8px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#nur-teachers .tt-empty{padding:16px 4px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
     "#nur-teachers .tt-acts button{background:none;border:0;padding:0;cursor:pointer;color:#c9a13c}",
     "#nur-teachers .tt-acts .tt-del{color:#d9534f}",
     "#nur-teachers .tt-acts svg{width:16px;height:16px}",
     ".ntf-ov{position:fixed;inset:0;background:rgba(30,26,18,.45);z-index:9500;display:flex;align-items:flex-end;justify-content:center}",
-    ".ntf{background:#fffdf8;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 20px;direction:rtl}",
-    ".ntf h3{margin:0 0 10px;font-size:16px;font-weight:800;color:#3d3527}",
-    ".ntf label{display:block;font-size:12px;color:#6b6252;margin:10px 0 4px;font-weight:600}",
-    ".ntf input,.ntf select,.ntf textarea{width:100%;border:1px solid #e6dcc4;border-radius:10px;padding:8px 10px;font-size:13px;background:#fff;color:#3d3527;font-family:inherit}",
-    ".ntf .av-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}",
-    ".ntf .av{width:40px;height:40px;border-radius:999px;border:2px solid #eee;cursor:pointer}",
-    ".ntf .av.on{border-color:#c9a227;box-shadow:0 0 0 2px #f0e2b8}",
-    ".ntf .av-lbl{font-size:11.5px;color:#8a7f6a;margin:8px 0 2px}",
-    ".ntf .sw-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}",
-    ".ntf .sw{aspect-ratio:1;border-radius:6px;cursor:pointer;border:1px solid rgba(0,0,0,.06)}",
-    ".ntf .sw.on{outline:2px solid #c9a227;outline-offset:1px}",
-    ".ntf .row{display:flex;gap:8px;margin-top:14px}",
-    ".ntf .row button{flex:1;height:42px;border-radius:12px;font-size:14px;font-weight:700;border:0;font-family:inherit;cursor:pointer}",
-    ".ntf .save{background:linear-gradient(135deg,#dcb84e,#c9a227);color:#fffdf7}",
-    ".ntf .cancel{background:#f3eee1;color:#6b6252}"
+    ".ntf{background:#fffdf8;width:100%;max-width:430px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;direction:rtl;font-family:inherit}",
+    ".ntf h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#3d3527;text-align:right}",
+    ".ntf label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:#5c5341;text-align:right}",
+    ".ntf input[type=text],.ntf input[type=tel],.ntf input[type=date],.ntf select,.ntf textarea{width:100%;border:1px solid #e6dcc4;border-radius:12px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:#3d3527}",
+    ".ntf input[type=file]{width:100%;font-size:12.5px;font-family:inherit;color:#6b5f47;background:#fff;border:1px solid #e6dcc4;border-radius:12px;padding:10px}",
+    ".ntf .av-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
+    ".ntf .av-lbl{font-size:12.5px;font-weight:700;color:#6b5f47;margin:8px 0 6px;text-align:right}",
+    ".ntf .av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}",
+    ".ntf .av{width:100%;aspect-ratio:1;max-width:46px;border-radius:14px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;padding:0}",
+    ".ntf .av.on{border-color:#c9a227;box-shadow:0 0 0 2px #f3e3a8}",
+    ".ntf .sw-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
+    ".ntf .sw-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;justify-items:center}",
+    ".ntf .sw{width:100%;aspect-ratio:1;max-width:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}",
+    ".ntf .sw.on{border-color:#3d3527;box-shadow:0 0 0 2px #fff inset}",
+    ".ntf .row{display:flex;gap:10px;margin-top:18px}",
+    ".ntf .row button{flex:1;height:46px;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #e6dcc4;background:#fff;color:#6b5f47}",
+    ".ntf .row .save{background:linear-gradient(135deg,#c9a227,#b08d1d);border-color:#a8841a;color:#fffdf7}"
   ].join("\n");
-  function css() { if (document.getElementById("nur-tt-css")) return; var s = document.createElement("style"); s.id = "nur-tt-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  function css() {
+    if (document.getElementById("nur-tt-css")) return;
+    var s = document.createElement("style"); s.id = "nur-tt-css"; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
 
   function activeTab() {
-    var b = document.querySelector('.route-content button[role=tab][aria-selected="true"]');
-    return b ? (b.textContent || "").trim() : "";
+    var tabs = document.querySelectorAll('[role="tab"], .tab, button');
+    for (var i = 0; i < tabs.length; i++) {
+      var el = tabs[i];
+      if (!el.offsetParent) continue;
+      var t = (el.textContent || "").trim();
+      if (t !== "المعلمون") continue;
+      var on = el.getAttribute("aria-selected") === "true" ||
+        /(^|\s)(active|selected|is-active|bg-primary|bg-\[)/.test(el.className || "") ||
+        el.getAttribute("data-state") === "active";
+      if (on) return t;
+    }
+    return "";
   }
+
   function hideContent(pn) {
-    var tl = pn.querySelector('[role="tablist"]');
-    var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
-    Array.prototype.slice.call(pn.children).forEach(function (ch) {
-      if (keep && (ch === keep || ch.contains(keep))) {
-        Array.prototype.slice.call(ch.children).forEach(function (sib) {
-          if (sib === keep || sib.contains(keep)) return;
-          if (getComputedStyle(sib).display === "none") return;
-          hidden.push({ el: sib, d: sib.style.display }); sib.style.display = "none";
-        });
-      } else {
-        if (getComputedStyle(ch).display === "none") return;
-        hidden.push({ el: ch, d: ch.style.display }); ch.style.display = "none";
-      }
-    });
+    hidden = [];
+    for (var i = 0; i < pn.children.length; i++) {
+      var ch = pn.children[i];
+      if (ch.id === "nur-teachers") continue;
+      hidden.push([ch, ch.style.display]);
+      ch.style.display = "none";
+    }
   }
   function restore() {
-    hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = (h.d === "none" ? "" : h.d); });
+    hidden.forEach(function (p) { if (p[0]) p[0].style.display = p[1] || ""; });
     hidden = [];
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
@@ -123,22 +136,25 @@
     if (!root) return;
     writing = true; root.innerHTML = "";
     var card = ce("div", "tt-card");
-    var hd = ce("div", "tt-hd");
-    hd.appendChild(ce("div", "tt-ttl", "إدارة المعلمين"));
-    card.appendChild(hd);
+
     var search = ce("div", "tt-search");
     var inp = ce("input"); inp.type = "search"; inp.placeholder = "بحث...";
     inp.value = S.q;
     inp.oninput = function () { S.q = inp.value; render(); setTimeout(function () { var i2 = root.querySelector(".tt-search input"); if (i2) { i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); } }, 0); };
-    search.appendChild(inp);
+    search.appendChild(inp); search.appendChild(ico("search"));
     card.appendChild(search);
+
+    var hd = ce("div", "tt-hd");
+    hd.appendChild(ce("div", "tt-ttl", "إدارة المعلمين"));
     var acts = ce("div", "tt-actions");
     var shot = ce("button", "tt-btn"); shot.type = "button"; shot.appendChild(ico("camera")); shot.appendChild(document.createTextNode("لقطة شاشة"));
     var share = ce("button", "tt-btn"); share.type = "button"; share.appendChild(ico("share")); share.appendChild(document.createTextNode("مشاركة اللقطة"));
     var add = ce("button", "tt-btn tt-add"); add.type = "button"; add.appendChild(ico("plus")); add.appendChild(document.createTextNode("معلم جديد"));
+    add.setAttribute("aria-label", "معلم جديد");
     add.onclick = function () { openForm(null); };
     acts.appendChild(shot); acts.appendChild(share); acts.appendChild(add);
-    card.appendChild(acts);
+    hd.appendChild(acts);
+    card.appendChild(hd);
 
     var list = S.teachers.filter(function (t) {
       var q = S.q.trim();
@@ -146,55 +162,70 @@
       return (t.name || "").indexOf(q) >= 0 || String(t.phone || "").indexOf(q) >= 0;
     });
 
-    if (!list.length) {
-      card.appendChild(ce("div", "tt-empty", "لا توجد بيانات بعد"));
-    } else {
-      var sc = ce("div", "tt-scroll");
-      var t = ce("table");
-      var thead = ce("thead"), hr = ce("tr");
-      ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "الحالة", "عدد الحصص", "الراتب المستحق", "الإجراءات"].forEach(function (h) { hr.appendChild(ce("th", null, h)); });
-      thead.appendChild(hr); t.appendChild(thead);
-      var tb = ce("tbody");
-      list.forEach(function (x) {
-        var tr = ce("tr");
-        tr.appendChild(ce("td", null, x.name || "بدون اسم"));
-        tr.appendChild(ce("td", null, x.phone ? num(String(x.phone)) : "—"));
-        tr.appendChild(ce("td", null, aName(x.academy_id)));
-        tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
-        tr.appendChild(ce("td", null, fmtDate(x.join_date || x.created_at)));
-        tr.appendChild(ce("td", null, NSTATUS[String(x.status || "").toLowerCase()] || "—"));
-        tr.appendChild(ce("td", null, num(String(lessonsOf(x.id)))));
-        tr.appendChild(ce("td", null, x.salary != null ? num(String(x.salary)) + " ج.م" : "—"));
-        var td = ce("td");
-        var box = ce("div", "tt-acts");
-        var ed = ce("button", "tt-ed"); ed.type = "button"; ed.appendChild(ico("ed"));
-        ed.onclick = function () { openForm(x); };
-        var dl = ce("button", "tt-del"); dl.type = "button"; dl.appendChild(ico("del"));
-        dl.onclick = function () {
-          if (!confirm("حذف المعلم «" + (x.name || "") + "»؟")) return;
-          window.__nurDB().then(function (d) {
-            var tx = d.transaction("rows", "readwrite");
-            tx.objectStore("rows").delete("teachers:" + x.id);
-            tx.oncomplete = function () { load().then(render); };
-          });
-        };
-        box.appendChild(ed); box.appendChild(dl); td.appendChild(box); tr.appendChild(td);
-        tb.appendChild(tr);
-      });
-      t.appendChild(tb); sc.appendChild(t); card.appendChild(sc);
-    }
+    var COLS = [["الاسم", 50], ["الهاتف", 52], ["الأكاديمية", 72], ["خصم الأكاديمية", 109], ["الانضمام", 66], ["الحالة", 48], ["عدد الحصص", 93], ["الراتب المستحق", 104], ["الإجراءات", 66]];
+    var sc = ce("div", "tt-scroll");
+    var t = ce("table");
+    var colg = ce("colgroup");
+    COLS.forEach(function (c) { var co = ce("col"); co.style.width = c[1] + "px"; colg.appendChild(co); });
+    t.appendChild(colg);
+    var thead = ce("thead"), hr = ce("tr");
+    COLS.forEach(function (c) { hr.appendChild(ce("th", null, c[0])); });
+    thead.appendChild(hr); t.appendChild(thead);
+    var tb = ce("tbody");
+    list.forEach(function (x) {
+      var tr = ce("tr");
+      tr.appendChild(ce("td", null, x.name || "بدون اسم"));
+      tr.appendChild(ce("td", null, x.phone ? num(String(x.phone)) : "—"));
+      tr.appendChild(ce("td", null, aName(x.academy_id)));
+      tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
+      tr.appendChild(ce("td", null, fmtDate(x.join_date || x.created_at)));
+      tr.appendChild(ce("td", null, NSTATUS[String(x.status || "").toLowerCase()] || "—"));
+      tr.appendChild(ce("td", null, num(String(lessonsOf(x.id)))));
+      tr.appendChild(ce("td", null, x.salary != null ? num(String(x.salary)) + " ج.م" : "—"));
+      var td = ce("td");
+      var box = ce("div", "tt-acts");
+      var ed = ce("button", "tt-ed"); ed.type = "button"; ed.setAttribute("aria-label", "تعديل"); ed.appendChild(ico("ed"));
+      ed.onclick = function () { openForm(x); };
+      var dl = ce("button", "tt-del"); dl.type = "button"; dl.setAttribute("aria-label", "حذف"); dl.appendChild(ico("del"));
+      dl.onclick = function () {
+        if (!confirm("حذف المعلم «" + (x.name || "") + "»؟")) return;
+        window.__nurDB().then(function (d) {
+          var tx = d.transaction("rows", "readwrite");
+          tx.objectStore("rows").delete("teachers:" + x.id);
+          tx.oncomplete = function () { load().then(render); };
+        });
+      };
+      box.appendChild(ed); box.appendChild(dl); td.appendChild(box); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); sc.appendChild(t); card.appendChild(sc);
+    if (!list.length) card.appendChild(ce("div", "tt-empty", "لا توجد بيانات بعد"));
     root.appendChild(card);
     writing = false;
   }
 
-  var SWATCHES = ["#e8dcc0","#d9c9a3","#b99b62","#8a6d2f","#a97c14","#c9a227","#e3b505","#f2c200","#d4a72c","#b8860b",
-    "#7ec8f2","#3f9be0","#1e6fd9","#0b3fa8","#2ec4d6","#17a2b8","#0e7c86","#128a7a","#1f9d78","#0f6b52",
-    "#e83e8c","#c2185b","#8e1b4f","#b39ddb","#9575cd","#7e57c2","#5e35b1","#4527a0","#311b92","#1a237e",
-    "#d84315","#bf360c","#ef9a9a","#e57373","#ef5350","#e53935","#c62828","#8e0000","#f8bbd0","#f06292",
-    "#1b5e20","#66bb6a","#43a047","#2e7d32","#1b7a3d","#0b6b3a","#ffcc80","#ffa726","#fb8c00","#ef6c00",
-    "#0d1b2a","#1b263b","#90a4ae","#78909c","#546e7a","#37474f","#d4e157","#9ccc65","#7cb342","#558b2f",
-    "#ffd600","#ffc400","#ffab00","#c49a00","#a67c00","#8d6708"];
-  var AV_GROUPS = [["أولاد (٠–٥ سنوات)", 5], ["بنات (٠–٥ سنوات)", 5], ["أولاد (٥–١٠ سنوات)", 5], ["بنات (٥–١٠ سنوات)", 5], ["أولاد (١٠–١٥ سنة)", 5], ["بنات (١٠–١٥ سنة)", 5]];
+  var SWATCHES = [
+    "#e8dcc0","#d9c9a3","#b99b62","#8a6d2f","#a97c14","#c9a227","#e3b505","#f2c200","#d4a72c","#b8860b","#8d6708",
+    "#7ec8f2","#3f9be0","#1e6fd9","#0b3fa8","#2ec4d6","#17a2b8","#0e7c86","#128a7a","#1f9d78","#0f6b52","#f0e6d2",
+    "#e83e8c","#c2185b","#8e1b4f","#b39ddb","#9575cd","#7e57c2","#5e35b1","#4527a0","#311b92","#1a237e","#1d4ed8",
+    "#d84315","#bf360c","#ef9a9a","#e57373","#ef5350","#e53935","#c62828","#8e0000","#f8bbd0","#f06292","#ec407a",
+    "#1b5e20","#66bb6a","#43a047","#2e7d32","#1b7a3d","#0b6b3a","#ffcc80","#ffa726","#fb8c00","#ef6c00","#e65100",
+    "#0d1b2a","#1b263b","#90a4ae","#78909c","#546e7a","#37474f","#d4e157","#9ccc65","#7cb342","#558b2f","#33691e",
+    "#ffd600","#ffc400","#ffab00","#c49a00","#a67c00","#6d4c41"
+  ];
+  var AV_GROUPS = [
+    ["أولاد (٥–١٠ سنوات)", 5, ["👦", "🧒", "👦", "🧒", "👦"]],
+    ["بنات (٥–١٠ سنوات)", 5, ["👧", "🧕", "👧", "👧", "👧"]],
+    ["أولاد (١٠–١٥ سنة)", 5, ["🧒", "👦", "👦", "🧒", "👦"]],
+    ["بنات (١٠–١٥ سنة)", 5, ["👧", "🧕", "👧", "🧕", "👧"]],
+    ["شباب (١٥–٢٥ سنة)", 5, ["🧑", "👨", "👨", "🧑", "👨"]],
+    ["شابات (١٥–٢٥ سنة)", 5, ["👩", "🧕", "👩", "👩", "👩"]],
+    ["رجال (٢٥–٥٠ سنة)", 5, ["👨", "🧔", "👨", "🧔", "👨"]],
+    ["نساء (٢٥–٥٠ سنة)", 5, ["👩", "🧕", "👩", "👩", "🧕"]],
+    ["معلمون ومعلمات", 10, ["🧑‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫"]],
+    ["أكاديميات", 6, ["🏫", "🏛️", "🏫", "🏛️", "🏫", "🏛️"]]
+  ];
+  var AV_BG = ["#f6c6c0", "#f7dfb0", "#c9c2f0", "#bfe3c4", "#e3eef7", "#f3d0e2", "#cfe6f2", "#d8f0d5", "#f9e2c0", "#e0d6f5"];
 
   function openForm(rec) {
     if (document.querySelector(".ntf-ov")) return;
@@ -202,37 +233,45 @@
     var ov = ce("div", "ntf-ov");
     var f = ce("div", "ntf");
     f.appendChild(ce("h3", null, "بيانات المعلم"));
-    var state = { avatar: rec && rec.avatar || "", color: rec && rec.color || "" };
+    var state = { avatar: (rec && rec.avatar) || "", color: (rec && rec.color) || "" };
 
     f.appendChild(ce("label", null, "صورة المعلم"));
     var photo = ce("input"); photo.type = "file"; photo.accept = "image/*"; f.appendChild(photo);
 
     f.appendChild(ce("label", null, "الصورة الرمزية للمعلم"));
+    var box = ce("div", "av-box");
     AV_GROUPS.forEach(function (g, gi) {
-      f.appendChild(ce("div", "av-lbl", g[0]));
+      box.appendChild(ce("div", "av-lbl", g[0]));
       var grid = ce("div", "av-grid");
       for (var i = 0; i < g[1]; i++) {
         var a = ce("button", "av"); a.type = "button";
-        var hue = (gi * 60 + i * 18) % 360;
-        a.style.background = "hsl(" + hue + ",60%,82%)";
+        a.style.background = AV_BG[(gi + i) % AV_BG.length];
+        a.textContent = g[2][i % g[2].length];
         a.setAttribute("data-v", gi + "-" + i);
-        a.onclick = function (e) {
-          var v = e.currentTarget.getAttribute("data-v");
-          state.avatar = v;
-          f.querySelectorAll(".av").forEach(function (x) { x.classList.remove("on"); });
-          e.currentTarget.classList.add("on");
-        };
+        a.setAttribute("aria-label", g[0]);
+        a.onclick = (function (v, el) {
+          return function (e) {
+            e.preventDefault();
+            state.avatar = v;
+            box.querySelectorAll(".av").forEach(function (x) { x.classList.remove("on"); });
+            el.classList.add("on");
+          };
+        })(gi + "-" + i, a);
         if (state.avatar === gi + "-" + i) a.classList.add("on");
         grid.appendChild(a);
       }
-      f.appendChild(grid);
+      box.appendChild(grid);
     });
+    f.appendChild(box);
 
     f.appendChild(ce("label", null, "لون المعلم"));
+    var swb = ce("div", "sw-box");
     var sw = ce("div", "sw-grid");
     SWATCHES.forEach(function (c) {
       var b = ce("button", "sw"); b.type = "button"; b.style.background = c; b.setAttribute("data-c", c);
+      b.setAttribute("aria-label", "لون");
       b.onclick = function (e) {
+        e.preventDefault();
         state.color = c;
         sw.querySelectorAll(".sw").forEach(function (x) { x.classList.remove("on"); });
         e.currentTarget.classList.add("on");
@@ -240,15 +279,15 @@
       if (state.color === c) b.classList.add("on");
       sw.appendChild(b);
     });
-    f.appendChild(sw);
+    swb.appendChild(sw); f.appendChild(swb);
 
     function field(lbl, id, type, val) {
       f.appendChild(ce("label", null, lbl));
       var i = ce("input"); i.id = id; i.type = type || "text"; if (val != null) i.value = val;
       f.appendChild(i); return i;
     }
-    var name = field("الاسم", "ntf-name", "text", rec && rec.name || "");
-    var phone = field("الهاتف", "ntf-phone", "tel", rec && rec.phone || "");
+    var name = field("الاسم", "ntf-name", "text", (rec && rec.name) || "");
+    var phone = field("الهاتف", "ntf-phone", "tel", (rec && rec.phone) || "");
     f.appendChild(ce("label", null, "الأكاديمية"));
     var ac = ce("select"); ac.id = "ntf-ac";
     var o0 = ce("option", null, "—"); o0.value = ""; ac.appendChild(o0);
@@ -282,6 +321,7 @@
         academy_id: ac.value || "", join_date: join.value || "",
         status: st.value || "active", notes: (notes.value || "").trim(),
         avatar: state.avatar, color: state.color,
+        salary: (rec && rec.salary) != null ? rec.salary : null,
         created_at: (rec && rec.created_at) || new Date().toISOString()
       };
       window.__nurDB().then(function (d) {

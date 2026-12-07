@@ -33,6 +33,7 @@
       var b = bs[i];
       if (b.classList.contains("nur-act-ico")) continue;
       if (b.closest("#nur-lessons")) continue;
+      if (b.closest("#nur-teachers")) continue;
       var t = (b.textContent || "").trim();
       if (!RE.test(t)) continue;
 
