@@ -47,14 +47,59 @@
     });
   }
 
+  /* ترحيل بعد الفتح: أي store قديم غير rows/meta ننقل ريكورداته لـrows
+     بنفس الشكل، وبعد النجاح نفضّيه. بيمشي على كل فتح (idempotent). */
+  function migrate(d) {
+    return new Promise(function (res) {
+      var names;
+      try { names = Array.prototype.slice.call(d.objectStoreNames); } catch (e) { return res(0); }
+      var legacy = names.filter(function (n) { return n !== "rows" && n !== "meta"; });
+      if (!legacy.length) return res(0);
+      var moved = 0;
+      var idx = 0;
+      function next() {
+        if (idx >= legacy.length) { window.__nurMigrated = (window.__nurMigrated || 0) + moved; return res(moved); }
+        var nm = legacy[idx++];
+        var recs = [];
+        var txr;
+        try { txr = d.transaction(nm, "readonly"); } catch (e) { return next(); }
+        var q = txr.objectStore(nm).getAll();
+        q.onsuccess = function () {
+          recs = q.result || [];
+          if (!recs.length) return next();
+          var txw;
+          try { txw = d.transaction(["rows", nm], "readwrite"); } catch (e) { return next(); }
+          var dst = txw.objectStore("rows");
+          recs.forEach(function (r) {
+            var id = (r && (r.id || r.key)) || ("rec" + Math.random().toString(36).slice(2));
+            var rec = (r && r.key && r.table) ? r : { key: nm + ":" + id, table: (r && r.table) || nm, value: (r && r.value) || r };
+            try { dst.put(rec); moved++; } catch (e) { }
+          });
+          txw.oncomplete = function () {
+            /* نفضّي الستور القديم بعد نجاح النقل */
+            try {
+              var txc = d.transaction(nm, "readwrite");
+              txc.objectStore(nm).clear();
+            } catch (e) { }
+            next();
+          };
+          txw.onerror = function () { next(); };
+        };
+        q.onerror = function () { next(); };
+      }
+      next();
+    });
+  }
+
   function open() {
     return openVer(VER).then(function (d) {
+      return migrate(d).then(function () { return d; });
       var ok = d.objectStoreNames.contains("rows") && d.objectStoreNames.contains("meta");
       if (ok) return d;
       var next = (d.version || VER) + 1;
       try { d.close(); } catch (e) { }
       return openVer(next).then(function (d2) {
-        return (d2.objectStoreNames.contains("rows") && d2.objectStoreNames.contains("meta")) ? d2 : d2;
+        return migrate(d2).then(function () { return d2; });
       });
     });
   }
