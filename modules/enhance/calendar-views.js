@@ -13,6 +13,7 @@
 
   var mode = "day";
   var offset = 0;
+  var slotMode = "day";   /* التابات الصغيرة جوه سكشن المواعيد: اليوم / الأسبوع / الشهر */
 
   function saturdayOf(d) {
     var x = new Date(d.getTime());
@@ -153,15 +154,90 @@
     }
   }
 
+  function openNewAt(iso) {
+    var add = document.querySelector('button[aria-label="إضافة حصة"]');
+    if (add) add.click();
+    setTimeout(function () {
+      var d = document.querySelector('[role="dialog"]') || document;
+      var inp = d.querySelector('input[type="date"]');
+      if (!inp) return;
+      var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+      setter.call(inp, iso);
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    }, 450);
+  }
+
+  /* الشهري: «+» صغير جوه كل خلية يوم يفتح إضافة حصة بتاريخ اليوم ده */
+  function monthPlus() {
+    var c = card();
+    if (!c) return;
+    var now = new Date();
+    var y = now.getFullYear(), mo = now.getMonth();
+    var list = [];
+    var all = c.querySelectorAll("div,span");
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.children.length) continue;
+      var t = (e.textContent || "").trim();
+      if (!/^[٠-٩]{1,2}$/.test(t)) continue;
+      var cell = e.parentElement;
+      if (!cell || (cell.innerText || "").trim() !== t) continue;
+      list.push(cell);
+    }
+    var offset = new Date(y, mo, 1).getDay();   /* الشبكة تبدأ الأحد */
+    for (var k = 0; k < list.length; k++) {
+      var cl = list[k];
+      if (cl.querySelector(".nur-day-plus")) continue;
+      var d = new Date(y, mo, 1 - offset + k);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nur-day-plus";
+      btn.textContent = "+";
+      btn.style.cssText = "display:block;margin:2px auto 0;width:22px;height:22px;border:0;border-radius:8px;background:#f3ecdc;color:#8a6d3b;font-size:15px;line-height:1;cursor:pointer";
+      var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      (function (dt) { btn.onclick = function (ev) { ev.stopPropagation(); openNewAt(dt); }; })(iso);
+      cl.appendChild(btn);
+    }
+  }
+
+  function sectionTitle() {
+    var rc2 = rc();
+    if (!rc2) return;
+    var act = null;
+    var smalls = [].slice.call(rc2.querySelectorAll("button")).filter(function (b) {
+      var t = (b.textContent || "").trim();
+      return t === "اليوم" || t === "الأسبوع" || t === "الشهر";
+    });
+    for (var i = 0; i < smalls.length; i++) {
+      if (/201,\s*162,\s*39/.test(getComputedStyle(smalls[i]).backgroundColor)) act = (smalls[i].textContent || "").trim();
+    }
+    if (!act) act = "اليوم";
+    var map = { "اليوم": "المواعيد المتاحة اليوم", "الأسبوع": "المواعيد المتاحة هذا الأسبوع", "الشهر": "المواعيد المتاحة هذا الشهر" };
+    var want = map[act];
+    var all = rc2.querySelectorAll("div,h3,h2,span,p");
+    for (var j = 0; j < all.length; j++) {
+      var e = all[j];
+      if (e.children.length) continue;
+      var t = (e.textContent || "").trim();
+      if (t.indexOf("المواعيد المتاحة") !== 0 || t.length > 40) continue;
+      if (t !== want) e.textContent = want;
+      return;
+    }
+  }
+
   function apply() {
     if ((location.hash || "").indexOf("#/calendar") !== 0) return;
     if (mode === "day") {
       markTabs("يومي");
       decorateHeader(null);
       trimEarlySlots();
+      sectionTitle();
     } else {
       markTabs(mode === "week" ? "أسبوعي" : "شهري");
       decorateHeader(label());
+      if (mode === "month") monthPlus();
+      sectionTitle();
     }
   }
 
@@ -185,6 +261,18 @@
       })(bs[i], t);
     }
   }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+    if (!b) return;
+    var t = (b.textContent || "").trim();
+    if (t === "اليوم") slotMode = "day";
+    else if (t === "الأسبوع") slotMode = "week";
+    else if (t === "الشهر") slotMode = "month";
+    else return;
+    setTimeout(sectionTitle, 120);
+    setTimeout(sectionTitle, 600);
+  }, true);
 
   var timer = null;
   function boot() {
