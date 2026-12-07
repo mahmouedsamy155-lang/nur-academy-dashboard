@@ -130,8 +130,18 @@
     if (pending) return;
     pending = setTimeout(function () { pending = null; try { run(); } catch (e) { } }, 200);
   }
+  function digitsOnly() {
+    try {
+      var vals = document.querySelectorAll(".nur-stat-card div > p:last-child");
+      for (var i = 0; i < vals.length; i++) digits(vals[i]);
+      var hv = document.querySelectorAll(".stat-card .stat-number");
+      for (var j = 0; j < hv.length; j++) digits(hv[j]);
+    } catch (e) { }
+  }
+
   function boot() {
     run();
+    setInterval(digitsOnly, 400);
     var mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", schedule);
