@@ -192,3 +192,7 @@ div:has(>button[role=tab])>button[role=tab][data-state=active],div:has(>button[r
 
 /* حقول التاريخ في الرواتب: النص كان بيتقطع (يوم / شهر / سنة) */
 .route-content input[placeholder*="يوم"]{min-width:0!important;font-size:12px!important;padding-inline:6px!important}
+
+/* طقم الأيقونات: أحجام القديم — تايلز 16px، شريط سفلي 20px */
+.tool-card .tool-icon svg{width:16px;height:16px}
+nav a svg{width:20px;height:20px}
