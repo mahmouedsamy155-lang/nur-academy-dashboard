@@ -49,6 +49,27 @@
     }
   }
   var AR = "٠١٢٣٤٥٦٧٨٩";
+  function latinizeStr(t) {
+    var out = "";
+    for (var i = 0; i < t.length; i++) { var idx = AR.indexOf(t.charAt(i)); out += idx >= 0 ? String(idx) : t.charAt(i); }
+    return out;
+  }
+  function forceLatinCounts() {
+    var cards = document.querySelectorAll(".card-elegant");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (/[$€£]|ج\.م|ريال|دينار/.test(c.textContent || "")) continue;
+      var nodes = c.querySelectorAll("p,span,div,strong,b");
+      for (var j = 0; j < nodes.length; j++) {
+        var e = nodes[j];
+        if (e.children.length) continue;
+        var t = e.textContent || "";
+        if (!/[\u0660-\u0669]/.test(t)) continue;
+        var v = latinizeStr(t);
+        if (v !== t) e.textContent = v;
+      }
+    }
+  }
   function latinCounts() {
     var cards = document.querySelectorAll(".card-elegant");
     for (var i = 0; i < cards.length; i++) {
@@ -98,6 +119,10 @@
   function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 250); }
   function boot() {
     css(); run();
+    try {
+      new MutationObserver(function () { forceLatinCounts(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+    setInterval(forceLatinCounts, 250);
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     setInterval(schedule, 1800);
