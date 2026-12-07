@@ -25,7 +25,7 @@
         n = t.replace(m[1], ar(m[1]));
       } else {
         m = t.match(DIG);
-        var par = el.parentElement;
+        var par = el.closest(".stat-card") || el.parentElement;
         var ctx = par ? (par.textContent || "") : "";
         if (!m || ctx.length > 200 || ctx.indexOf("$") < 0) continue;
         n = t.replace(m[1], ar(m[1]));
