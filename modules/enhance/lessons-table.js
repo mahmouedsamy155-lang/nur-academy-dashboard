@@ -132,7 +132,11 @@
     "#nur-lessons .lt-tabs::-webkit-scrollbar{display:none}",
     "#nur-lessons .lt-tabs button{flex:none;height:28px;padding:0 10px;border-radius:12.4px;font-size:12px;font-weight:600;background:transparent;border:0;color:#6b6252}",
     "#nur-lessons .lt-tabs button.on{background:#fff;color:#2f2a1e;box-shadow:0 1px 2px rgba(0,0,0,.06)}",
-    "#nur-lessons .lt-fsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}",
+    "#nur-lessons .lt-fsel{display:grid;grid-template-columns:1fr;gap:6px;width:100%}",
+    "#nur-lessons .lt-chips{display:flex;flex-wrap:wrap;gap:4px;background:var(--muted,#f4efe2);border-radius:12.4px;padding:4px;width:100%}",
+    "#nur-lessons .lt-chips button{flex:0 0 auto;height:28px;padding:0 10px;border-radius:12.4px;font-size:12px;font-weight:600;background:transparent;border:0;color:#6b6252;font-family:inherit;cursor:pointer;white-space:nowrap}",
+    "#nur-lessons .lt-chips button.on{background:#fff;color:#2f2a1e;box-shadow:0 1px 2px rgba(0,0,0,.06)}",
+    "@media(min-width:900px){#nur-lessons .lt-fsel{grid-template-columns:repeat(3,minmax(0,1fr))}}",
     "#nur-lessons .lt-fsel select{width:100%;min-width:0;height:36px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;font-family:inherit;font-size:11.5px;color:#2b2419;padding:0 6px}",
     "#nur-lessons .lt-card table th:nth-child(9),#nur-lessons .lt-card table td:nth-child(9){position:static;z-index:auto;background:#fffdf8;min-width:126px;white-space:nowrap}",
     "#nur-lessons .lt-card table th:nth-child(5),#nur-lessons .lt-card table td:nth-child(5){position:static;z-index:auto;background:#fffdf8;min-width:112px;white-space:nowrap}",
@@ -513,32 +517,24 @@
     }
 
     var fsel = ce("div", "lt-fsel");
-    var ac = ce("select");
-    ac.appendChild(ce("option", null, "كل الأكاديميات")); ac.firstChild.value = "";
-    (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; ac.appendChild(o); });
-    ac.value = S.academy;
-    ac.onchange = function () { S.academy = ac.value; render(); };
-    fsel.appendChild(ac);
-
-    var ts = ce("select");
-    ts.appendChild(ce("option", null, "كل المعلمين"));
-    ts.firstChild.value = "";
-    S.teachers.forEach(function (t) {
-      var o = ce("option", null, t.name); o.value = t.id; ts.appendChild(o);
-    });
-    ts.value = S.teacher;
-    ts.onchange = function () { S.teacher = ts.value; render(); };
-    fsel.appendChild(ts);
-
-    var ss = ce("select");
-    ss.appendChild(ce("option", null, "كل الطلاب"));
-    ss.firstChild.value = "";
-    S.students.forEach(function (t) {
-      var o = ce("option", null, t.name); o.value = t.id; ss.appendChild(o);
-    });
-    ss.value = S.student;
-    ss.onchange = function () { S.student = ss.value; render(); };
-    fsel.appendChild(ss);
+    function chipGroup(items, cur, onPick) {
+      var box = ce("div", "lt-chips");
+      items.forEach(function (it) {
+        var b = ce("button", cur === it[0] ? "on" : null, it[1]);
+        b.onclick = function () { onPick(it[0]); };
+        box.appendChild(b);
+      });
+      return box;
+    }
+    fsel.appendChild(chipGroup(
+      [["", "كل الأكاديميات"]].concat((S.academies || []).map(function (a) { return [a.id, a.name || "بدون اسم"]; })),
+      S.academy, function (v) { S.academy = v; render(); }));
+    fsel.appendChild(chipGroup(
+      [["", "كل المعلمين"]].concat(S.teachers.map(function (t) { return [t.id, t.name]; })),
+      S.teacher, function (v) { S.teacher = v; render(); }));
+    fsel.appendChild(chipGroup(
+      [["", "كل الطلاب"]].concat(S.students.map(function (t) { return [t.id, t.name]; })),
+      S.student, function (v) { S.student = v; render(); }));
     filters.appendChild(fsel);
 
 
