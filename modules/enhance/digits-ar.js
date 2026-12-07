@@ -115,6 +115,11 @@
       if (/[٠-٩٪]/.test(v)) { var lv2 = latinize(v); if (lv2 !== v) n.nodeValue = lv2; }
       return;
     }
+    /* كروت «نظرة عامة»: كروت العدّ بأرقام لاتينية زي القديم (0 مش ٠)، والفلوس تفضل عربي-هندي */
+    if (p.closest && p.closest(".card-elegant")) {
+      if (/[٠-٩٪]/.test(v)) { var lv3 = latinize(v); if (lv3 !== v) n.nodeValue = lv3; }
+      return;
+    }
     /* القاعدة الجديدة زي القديم: كل الأرقام عربي-هندي (مع استثناء التليفونات والـMP3) */
     var dv = arabize(v).replace(/%/g, "٪");
     if (dv !== v) {
