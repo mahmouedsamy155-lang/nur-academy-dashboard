@@ -27,8 +27,25 @@
       }
     }
   }
+  function calTabs() {
+    var h = location.hash || "";
+    if (h.indexOf("#/calendar") !== 0) return;
+    var names = ["يومي", "أسبوعي", "شهري"];
+    var bs = document.querySelectorAll(".route-content button");
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var t = (b.textContent || "").trim();
+      if (names.indexOf(t) < 0) continue;
+      if (b.getAttribute("role") === "tab") continue;
+      b.setAttribute("role", "tab");
+      var on = /(^|\s)(bg-gold|bg-primary|active|selected|on)(\s|$)/.test(b.className || "") || b.getAttribute("aria-pressed") === "true" || b.getAttribute("data-state") === "active";
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.style.cssText += ";border-radius:999px;min-height:34px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:600";
+    }
+  }
   function run() {
     try { swapLogo(); } catch (e) { }
+    try { calTabs(); } catch (e) { }
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
