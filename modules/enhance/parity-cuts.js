@@ -6,6 +6,8 @@
   window.__nurParityCuts = true;
   var CUT = [/^تسجيل صرف$/];
   var CSS = [
+    ".card-elegant .stat-label,.card-elegant [class*=label]{font-size:12px!important;font-weight:400!important;line-height:16.8px!important;min-height:34px!important;display:flex!important;align-items:center!important}",
+    ".card-elegant .stat-value,.card-elegant [class*=value]{font-size:15px!important;font-weight:700!important;color:oklch(0.26 0.02 70)!important}",
     ".card-elegant .stat-icon{width:20px!important;height:20px!important;min-width:20px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;color:#c9a227!important}",
     ".card-elegant .stat-icon svg{width:20px!important;height:20px!important}",
     ".card-elegant [class*=value],.card-elegant .stat-value,.nsc-num,.nur-ov [class*=value]{font-family:'Tajawal','Cairo','Segoe UI',system-ui,sans-serif!important}",
@@ -46,6 +48,28 @@
       b.style.cssText += ";border-radius:999px;min-height:34px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:600";
     }
   }
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function latinCounts() {
+    var cards = document.querySelectorAll(".card-elegant");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var txt = (c.innerText || "");
+      if (/[$€£]|ج\.م|ريال|دينار/.test(txt)) continue;   /* كروت الفلوس تفضل عربي-هندي */
+      var leaves = c.querySelectorAll("*");
+      for (var j = 0; j < leaves.length; j++) {
+        var e = leaves[j];
+        if (e.children.length) continue;
+        var t = e.textContent || "";
+        if (!/[\u0660-\u0669]/.test(t)) continue;
+        var out = "";
+        for (var k = 0; k < t.length; k++) {
+          var idx = AR.indexOf(t.charAt(k));
+          out += idx >= 0 ? String(idx) : t.charAt(k);
+        }
+        if (out !== t) e.textContent = out;
+      }
+    }
+  }
   function fixLabels() {
     var els = document.querySelectorAll("h1,h2,h3,h4,span,div");
     for (var i = 0; i < els.length; i++) {
@@ -58,6 +82,7 @@
   function run() {
     try { swapLogo(); } catch (e) { }
     try { fixLabels(); } catch (e) { }
+    try { latinCounts(); } catch (e) { }
     try { calTabs(); } catch (e) { }
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
