@@ -64,7 +64,11 @@
       if (!w || w === rc) continue;
       var depth = 0, n = w;
       while (n && n !== rc && depth < 12) { depth++; n = n.parentElement; }
-      if (depth >= 3) w.classList.add("nur-tabs-sticky");
+      if (depth >= 3) {
+        /* الشريط مدفون جوّه كارت قصير فـsticky مش بيمسك: نطلّعه فوق المحتوى زي باقي الشاشات */
+        if (w.parentElement !== rc) { try { rc.insertBefore(w, rc.firstChild); } catch (e) { } }
+        w.classList.add("nur-tabs-sticky");
+      }
     }
   }
 
