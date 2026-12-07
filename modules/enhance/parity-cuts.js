@@ -15,7 +15,20 @@
     var s = document.createElement("style"); s.id = "nur-cuts-css"; s.textContent = CSS;
     document.head.appendChild(s);
   }
+  var LOGO = "./assets/noor-logo.jpg";
+  function swapLogo() {
+    var imgs = document.querySelectorAll('header img,img[alt="شعار"]');
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i];
+      var src = im.getAttribute("src") || "";
+      if (src.indexOf("data:image") === 0 && im.getAttribute("data-nur-logo") !== "1") {
+        im.setAttribute("data-nur-logo", "1");
+        im.setAttribute("src", LOGO);
+      }
+    }
+  }
   function run() {
+    try { swapLogo(); } catch (e) { }
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
