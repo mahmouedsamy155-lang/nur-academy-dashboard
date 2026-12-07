@@ -6,6 +6,9 @@
   window.__nurParityCuts = true;
   var CUT = [/^تسجيل صرف$/];
   var CSS = [
+    ".card-elegant .stat-icon{width:20px!important;height:20px!important;min-width:20px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;color:#c9a227!important}",
+    ".card-elegant .stat-icon svg{width:20px!important;height:20px!important}",
+    ".card-elegant [class*=value],.card-elegant .stat-value,.nsc-num,.nur-ov [class*=value]{font-family:'Tajawal','Cairo','Segoe UI',system-ui,sans-serif!important}",
     "header img,img[alt=\"شعار\"],img[alt=\"logo\"]{object-fit:cover!important;object-position:center!important}",
     "header img{width:40px!important;height:48px!important;object-fit:contain!important}",
     "img.size-12[alt=\"شعار\"],img[alt=\"شعار\"].size-12{width:128px!important;height:144px!important;object-fit:contain!important}"
@@ -43,8 +46,18 @@
       b.style.cssText += ";border-radius:999px;min-height:34px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:600";
     }
   }
+  function fixLabels() {
+    var els = document.querySelectorAll("h1,h2,h3,h4,span,div");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length) continue;
+      var t = (e.textContent || "").trim();
+      if (t === "أكاديميات أخرى") e.textContent = "أكاديميات";
+    }
+  }
   function run() {
     try { swapLogo(); } catch (e) { }
+    try { fixLabels(); } catch (e) { }
     try { calTabs(); } catch (e) { }
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
