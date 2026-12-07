@@ -60,6 +60,18 @@
       var sib = strip.nextElementSibling;
       if (sib) sib.style.setProperty("margin-top", "62px", "important");
     }
+    // لو الزرار بيغطي أي عنوان، ننزّل العنوان تحته
+    var fr = btn.getBoundingClientRect();
+    var heads = document.querySelectorAll(".route-content h1,.route-content h2,.route-content h3");
+    for (var hi = 0; hi < heads.length; hi++) {
+      var hr = heads[hi].getBoundingClientRect();
+      var hit = !(fr.right < hr.left || fr.left > hr.right || fr.bottom < hr.top || fr.top > hr.bottom);
+      if (hit && !heads[hi].getAttribute("data-fabpad")) {
+        heads[hi].setAttribute("data-fabpad", "1");
+        var pad = Math.round(fr.bottom - hr.top) + 8;
+        if (pad > 0) heads[hi].style.setProperty("padding-top", pad + "px", "important");
+      }
+    }
 
     // شرائح العدادات: القديم 17px / fs10 بدل 22px / fs12
     var chips = document.querySelectorAll(".route-content *");
