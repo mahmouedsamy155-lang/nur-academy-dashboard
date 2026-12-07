@@ -139,11 +139,7 @@
     ed.onclick = function () { if (window.__nurOpenStudentForm) window.__nurOpenStudentForm(s.name); };
     var del = ce("button", "nsc-del"); del.type = "button"; del.innerHTML = NICON.del;
     del.onclick = function () {
-      if (!window.confirm("حذف الطالب «" + (s.name || "") + "»؟")) return;
-      var row = appRowFor(s.name);
-      var b = row ? pickDeleteBtn(row) : null;
-      if (b) { b.click(); return; }
-      stoast("مسار الحذف غير متاح في التطبيق");
+      if (window.__nurDeleteStudentByName) window.__nurDeleteStudentByName(s.name);
     };
     acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(del);
     card.appendChild(acts);
@@ -456,12 +452,35 @@
      (زي لما نكون في الاشتراكات) بنروح لتبويب الطلاب الأول وبعدين ندوس */
   window.__nurRefreshStudents = function () { try { load().then(render).catch(function () { }); } catch (e) { } };
 
+  function dbDel(key) {
+    return new Promise(function (res) {
+      var rq = indexedDB.open("nur-dash");
+      rq.onsuccess = function () {
+        var tx = rq.result.transaction("rows", "readwrite");
+        tx.objectStore("rows").delete(key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      };
+      rq.onerror = function () { res(false); };
+    });
+  }
+
   window.__nurDeleteStudentByName = function (name) {
     if (!window.confirm("حذف الطالب «" + (name || "") + "»؟")) return false;
+    var st = null;
+    for (var i = 0; i < S.students.length; i++) if (S.students[i].name === name) { st = S.students[i]; break; }
+    if (st && st.id) {
+      dbDel("students:" + st.id).then(function (ok) {
+        if (!ok) return;
+        try { window.__nurRefreshStudents && window.__nurRefreshStudents(); } catch (e) { }
+        try { window.__nurRefreshHomeStudents && window.__nurRefreshHomeStudents(); } catch (e) { }
+      });
+      return true;
+    }
     var row = appRowFor(name);
     var b = row ? pickDeleteBtn(row) : null;
     if (b) { b.click(); return true; }
-    try { alert("مسار الحذف غير متاح في التطبيق"); } catch (e) { }
+    try { alert("مسار الحذف غير متاح"); } catch (e) { }
     return false;
   };
 
