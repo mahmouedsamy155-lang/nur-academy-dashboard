@@ -1,18 +1,16 @@
 /* arabic-money.js — أرقام الفلوس في كروت الإحصائيات بالأرقام العربية زي القديم: «٠ $»
-   نطاق ضيّق: قيم كروت الإحصائيات اللي شكلها رقم + $. مبنلمسش أي رقم تاني في التطبيق. */
+   نطاق ضيّق: قيم كروت الإحصائيات اللي جنبها $. مبنلمسش أي رقم تاني في التطبيق. */
 (function () {
   "use strict";
   if (window.__nurArabicMoney) return;
   window.__nurArabicMoney = true;
   var MAP = "٠١٢٣٤٥٦٧٨٩";
   var SEL = ".stat-number, p.truncate.text-base.font-bold.sm\\:text-xl";
-  var RE = /^[\s\u00a0]*([0-9][0-9.,\u066b\u066c]*)[\s\u00a0]*\$$/;
+  var MONEY = /^[\s\u00a0]*([0-9][0-9.,\u066b\u066c]*)[\s\u00a0]*\$$/;
+  var DIG = /^[\s\u00a0]*([0-9][0-9.,\u066b\u066c]*)[\s\u00a0]*$/;
 
-  function conv(t) {
-    var m = t.match(RE);
-    if (!m) return null;
-    var out = m[1].replace(/[0-9]/g, function (d) { return MAP[+d]; });
-    return t.replace(m[1], out);
+  function ar(s) {
+    return s.replace(/[0-9]/g, function (d) { return MAP[+d]; });
   }
 
   function run() {
@@ -21,8 +19,17 @@
       var el = list[i];
       if (el.children.length) continue;
       var t = el.textContent || "";
-      if (!/[\$]/.test(t) || !/[0-9]/.test(t)) continue;
-      var n = conv(t);
+      if (!/[0-9]/.test(t)) continue;
+      var n = null, m = t.match(MONEY);
+      if (m) {
+        n = t.replace(m[1], ar(m[1]));
+      } else {
+        m = t.match(DIG);
+        var par = el.parentElement;
+        var ctx = par ? (par.textContent || "") : "";
+        if (!m || ctx.length > 40 || ctx.indexOf("$") < 0) continue;
+        n = t.replace(m[1], ar(m[1]));
+      }
       if (n && n !== t) el.textContent = n;
     }
   }
