@@ -108,47 +108,29 @@
   }
   window.__nurOpenStudentAdd = open;
 
-  /* أي زرار «طالب جديد» في التطبيق يفتح الفورم بدل ما يودّي على نظرة عامة */
-  function hook(e) {
-    var b = e.target && e.target.closest ? e.target.closest("button,a") : null;
-    if (!b) return;
-    if (b.closest(".nsf-ov")) return;
-    var t = (b.textContent || "").trim();
-    if (!/طالب جديد/.test(t)) return;
-    e.preventDefault(); e.stopPropagation();
+  /* أي زرار «طالب جديد» في التطبيق يفتح الفورم — بمستمع واحد على document في مرحلة capture،
+     بيشتغل مهما يتعاد الرندر، وبيقطع الـ<a> الأب قبل ما يعمل navigate. */
+  function isAddBtn(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var b = el.closest ? el.closest('button,a,[role="button"]') : null;
+    if (!b) return false;
+    if (b.closest(".nsf-ov")) return false;
+    var aria = (b.getAttribute("aria-label") || "").trim();
+    var txt = (b.textContent || "").trim();
+    var title = (b.getAttribute("title") || "").trim();
+    return /طالب جديد/.test(aria) || /طالب جديد/.test(txt) || /طالب جديد/.test(title);
+  }
+  document.addEventListener("click", function (e) {
+    if (!isAddBtn(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     open();
-  }
-  document.addEventListener("click", hook, true);
-
-  /* الزرار الأصلي بيستخدم مستمع React — بنستبدله بنسخة مفكوكة من المستمع
-     عشان ما يودّيش على «نظرة عامة» بعد أول حفظ. */
-  function rebind() {
-    var all = document.querySelectorAll("button,a");
-    for (var i = 0; i < all.length; i++) {
-      var b = all[i];
-      if (b.closest(".nsf-ov") || b.getAttribute("data-nsf") === "1") continue;
-      if (!/طالب جديد/.test((b.textContent || "").trim())) continue;
-      var r = b.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      /* الزرار الأصلي بيتصرف لوحده (بيروح راوت) — بنعطّله ونحطّ زرار بتاعنا فوقه بالظبط */
-      b.style.setProperty("pointer-events", "none", "important");
-      var par = b.parentNode;
-      var cs = getComputedStyle(par);
-      if (cs.position === "static") par.style.position = "relative";
-      var ov = document.createElement("button");
-      ov.type = "button";
-      ov.setAttribute("data-nsf", "1");
-      ov.setAttribute("aria-label", "طالب جديد");
-      ov.style.cssText = "position:absolute;z-index:40;background:transparent;border:0;padding:0;cursor:pointer;" +
-        "left:" + (r.left - par.getBoundingClientRect().left) + "px;" +
-        "top:" + (r.top - par.getBoundingClientRect().top) + "px;" +
-        "width:" + r.width + "px;height:" + r.height + "px;";
-      ov.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
-      par.appendChild(ov);
-    }
-  }
-  function boot2() { rebind(); setInterval(rebind, 1200); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot2);
-  else boot2();
-  window.addEventListener("hashchange", function () { setTimeout(rebind, 400); });
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    if (!isAddBtn(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  }, true);
+  window.addEventListener("hashchange", function () { });
 })();

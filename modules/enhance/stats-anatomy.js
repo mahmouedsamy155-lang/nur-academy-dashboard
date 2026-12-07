@@ -8,8 +8,8 @@
     ".home-stats .stat-card{height:82px!important;min-height:82px!important;max-height:82px!important;padding:7px 9px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;overflow:hidden!important}",
     ".home-stats .stat-card:not(:has(.stat-hint)){height:66px!important;min-height:66px!important;max-height:66px!important}",
     ".home-stats .stat-card .stat-icon{display:none!important}",
-    ".home-stats .stat-card .stat-label{font-size:10.5px!important;line-height:1.3!important;margin:0!important;white-space:nowrap!important;letter-spacing:-0.2px!important}",
-    ".home-stats .stat-card .stat-number{font-size:16px!important;line-height:1.15!important;margin:1px 0 0!important;font-weight:500!important;font-family:Tajawal,Cairo,system-ui,sans-serif!important}",
+    ".home-stats .stat-card .stat-label{font-size:11px!important;line-height:1.3!important;margin:0!important;white-space:nowrap!important;letter-spacing:-0.2px!important;font-weight:400!important}",
+    ".home-stats .stat-card .stat-number{font-size:16px!important;line-height:1.15!important;margin:1px 0 0!important;font-weight:700!important;font-family:Tajawal,Cairo,system-ui,sans-serif!important}",
     ".home-stats .stat-card .stat-hint{font-size:11px!important;line-height:1.25!important;margin:1px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}",
     ".home-stats .stat-card .min-w-0{min-width:0!important;overflow:hidden!important}"
   ].join("\n");
