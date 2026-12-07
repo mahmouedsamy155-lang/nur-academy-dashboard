@@ -54,40 +54,17 @@
     for (var i = 0; i < t.length; i++) { var idx = AR.indexOf(t.charAt(i)); out += idx >= 0 ? String(idx) : t.charAt(i); }
     return out;
   }
-  function forceLatinCounts() {
+  function markLatinCounts() {
     var cards = document.querySelectorAll(".card-elegant");
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      if (/[$€£]|ج\.م|ريال|دينار/.test(c.textContent || "")) continue;
-      var nodes = c.querySelectorAll("p,span,div,strong,b");
-      for (var j = 0; j < nodes.length; j++) {
-        var e = nodes[j];
+      if (/[$€£]|ج\.م|ريال|دينار/.test(c.textContent || "")) continue;   /* الفلوس تفضل عربي-هندي */
+      var ps = c.querySelectorAll("p,span");
+      for (var j = 0; j < ps.length; j++) {
+        var e = ps[j];
         if (e.children.length) continue;
-        var t = e.textContent || "";
-        if (!/[\u0660-\u0669]/.test(t)) continue;
-        var v = latinizeStr(t);
-        if (v !== t) e.textContent = v;
-      }
-    }
-  }
-  function latinCounts() {
-    var cards = document.querySelectorAll(".card-elegant");
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
-      var txt = (c.innerText || "");
-      if (/[$€£]|ج\.م|ريال|دينار/.test(txt)) continue;   /* كروت الفلوس تفضل عربي-هندي */
-      var leaves = c.querySelectorAll("*");
-      for (var j = 0; j < leaves.length; j++) {
-        var e = leaves[j];
-        if (e.children.length) continue;
-        var t = e.textContent || "";
-        if (!/[\u0660-\u0669]/.test(t)) continue;
-        var out = "";
-        for (var k = 0; k < t.length; k++) {
-          var idx = AR.indexOf(t.charAt(k));
-          out += idx >= 0 ? String(idx) : t.charAt(k);
-        }
-        if (out !== t) e.textContent = out;
+        if (!/^[\s]*[\u0660-\u0669\d]+[\s]*$/.test(e.textContent || "")) continue;
+        if (e.getAttribute("data-keep-latin") !== "1") e.setAttribute("data-keep-latin", "1");
       }
     }
   }
@@ -103,7 +80,7 @@
   function run() {
     try { swapLogo(); } catch (e) { }
     try { fixLabels(); } catch (e) { }
-    try { latinCounts(); } catch (e) { }
+    try { markLatinCounts(); } catch (e) { }
     try { calTabs(); } catch (e) { }
     var els = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < els.length; i++) {
@@ -119,7 +96,7 @@
   function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 250); }
   function boot() {
     css(); run();
-    /* مشرف ثقيل اتشال: كان بيعمل حلقة مع digits-ar وبيجمّد الصفحة */
+    setInterval(markLatinCounts, 1500);
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     setInterval(schedule, 1800);
