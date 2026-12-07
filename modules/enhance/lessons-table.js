@@ -10,7 +10,7 @@
   if (window.__nurLessonsTable) return;
   window.__nurLessonsTable = true;
 
-  var S = { period: "month", teacher: "", student: "", academy: "", from: "", to: "", lessons: [], teachers: [], students: [], academies: [], acadMode: false };
+  var S = { period: "week", teacher: "", student: "", academy: "", from: "", to: "", lessons: [], teachers: [], students: [], academies: [], acadMode: false };
   var root = null, hidden = [], writing = false, origAdd = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
