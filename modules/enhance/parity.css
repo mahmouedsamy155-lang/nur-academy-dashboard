@@ -194,7 +194,7 @@ html body table:not(.nur-scards):not(.nur-acad) th{padding:0 8px!important}
 /* ==== شريط التبويبات: زي القديم 36px و r12.4 وخلفية رمادية، وثابت فوق وهو بيسكرول ==== */
 div:has(>button[role=tab]){height:36px!important;border-radius:12.4px!important;background:var(--muted)!important;padding:4px!important;position:sticky!important;top:0!important;z-index:20}
 div:has(>button[role=tab])>button[role=tab]{height:28px!important;border-radius:12.4px!important;font-size:12px!important;padding:0 10px!important}
-div:has(>button[role=tab])>button[role=tab][data-state=active],div:has(>button[role=tab])>button[role=tab][aria-selected=true]{background:#fff!important;color:var(--foreground)!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important}
+div:has(>button[role=tab])>button[role=tab][data-state=active],div:has(>button[role=tab])>button[role=tab][aria-selected=true]{background:linear-gradient(135deg,oklch(0.82 0.1 88),oklch(0.68 0.12 78))!important;color:#3a2f16!important;font-weight:700!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
 
 /* شريط تابات نور الدين كان بيتغطى بالهيدر الثابت فمافيش تاب بيتفتح: نرفعه فوقه */
 .route-content [role="tablist"]{position:relative;z-index:60}
