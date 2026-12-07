@@ -11,8 +11,8 @@
     certificates: "certificates", "lesson-counts": "links"
   };
   var KEY = "nur-alias-target";
-  /* القديم: /noor = الرئيسية (صفر تابات). عندنا بنوجّهها للرئيسية بنفس المحتوى. */
-  var DIRECT = { noor: "home" };
+  /* /noor = صفحة الأكاديمية (١٠ تابات) زي القديم — مفيش تحويل للرئيسية. */
+  var DIRECT = {};
 
   function slugNow() {
     var h = (location.hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");

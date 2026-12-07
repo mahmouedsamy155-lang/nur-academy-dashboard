@@ -48,6 +48,34 @@
     return best;
   }
 
+  /* صف فاضي جوه الجدول نفسه، وإخفاء كارت «لا يوجد ... بعد» اللي حواليه */
+  function fillEmpty(t, spec) {
+    var tb = t.querySelector("tbody");
+    if (!tb) { tb = ce("tbody"); t.appendChild(tb); }
+    if (tb.querySelectorAll("tr").length) return;
+    var tr = ce("tr"), td = ce("td", "nat-empty", spec.empty);
+    td.colSpan = t.querySelectorAll("thead th").length;
+    tr.appendChild(td); tb.appendChild(tr);
+    /* إخفاء بلوك «لا يوجد ...» الفاضي اللي التطبيق بيرسمه جانب الجدول */
+    /* بلوك «لا يوجد طلاب بعد» بتاع التطبيق — بيتخفي لأن الصف الفاضي بقى جوه الجدول */
+    var st = document.querySelectorAll(".route-content .st-empty");
+    for (var q = 0; q < st.length; q++) st[q].style.setProperty("display", "none", "important");
+
+    /* إخفاء أي بلوك فاضي بعد الجدول جوه نفس الكارت (زرار «طالب جديد» مثلًا) */
+    var cardT = t.closest(".rounded-xl") || t.parentElement;
+    if (cardT) {
+      var kids = cardT.querySelectorAll("div");
+      for (var i = 0; i < kids.length; i++) {
+        var e = kids[i];
+        if (e.querySelector("table") || e.contains(t)) continue;
+        if (!e.querySelector("button,a")) continue;
+        var txt = (e.textContent || "").trim();
+        if (txt.length > 120) continue;
+        if (e.style.display !== "none") e.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
   function build(spec) {
     var wrap = ce("div"); wrap.id = "nur-acad-wrap";
     var h = ce("div", null, spec.title); h.id = "nur-acad-h";
@@ -68,6 +96,16 @@
     style();
     var card = cardFor();
     if (!card) return;
+    /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
+    var natives = document.querySelectorAll(".route-content table:not(#nur-acad-tbl)");
+    for (var k = 0; k < natives.length; k++) {
+      if (natives[k].querySelectorAll("thead th").length === spec.cols.length) {
+        var cur0 = document.querySelector("#nur-acad-wrap");
+        if (cur0) cur0.parentNode.removeChild(cur0);
+        fillEmpty(natives[k], spec);
+        return;
+      }
+    }
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);
