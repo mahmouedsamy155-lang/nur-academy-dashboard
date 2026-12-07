@@ -146,13 +146,48 @@
     }
   }
 
+  /* لو التطبيق رسم عنوانه بنفسه، نشيل عنواننا */
+  function dedupeHead(card, spec) {
+    var mine = card.querySelector("#nur-acad-h");
+    if (!mine) return;
+    var hs = card.querySelectorAll("h2,h3");
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i] !== mine && shown(hs[i]) && (hs[i].textContent || "").trim()) {
+        if (mine.parentNode) mine.parentNode.removeChild(mine);
+        return;
+      }
+    }
+  }
+  /* كارت «لا يوجد … بعد» الفاضي بيتشال لما يكون فيه جدول */
+  function hideEmptyCards() {
+    var rc = document.querySelector(".route-content");
+    if (!rc) return;
+    var hasTable = [].slice.call(rc.querySelectorAll("table")).some(shown);
+    if (!hasTable) return;
+    var nodes = rc.querySelectorAll("div");
+    for (var i = 0; i < nodes.length; i++) {
+      var e = nodes[i];
+      if (!shown(e)) continue;
+      if (e.querySelector("table")) continue;
+      var t = (e.textContent || "").trim();
+      if (/^لا يوجد[^\n]{0,40}بعد$/.test(t) || /^لا توجد[^\n]{0,40}بعد$/.test(t)) {
+        e.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
   function run() {
     var tab = selTab();
     var spec = SPEC[tab];
     if (!spec) return;
     style();
     /* /noor: تاب الاشتراكات عنده ٦ أعمدة (القديم)، /academies ٧ */
-    if (tab === "الاشتراكات" && (location.hash || "").indexOf("#/academies") !== 0) spec = SPEC["اشتراكات-٦"];
+    var onAcad = (location.hash || "").indexOf("#/academies") === 0;
+    if (tab === "الاشتراكات" && !onAcad) spec = SPEC["اشتراكات-٦"];
+    if (!onAcad) {
+      if (tab === "الطلاب") spec = Object.assign({}, spec, { title: "إدارة الطلاب" });
+      if (tab === "المعلمون") spec = Object.assign({}, spec, { title: "إدارة المعلمين" });
+    }
     var card = cardFor();
     if (!card) return;
     /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
@@ -168,6 +203,8 @@
       }
     }
     ensureHead(card, spec);
+    dedupeHead(card, spec);
+    hideEmptyCards();
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);
