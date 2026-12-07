@@ -23,7 +23,8 @@
     return out;
   })();
 
-  var mode = "day";   /* day | week | month */
+  var mode = "day";
+  var lastRender = 0;   /* day | week | month */
 
   function saturdayOf(d) {
     var x = new Date(d.getTime());
@@ -123,18 +124,38 @@
     return box;
   }
 
+  function ensureCss() {
+    if (document.getElementById("nur-cal-css")) return;
+    var st = document.createElement("style");
+    st.id = "nur-cal-css";
+    st.textContent = ".nur-cal-alt .route-content [data-nur-hidden='1']{display:none !important}";
+    document.head.appendChild(st);
+  }
+
   function hideAppViews(on) {
     var host = rc();
     if (!host) return;
+    ensureCss();
+    if (!on) { document.documentElement.classList.remove("nur-cal-alt"); }
+    else document.documentElement.classList.add("nur-cal-alt");
+    var wrap = null;
     var kids = [].slice.call(host.children);
-    kids.forEach(function (c) {
-      if (c.id === "nur-cal-view") return;
-      if (c.classList && c.classList.contains("nur-tabs-sticky")) return;
-      if (c.querySelector && c.querySelector('[role="tab"]')) return;
-      if (!shown(c) && c.style.display === "none") return;
-      if (on) { c.setAttribute("data-nur-hidden", "1"); c.style.setProperty("display", "none", "important"); }
-      else if (c.getAttribute("data-nur-hidden") === "1") { c.removeAttribute("data-nur-hidden"); c.style.removeProperty("display"); }
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].id === "nur-cal-view") continue;
+      if (kids[i].querySelector && kids[i].querySelector('[role="tab"]')) { wrap = kids[i]; break; }
+    }
+    if (!wrap) return;
+    [].slice.call(wrap.children).forEach(function (c) {
+      if (c.querySelector && c.querySelector('[role="tab"]')) return;   /* شريط التابات */
+      if (on) c.setAttribute("data-nur-hidden", "1");
+      else if (c.getAttribute("data-nur-hidden") === "1") c.removeAttribute("data-nur-hidden");
     });
+  }
+
+  function rehide() {
+    if (mode === "day") return;
+    setTimeout(function () { if (mode !== "day") hideAppViews(true); }, 400);
+    setTimeout(function () { if (mode !== "day") hideAppViews(true); }, 1200);
   }
 
   /* العرض اليومي: ساعات العمل تبدأ ١٠:٠٠ صباحًا زي القديم (مش ١٢:٠٠ صباحًا) */
@@ -193,6 +214,8 @@
   var offset = 0;   /* تنقّل بالأسابيع/الشهور */
 
   function render() {
+    lastRender = Date.now();
+    window.__nurCalMode = mode;
     var host = rc();
     if (!host) return;
     if ((location.hash || "").indexOf("#/calendar") !== 0) return;
@@ -232,6 +255,7 @@
       }
     }
     host.appendChild(box);
+    rehide();
   }
 
   function bindTabs() {
@@ -254,7 +278,13 @@
   }
 
   var t = null;
-  function schedule() { if (t) return; t = setTimeout(function () { t = null; try { bindTabs(); if (mode !== "day") render(); } catch (e) { } }, 400); }
+  function schedule() {
+    if (t) return;
+    t = setTimeout(function () {
+      t = null;
+      try { bindTabs(); if (mode !== "day" && Date.now() - lastRender > 700) render(); } catch (e) { }
+    }, 400);
+  }
   function boot() {
     bindTabs(); render();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
