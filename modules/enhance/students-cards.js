@@ -129,25 +129,37 @@
 
   function run() {
     css();
-    var tables = document.querySelectorAll(".route-content table");
-    var table = null;
-    for (var q = 0; q < tables.length; q++) {
-      var th = (tables[q].querySelector("thead") || {}).textContent || "";
-      if (/اسم الطالب/.test(th)) { table = tables[q]; break; }
+    var tables = [];
+    var all = document.querySelectorAll(".route-content table");
+    for (var q = 0; q < all.length; q++) {
+      var head = all[q].querySelector("thead");
+      if (head && /اسم الطالب/.test(head.textContent || "")) tables.push(all[q]);
     }
-    var old = document.querySelector(".nsc-list");
-    if (!table) { if (old) old.remove(); return; }
-    table.style.setProperty("display", "none", "important");
-    var rows = table.querySelectorAll("tbody tr");
-    var sig = rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
-    if (old && old.getAttribute("data-sig") === sig) return;
-    var list = document.createElement("div");
-    list.className = "nsc-list";
-    list.setAttribute("data-sig", sig);
-    for (var i = 0; i < rows.length; i++) list.appendChild(build(rows[i], i + 1));
-    if (old) old.replaceWith(list);
-    else table.parentElement.insertBefore(list, table.nextSibling);
-    table.style.setProperty('display','none','important');
+    var lists = document.querySelectorAll(".nsc-list");
+    if (!tables.length) {
+      for (var z = 0; z < lists.length; z++) lists[z].remove();
+      return;
+    }
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      t.style.setProperty("display", "none", "important");
+      var wrap = t.closest(".nur-mtable-on") || t.parentElement;
+      var host = wrap.parentElement || wrap;
+      var rows = t.querySelectorAll("tbody tr");
+      var sig = i + "|" + rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
+      var existing = null;
+      for (var k = 0; k < lists.length; k++) {
+        if (lists[k].getAttribute("data-for") === String(i)) { existing = lists[k]; break; }
+      }
+      if (existing && existing.getAttribute("data-sig") === sig) continue;
+      var list = document.createElement("div");
+      list.className = "nsc-list";
+      list.setAttribute("data-sig", sig);
+      list.setAttribute("data-for", String(i));
+      for (var r2 = 0; r2 < rows.length; r2++) list.appendChild(build(rows[r2], r2 + 1));
+      if (existing) existing.replaceWith(list);
+      else host.insertBefore(list, wrap.nextSibling);
+    }
   }
 
   var pending = null;
