@@ -158,6 +158,7 @@
     });
   }
 
+  function ce2(t) { return document.createElement(t); }
   function css() {
     if (document.getElementById("nur-sn-css")) return;
     var st = document.createElement("style");
@@ -232,8 +233,16 @@
         q2.onclick = function () { doShot(true); };
         box.appendChild(q2);
       }
-      var host = tbl.closest(".nur-tscroll") || tbl;
-      host.parentNode.insertBefore(box, host);
+      /* السطر يتحط فوق الكارت نفسه (تحت العنوان)، مش جوه بلوك «لا توجد بيانات» */
+      var card = tbl.closest("div.rounded-xl") || tbl.closest(".route-content");
+      if (card) {
+        /* فوق الكارت خالص — مش جوه بلوك «لا توجد بيانات» */
+        var rc2 = document.querySelector(".route-content");
+        if (rc2) rc2.insertBefore(box, rc2.firstChild);
+      } else {
+        var host = tbl.closest(".nur-tscroll") || tbl;
+        host.parentNode.insertBefore(box, host);
+      }
     }
     /* بعض الموديولات بتفضّي نص الأزرار — بنرجّعه */
     var nb = document.querySelectorAll(".nur-new-btn");
