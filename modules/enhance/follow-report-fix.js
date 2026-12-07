@@ -84,3 +84,27 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+/* تصحيحات أسماء/بلاسهولدر تقرير المتابعة زي القديم */
+(function () {
+  function fixLabels() {
+    var h = location.hash || "";
+    if (h.indexOf("#/follow-up") !== 0 && h.indexOf("#/followup") !== 0) return;
+    var nodes = document.querySelectorAll("button,span,div,li");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.children.length) continue;
+      if ((n.textContent || "").trim() === "يعاد") n.textContent = "يحتاج إلى متابعة";
+    }
+    var tas = document.querySelectorAll("textarea");
+    for (var j = 0; j < tas.length; j++) {
+      if (tas[j].closest("[role='dialog']")) continue;
+      var ph = tas[j].getAttribute("placeholder") || "";
+      if (ph === "ملاحظات إضافية تظهر في نهاية التقرير") continue;
+      tas[j].setAttribute("placeholder", "ملاحظات إضافية تظهر في نهاية التقرير");
+    }
+  }
+  setInterval(fixLabels, 1200);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixLabels);
+  else fixLabels();
+})();
