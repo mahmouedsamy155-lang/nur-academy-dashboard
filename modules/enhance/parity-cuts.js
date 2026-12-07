@@ -43,8 +43,12 @@
       if (names.indexOf(t) < 0) continue;
       if (b.getAttribute("role") === "tab") continue;
       b.setAttribute("role", "tab");
-      var on = /(^|\s)(bg-gold|bg-primary|active|selected|on)(\s|$)/.test(b.className || "") || b.getAttribute("aria-pressed") === "true" || b.getAttribute("data-state") === "active";
-      b.setAttribute("aria-selected", on ? "true" : "false");
+      /* aria-selected ملك التطبيق — بنكتبهاش من عندنا، كانت بتخلي «يومي» مختار دائمًا
+         فيفضل التقويم على العرض اليومي مهما ضغطت */
+      if (!b.hasAttribute("aria-selected")) {
+        var on = /(^|\s)(bg-gold|bg-primary|active|selected|on)(\s|$)/.test(b.className || "") || b.getAttribute("aria-pressed") === "true";
+        if (on) b.setAttribute("aria-selected", "true");
+      }
       b.style.cssText += ";border-radius:999px;min-height:34px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:600";
     }
   }
