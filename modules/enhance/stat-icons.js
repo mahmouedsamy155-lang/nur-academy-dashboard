@@ -1,5 +1,6 @@
-/* stat-icons.js — كروت الإحصائيات في «نظرة عامة» (نور الدين والأكاديميات): أيقونة لكل كارت زي القديم
-   + اللابل ما يتقطعش في نص الكلمة. الأيقونات من نفس طقم lucide اللي القديم بيستخدمه. */
+/* stat-icons.js — كروت الإحصائيات في «نظرة عامة» (نور الدين والأكاديميات) على شكل القديم:
+   كارت عمودي 115×134، مربع دهبي مليان فوقه جليف أبيض 20px، اللابل سطر واحد، الرقم تحته،
+   والأرقام عربية-هندية (٠ ١ ٢…) زي القديم. */
 (function () {
   "use strict";
   if (window.__nurStatIcons) return;
@@ -17,23 +18,34 @@
     "user-check": [P("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"), C({ cx: "9", cy: "7", r: "4" }), PL("16 11 18 13 22 9")],
     "user-x": [P("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"), C({ cx: "9", cy: "7", r: "4" }), L({ x1: "17", x2: "22", y1: "8", y2: "13" }), L({ x1: "22", x2: "17", y1: "8", y2: "13" })],
     "graduation-cap": [P("M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"), P("M22 10v6"), P("M6 12.5V16a6 3 0 0 0 12 0v-3.5")],
+    "building-2": [P("M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"), P("M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"), P("M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"), P("M10 6h4"), P("M10 10h4"), P("M10 14h4"), P("M10 18h4")],
+    "wallet": [P("M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"), P("M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4")],
+    "trending-up": [PL("22 7 13.5 15.5 8.5 10.5 2 17"), PL("16 7 22 7 22 13")],
     "calendar-days": [P("M8 2v4"), P("M16 2v4"), R({ width: "18", height: "18", x: "3", y: "4", rx: "2" }), P("M3 10h18"), P("M8 14h.01"), P("M12 14h.01"), P("M16 14h.01"), P("M8 18h.01"), P("M12 18h.01"), P("M16 18h.01")],
     "calendar-check": [P("M8 2v4"), P("M16 2v4"), R({ width: "18", height: "18", x: "3", y: "4", rx: "2" }), P("M3 10h18"), P("m9 16 2 2 4-4")],
     "calendar-x": [P("M8 2v4"), P("M16 2v4"), R({ width: "18", height: "18", x: "3", y: "4", rx: "2" }), P("M3 10h18"), P("m14 14-4 4"), P("m10 14 4 4")],
     "coins": [C({ cx: "8", cy: "8", r: "6" }), P("M18.09 10.37A6 6 0 1 1 10.34 18"), P("M7 6h1v4"), P("m16.71 13.88.7.71-2.82 2.82")]
   };
 
+  /* الرمز لكل كارت — بالاسم زي القديم بالظبط */
   function pick(label) {
-    if (/متوقف|موقوف/.test(label)) return "user-x";
-    if (/نشط/.test(label)) return "user-check";
-    if (/معلم|مدرب/.test(label)) return "graduation-cap";
-    if (/غير المنفذ|غير منفذ|ملغ|متأخر/.test(label)) return "calendar-x";
-    if (/المنفذ|منفذ|مكتمل|تم /.test(label)) return "calendar-check";
-    if (/طالب|طلاب/.test(label)) return "users";
-    if (/حصة|حصص|حلق/.test(label)) return "calendar-days";
-    if (/إيراد|راتب|رواتب|صافي|مالي|\$/.test(label)) return "coins";
+    if (/عدد المعلمين/.test(label)) return "users";
+    if (/عدد الطلاب/.test(label)) return "graduation-cap";
+    if (/الأكاديميات|أكاديميات/.test(label)) return "building-2";
+    if (/الرواتب/.test(label)) return "wallet";
+    if (/صافي|الفرق المالي/.test(label)) return "trending-up";
+    if (/المعلمون النشطون/.test(label)) return "user-check";
+    if (/المعلمون المتوقفون|الطلاب المتوقفون/.test(label)) return "user-x";
+    if (/الطلاب النشطون/.test(label)) return "user-check";
+    if (/غير المنفذ/.test(label)) return "calendar-x";
+    if (/المنفذة/.test(label)) return "calendar-check";
+    if (/الحصص/.test(label)) return "calendar-days";
+    if (/الإيرادات/.test(label)) return "coins";
     return "users";
   }
+
+  var MAP = "٠١٢٣٤٥٦٧٨٩";
+  function arDigits(s) { return s.replace(/[0-9]/g, function (d) { return MAP[+d]; }); }
 
   function makeIcon(name) {
     var svg = document.createElementNS(NS, "svg");
@@ -44,7 +56,7 @@
     svg.setAttribute("stroke-linecap", "round");
     svg.setAttribute("stroke-linejoin", "round");
     svg.setAttribute("class", "lucide lucide-" + name);
-    PATHS[name].forEach(function (d) {
+    (PATHS[name] || PATHS.users).forEach(function (d) {
       var el = document.createElementNS(NS, d[0]);
       for (var k in d[1]) el.setAttribute(k, d[1][k]);
       svg.appendChild(el);
@@ -53,9 +65,12 @@
   }
 
   var CSS = [
-    ".nur-stat-ico{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:color-mix(in srgb,var(--primary,#b08d3f) 12%,transparent);color:var(--primary,#b08d3f)}",
-    ".nur-stat-ico svg{width:17px;height:17px}",
-    ".card-elegant.nur-stat-card > div > p:first-child{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;font-size:11px;letter-spacing:0}"
+    ".nur-stat-card{width:115px!important;min-height:134px!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:10px 7px!important;text-align:center}",
+    ".nur-stat-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--accent,#c9a227);color:#fff}",
+    ".nur-stat-ico svg{width:20px;height:20px}",
+    ".nur-stat-card > div{width:100%!important;min-width:0!important}",
+    ".nur-stat-card > div > p:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;line-height:1.35!important;text-align:center!important;letter-spacing:-.1px}",
+    ".nur-stat-card > div > p:last-child{font-size:15px!important;font-weight:700!important;margin-top:2px!important;text-align:center!important}"
   ].join("\n");
 
   function css() {
@@ -64,6 +79,14 @@
     s.id = "nur-stat-ico-css";
     s.textContent = CSS;
     document.head.appendChild(s);
+  }
+
+  function digits(el) {
+    if (!el || el.children.length) return;
+    var t = el.textContent || "";
+    if (!/[0-9]/.test(t)) return;
+    var n = arDigits(t);
+    if (n !== t) el.textContent = n;
   }
 
   function run() {
@@ -85,7 +108,11 @@
         span.appendChild(makeIcon(pick(label)));
         c.insertBefore(span, c.firstChild);
       }
+      digits(box.querySelector("p:last-child"));
     }
+    /* الرئيسية: نفس الأرقام العربية في كروت الإحصائيات */
+    var h = document.querySelectorAll(".stat-card .stat-number");
+    for (var j = 0; j < h.length; j++) digits(h[j]);
   }
 
   var pending = null;

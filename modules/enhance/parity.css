@@ -139,10 +139,11 @@ header img.logo { width: 40px !important; height: 48px !important; border-radius
   background: transparent !important; box-shadow: none !important; color: var(--accent) !important;
 }
 .app-bottom-nav a.gold-surface svg, .app-bottom-nav a[aria-current] svg, .app-bottom-nav a.active svg {
-  background: transparent !important; color: var(--accent) !important;
-  border-radius: 0 !important; padding: 0 !important;
+  background: var(--accent) !important; color: #fff !important;
+  border-radius: 18px !important; padding: 10px !important;
   width: 20px !important; height: 20px !important; box-sizing: content-box !important;
 }
+header button, header button svg { color: oklch(0.26 0.02 70) !important; }
 
 /* chips: الخيار المختار ذهبي زي القديم (الزر الافتراضي في التطبيق بيطلع كريمي) */
 .tasmi-chips button:not(.border) {
