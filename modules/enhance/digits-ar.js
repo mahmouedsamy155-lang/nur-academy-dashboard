@@ -91,6 +91,18 @@
       if (/[٠-٩٪]/.test(v)) { var lv = latinize(v); if (lv !== v) n.nodeValue = lv; }
       return;
     }
+    /* الفلوس والسنة عربي-هندي زي القديم: «٠ $» و«٢٠٢٦» */
+    var isMoney = /^[\s\u00a0]*[0-9\u0660-\u0669.,]+[\s\u00a0]*\$$/.test(v);
+    if (!isMoney && p.parentNode && /^[\s\u00a0]*[0-9\u0660-\u0669.,]+[\s\u00a0]*$/.test(v)) {
+      var pt = (p.parentNode.textContent || "").trim();
+      if (/\$$/.test(pt) && pt.length < 24) isMoney = true;
+    }
+    var isYear = /^[12][0-9]{3}$/.test(v.trim()) && p.closest && p.closest("select,option,[role=option]");
+    if (isMoney || isYear) {
+      var av0 = v.replace(/[0-9]/g, function (c) { return AR[+c]; });
+      if (av0 !== v) n.nodeValue = av0;
+      return;
+    }
     if (arabicPage || (p.closest && p.closest(KEEP_SEL))) {
       if (/[0-9]/.test(v)) { var av = arabize(v); if (av !== v) n.nodeValue = av; }
       return;
