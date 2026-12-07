@@ -227,6 +227,8 @@ main.app-main{padding-bottom:140px!important}
  .route-content .nur-hd.nur-hd>.nur-hd-act>div>button{flex:none!important;height:34px!important;min-height:34px!important;width:auto!important;min-width:0!important;
    padding:0 12px!important;border-radius:999px!important;border:1px solid #e2d7bd!important;background:#fff!important;
    font-size:12px!important;font-weight:700!important;color:#5c5341!important;gap:6px!important}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>div>button>span{display:none!important}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>div>button{max-width:none!important;white-space:nowrap!important}
  .route-content .nur-hd>.nur-hd-act>div>button:nth-child(1)::after{content:'نشاط الصفحة';white-space:nowrap}
  .route-content .nur-hd>.nur-hd-act>div>button:nth-child(2)::after{content:'مشاركة الصفحة';white-space:nowrap}
 }
