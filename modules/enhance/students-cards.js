@@ -56,7 +56,8 @@
     var c = tr.children;
     var txt = function (i) { return ((c[i] && c[i].textContent) || "").trim(); };
     var nameEl = c[0] ? c[0].querySelector("[data-slot=avatar]") : null;
-    var initial = nameEl ? (nameEl.textContent || "").trim().slice(0, 1) : (txt(0).slice(0, 1) || "؟");
+    var initial = nameEl ? (nameEl.textContent || "").trim().slice(0, 1) : "";
+    if (!initial) initial = (txt(0) || "").trim().slice(0, 1) || "؟";
     var name = txt(0).replace(/^\s*\S\s*/, "") || txt(0);
     if (nameEl) name = txt(0).slice(initial.length).trim() || name;
 
@@ -66,6 +67,8 @@
     var av = document.createElement("div");
     av.className = "nsc-av";
     av.textContent = initial;
+    av.style.setProperty("color","#8a6a1c","important");
+    av.style.setProperty("font-size","17px","important");
     var num = document.createElement("i");
     num.className = "nsc-num";
     num.textContent = window.__nurAr ? window.__nurAr(idx) : String(idx);
