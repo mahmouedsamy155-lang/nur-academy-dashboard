@@ -431,7 +431,8 @@
       var sc = ce("div", "ac-scroll");
       var tb = ce("table");
       var thead = ce("thead"), tr = ce("tr");
-      ["اللوجو", "الاسم", "الهاتف", "سعر الساعة", "الباقة", "الانضمام", "التواصل", "تواصل", "الحالة", "الراتب المستحق", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
+      /* القديم (مقاس من الباندل): ١٠ أعمدة — «التواصل» فيه اسم برنامج التواصل + زرار الاتصال، مفيش عمود «تواصل» منفصل */
+      ["اللوجو", "الاسم", "الهاتف", "سعر الساعة", "الباقة", "الانضمام", "التواصل", "الحالة", "الراتب المستحق", "الإجراءات"].forEach(function (h) { tr.appendChild(ce("th", null, h)); });
       thead.appendChild(tr); tb.appendChild(thead);
       var tbody = ce("tbody");
       S.acads.forEach(function (a) {
@@ -453,12 +454,10 @@
         r.appendChild(ce("td", null, a.hourly_price ? money(a.hourly_price) : "—"));
         r.appendChild(ce("td", null, a.package_price ? money(a.package_price) + (a.package_lessons ? " / " + num(a.package_lessons) + " حصة" : "") : "—"));
         r.appendChild(ce("td", null, fmtDate(a.joined_at || a.created_at)));
-        // التواصل — old app: the plain «برنامج التواصل» text (contactApp), not a link
-        var tdC = ce("td", null, a.contact_program || "—");
-        r.appendChild(tdC);
-        // تواصل — old app: contact pill (phone sheet) + share button
-        var tdW = ce("td");
+        // التواصل — عمود واحد زي القديم: اسم برنامج التواصل + زرار الاتصال + المشاركة
+        var tdC = ce("td");
         var wrapC = ce("span"); wrapC.style.cssText = "display:inline-flex;align-items:center;gap:4px";
+        if (a.contact_program) wrapC.appendChild(ce("span", null, a.contact_program));
         if (a.phone) {
           var pill = ce("button", "ac-pill");
           pill.innerHTML = ICON.phone + "<span>تواصل</span>";
@@ -473,7 +472,7 @@
         shB.setAttribute("aria-label", "مشاركة");
         shB.onclick = function () { shareRecord(a); };
         wrapC.appendChild(shB);
-        tdW.appendChild(wrapC); r.appendChild(tdW);
+        tdC.appendChild(wrapC); r.appendChild(tdC);
         var tdS = ce("td");
         var on = a.active !== false && a.status !== "متوقف";
         tdS.appendChild(ce("span", "ac-badge" + (on ? "" : " off"), on ? "نشط" : "متوقف"));

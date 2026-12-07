@@ -280,6 +280,14 @@
     document.head.appendChild(st);
   }
 
+  /* فتح استمارة «طالب جديد» بتاعة التطبيق — مستخدمة في زرار + وفي الحالة الفاضية */
+  function openAdd() {
+    if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
+    else if (origAdd && origAdd.isConnected) origAdd.click();
+    else location.hash = "#/students";
+  }
+  window.__nurAddStudent = openAdd;
+
   function render() {
     if (!root) return;
     writing = true;
@@ -315,11 +323,7 @@
     var add = ce("button", "st-btn pri st-ico");
     add.title = "طالب جديد"; add.setAttribute("aria-label", "طالب جديد");
     add.appendChild(ico("plus"));
-    add.onclick = function () {
-      if (origAdd && origAdd.isConnected && window.__nurOrigClick) window.__nurOrigClick(origAdd);
-      else if (origAdd && origAdd.isConnected) origAdd.click();
-      else location.hash = "#/students";
-    };
+    add.onclick = openAdd;
     tools.appendChild(add);
     bar.appendChild(tools);
     root.appendChild(bar);
@@ -415,7 +419,19 @@
     };
     card.appendChild(sc);
     card.appendChild(buildCardList(list, heads));
-    if (isEmpty) card.appendChild(ce("div", "st-empty", S.q ? "لا يوجد طالب مطابق للبحث" : "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
+    if (isEmpty) {
+      var emp = ce("div", "st-empty");
+      if (S.q) emp.textContent = "لا يوجد طالب مطابق للبحث";
+      else {
+        emp.appendChild(ce("span", null, "لا يوجد طلاب بعد. ابدأ بـ "));
+        var empBtn = ce("button", "st-btn pri", "طالب جديد");
+        empBtn.type = "button";
+        empBtn.style.cssText = "min-height:34px;padding:5px 14px;font-size:12.5px;margin:0 4px";
+        empBtn.onclick = openAdd;
+        emp.appendChild(empBtn);
+      }
+      card.appendChild(emp);
+    }
     root.appendChild(card);
     var hint = ce("p", "st-hint", "اسحب الجدول أفقيًا لبقية الأعمدة");
     root.appendChild(hint);
