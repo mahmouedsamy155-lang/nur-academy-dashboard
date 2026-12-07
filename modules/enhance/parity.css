@@ -213,3 +213,20 @@ nav a svg{width:20px;height:20px}
 
 /* الزرار العايم بيغطي آخر صف أزرار: مساحة زيادة تحت المحتوى */
 main.app-main{padding-bottom:140px!important}
+
+/* رأس شاشة الطلاب على الموبايل زي القديم: العنوان · الدروب-داون · بيلّين · زرار دهبي كبير */
+@media(max-width:700px){
+ .route-content .nur-hd.nur-hd{flex-wrap:wrap!important;row-gap:10px!important;align-items:center!important}
+ .route-content .nur-hd.nur-hd>h3{flex:1 0 100%!important;order:1;font-size:17px!important;font-weight:800!important}
+ .route-content .nur-hd.nur-hd>.nur-hd-act{flex:1 0 100%!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important;order:3}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>button{flex:0 0 100%!important;order:2;height:44px!important;min-height:44px!important;border:0!important;
+   background:linear-gradient(135deg,#e3c158,#c9a13c)!important;color:#3a2f16!important;font-weight:800!important;font-size:14px!important;
+   border-radius:12px!important;box-shadow:0 2px 6px rgba(201,161,60,.25)!important}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>button::before{content:'+ ';font-weight:800;font-size:15px}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>div{order:1;display:flex!important;gap:8px!important;flex-wrap:wrap!important}
+ .route-content .nur-hd.nur-hd>.nur-hd-act>div>button{flex:none!important;height:34px!important;min-height:34px!important;width:auto!important;min-width:0!important;
+   padding:0 12px!important;border-radius:999px!important;border:1px solid #e2d7bd!important;background:#fff!important;
+   font-size:12px!important;font-weight:700!important;color:#5c5341!important;gap:6px!important}
+ .route-content .nur-hd>.nur-hd-act>div>button:nth-child(1)::after{content:'نشاط الصفحة';white-space:nowrap}
+ .route-content .nur-hd>.nur-hd-act>div>button:nth-child(2)::after{content:'مشاركة الصفحة';white-space:nowrap}
+}
