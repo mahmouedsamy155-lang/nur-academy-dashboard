@@ -131,7 +131,8 @@
     S.students.forEach(function (s) {
       var r = ce("tr");
       var cells = [s.name || "", s.phone || "", s.guardian_name || "", s.guardian_phone || "", s.mother_name || "", s.mother_phone || "", nm(S.academies, s.academy_id), nm(S.teachers, s.teacher_id), s.nationality || "", s.total_lessons != null ? num(s.total_lessons) : "", s.memorized || "", s.start_date || ""];
-      cells.forEach(function (v) { var td = ce("td", null, v); td.style.setProperty("white-space", "nowrap", "important"); r.appendChild(td); });
+      /* الخانة الفاضية تبقى «—» زي جدول التطبيق التاني */
+      cells.forEach(function (v) { var td = ce("td", null, (v === "" || v == null) ? "—" : v); td.style.setProperty("white-space", "nowrap", "important"); r.appendChild(td); });
       var act = ce("td", "nur-hs-actions");
       var ed = ce("button", "nur-hs-ic", "تعديل"); ed.type = "button";
       ed.onclick = function () { location.hash = "#/academy"; };
