@@ -34,7 +34,11 @@
       if (!walk(h)) h.textContent = "البيانات العامة للطلاب";
     });
 
-    if (!isHome()) return;
+    if (!isHome()) {
+      var fb = document.querySelector(".nur-fab-rep");
+      if (fb && fb.style.display === "none") fb.style.removeProperty("display");
+      return;
+    }
 
     var fab = document.querySelector(".nur-fab-rep");
     if (fab) fab.style.setProperty("display", "none", "important");
