@@ -58,7 +58,7 @@
       var top = Math.round(strip.getBoundingClientRect().bottom + 8);
       btn.style.setProperty("top", top + "px", "important");
       var sib = strip.nextElementSibling;
-      if (sib) sib.style.setProperty("margin-top", "46px", "important");
+      if (sib) sib.style.setProperty("margin-top", "62px", "important");
     }
 
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
