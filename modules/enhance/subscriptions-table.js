@@ -165,7 +165,7 @@
       var tb = ce("table");
       var thead = ce("thead"), tr = ce("tr");
       /* القديم: الطالب · الأكاديمية · المبلغ · الحالة · تاريخ الدفع · وسيلة الدفع */
-      ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع"].forEach(function (h) {
+      ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"].forEach(function (h) {
         tr.appendChild(ce("th", null, h));
       });
       thead.appendChild(tr); tb.appendChild(thead);
@@ -193,6 +193,13 @@
         r.appendChild(tdS);
         r.appendChild(ce("td", null, dshort(dateOf(s))));
         r.appendChild(ce("td", null, methodLabel(methodOf(s))));
+        var tdA = ce("td");
+        var box = ce("div", "sb-acts");
+        var bEd = ce("button", "sb-act", "تعديل"); bEd.type = "button";
+        bEd.onclick = function (ev) { ev.stopPropagation(); openStudent(s); };
+        var bPay = ce("button", "sb-act sb-pay", "دفعة"); bPay.type = "button";
+        bPay.onclick = function (ev) { ev.stopPropagation(); openStudent(s); };
+        box.appendChild(bEd); box.appendChild(bPay); tdA.appendChild(box); r.appendChild(tdA);
         r.style.cursor = "pointer";
         r.addEventListener("click", function (ev) {
           if (ev.target && ev.target.closest && ev.target.closest(".sb-st")) return;
