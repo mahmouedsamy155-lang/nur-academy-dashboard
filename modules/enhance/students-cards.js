@@ -15,7 +15,7 @@
     ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
     ".nsc-av{position:absolute;left:10px;top:-18px;width:44px;height:44px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
     ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}",
-    ".nsc-name{font-size:17px;font-weight:800;color:#3d3527;margin:0 0 4px;padding-top:10px}",
+    ".nsc-name{font-size:16px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:10px 0 0 52px}",
     ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important;letter-spacing:-0.1px}",
     ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
     ".nsc-nat{font-size:11.5px;color:#5c5341}",
@@ -55,14 +55,32 @@
     return "";
   }
 
-  function build(tr, idx) {
+  function headMap(t) {
+    var ths = t.querySelectorAll("thead th"), m = {};
+    for (var i = 0; i < ths.length; i++) m[(ths[i].textContent || "").trim()] = i;
+    return m;
+  }
+
+  function isStudentRow(tr) {
     var c = tr.children;
+    if (!c || c.length < 5) return false;
+    for (var i = 0; i < c.length; i++) if (c[i].hasAttribute("colspan")) return false;
+    return true;
+  }
+
+  function build(tr, idx, map) {
+    var c = tr.children;
+    var ix = function (label, fallback) { return (map && map[label] != null) ? map[label] : fallback; };
+    var iName = ix("اسم الطالب", 0), iPhone = ix("رقم هاتف الطالب", 1),
+        iNat = ix("الجنسية", 8), iLes = ix("عدد الحصص", 9), iMem = ix("المحفوظ", 10),
+        iSt = ix("الحالة", 12), iAct = ix("الإجراءات", 13);
     var txt = function (i) { return ((c[i] && c[i].textContent) || "").trim(); };
-    var nameEl = c[0] ? c[0].querySelector("[data-slot=avatar]") : null;
+    var at = function (i) { return txt(i); };
+    var nameEl = c[iName] ? c[iName].querySelector("[data-slot=avatar]") : null;
     var initial = nameEl ? (nameEl.textContent || "").trim().slice(0, 1) : "";
-    if (!initial) initial = (txt(0) || "").trim().slice(0, 1) || "؟";
-    var name = txt(0).replace(/^\s*\S\s*/, "") || txt(0);
-    if (nameEl) name = txt(0).slice(initial.length).trim() || name;
+    if (!initial) initial = (txt(iName) || "").trim().slice(0, 1) || "؟";
+    var name = txt(iName).replace(/^\s*\S\s*/, "") || txt(iName);
+    if (nameEl) name = txt(iName).slice(initial.length).trim() || name;
 
     var card = document.createElement("div");
     card.className = "nsc";
@@ -85,7 +103,7 @@
 
     var det = document.createElement("div");
     det.className = "nsc-det";
-    var lessons = txt(9), mem = txt(10), phone = txt(1);
+    var lessons = txt(iLes), mem = txt(iMem), phone = txt(iPhone);
     var parts = [];
     if (lessons) parts.push("عدد الحصص " + lessons);
     if (mem) parts.push("المحفوظ: " + mem);
@@ -95,14 +113,14 @@
 
     var meta = document.createElement("div");
     meta.className = "nsc-meta";
-    var nat = txt(8);
+    var nat = txt(iNat);
     if (nat) {
       var n = document.createElement("span");
       n.className = "nsc-nat";
       n.textContent = "الجنسية: " + nat + (FLAG[nat] ? " " + FLAG[nat] : "");
       meta.appendChild(n);
     }
-    var st = txt(12);
+    var st = txt(iSt);
     if (st) {
       var lbl = document.createElement("span");
       lbl.className = "nsc-lbl";
@@ -117,12 +135,16 @@
 
     var acts = document.createElement("div");
     acts.className = "nsc-acts";
-    var src = c[13] ? c[13].querySelectorAll("button") : [];
+    var src = c[iAct] ? c[iAct].querySelectorAll("button") : [];
     var order = [["wa", "nsc-wa"], ["ed", "nsc-ed"], ["del", "nsc-del"]];
     order.forEach(function (pair) {
       var target = null;
       for (var i = 0; i < src.length; i++) { if (kind(src[i]) === pair[0]) { target = src[i]; break; } }
-      if (!target) return;
+      if (!target) {
+        var fb = { del: src[2], ed: src[1], wa: src[0] }[pair[0]];
+        if (!fb) return;
+        target = fb;
+      }
       var b = document.createElement("button");
       b.type = "button";
       b.className = pair[1];
@@ -150,9 +172,17 @@
     for (var i = 0; i < tables.length; i++) {
       var t = tables[i];
       t.style.setProperty("display", "none", "important");
+      var hint = t.parentElement ? t.parentElement.parentElement : null;
+      if (hint) {
+        var cands = hint.querySelectorAll("p,div,span");
+        for (var h = 0; h < cands.length; h++) {
+          if (/اسحب الجدول/.test((cands[h].textContent || "")) && cands[h].children.length === 0) cands[h].style.setProperty("display", "none", "important");
+        }
+      }
       var wrap = t.closest(".nur-mtable-on") || t.parentElement;
       var host = wrap.parentElement || wrap;
-      var rows = t.querySelectorAll("tbody tr");
+      var map = headMap(t);
+      var rows = [].filter.call(t.querySelectorAll("tbody tr"), isStudentRow);
       var sig = i + "|" + rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
       var existing = null;
       for (var k = 0; k < lists.length; k++) {
@@ -163,7 +193,7 @@
       list.className = "nsc-list";
       list.setAttribute("data-sig", sig);
       list.setAttribute("data-for", String(i));
-      for (var r2 = 0; r2 < rows.length; r2++) list.appendChild(build(rows[r2], r2 + 1));
+      for (var r2 = 0; r2 < rows.length; r2++) list.appendChild(build(rows[r2], r2 + 1, map));
       if (existing) existing.replaceWith(list);
       else host.insertBefore(list, wrap.nextSibling);
     }
