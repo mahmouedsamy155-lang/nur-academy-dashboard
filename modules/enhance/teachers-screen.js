@@ -68,7 +68,7 @@
     "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
     "#nur-teachers table{width:660px;table-layout:fixed;border-collapse:collapse;font-size:12.5px}",
-    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;overflow:hidden;text-overflow:ellipsis}",
+    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;font-size:11px;line-height:1.2;padding:9px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;overflow:visible}",
     "#nur-teachers td{padding:9px 8px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     "#nur-teachers .tt-empty{padding:16px 4px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
@@ -76,19 +76,20 @@
     "#nur-teachers .tt-acts .tt-del{color:#d9534f}",
     "#nur-teachers .tt-acts svg{width:16px;height:16px}",
     ".ntf-ov{position:fixed;inset:0;background:rgba(30,26,18,.45);z-index:9500;display:flex;align-items:flex-end;justify-content:center}",
-    ".ntf{background:#fffdf8;width:100%;max-width:430px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;direction:rtl;font-family:inherit}",
-    ".ntf h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#3d3527;text-align:right}",
+    ".ntf{position:relative;background:#fffdf8;width:100%;max-width:390px;max-height:calc(100vh - 100px);overflow:auto;border-radius:20px 20px 0 0;padding:16px;direction:rtl;font-family:inherit}",
+    ".ntf h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#3d3527;text-align:right;padding-left:34px}",
+    ".ntf .x{position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:50%;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}",
     ".ntf label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:#5c5341;text-align:right}",
     ".ntf input[type=text],.ntf input[type=tel],.ntf input[type=date],.ntf select,.ntf textarea{width:100%;border:1px solid #e6dcc4;border-radius:12px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:#3d3527}",
     ".ntf input[type=file]{width:100%;font-size:12.5px;font-family:inherit;color:#6b5f47;background:#fff;border:1px solid #e6dcc4;border-radius:12px;padding:10px}",
     ".ntf .av-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .av-lbl{font-size:12.5px;font-weight:700;color:#6b5f47;margin:8px 0 6px;text-align:right}",
     ".ntf .av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}",
-    ".ntf .av{width:100%;aspect-ratio:1;max-width:46px;border-radius:14px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;padding:0}",
+    ".ntf .av{width:44px;height:44px;border-radius:14px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;cursor:pointer;padding:0}",
     ".ntf .av.on{border-color:#c9a227;box-shadow:0 0 0 2px #f3e3a8}",
     ".ntf .sw-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .sw-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;justify-items:center}",
-    ".ntf .sw{width:100%;aspect-ratio:1;max-width:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}",
+    ".ntf .sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}",
     ".ntf .sw.on{border-color:#3d3527;box-shadow:0 0 0 2px #fff inset}",
     ".ntf .row{display:flex;gap:10px;margin-top:18px}",
     ".ntf .row button{flex:1;height:46px;border-radius:12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #e6dcc4;background:#fff;color:#6b5f47}",
@@ -233,6 +234,7 @@
     var ov = ce("div", "ntf-ov");
     var f = ce("div", "ntf");
     f.appendChild(ce("h3", null, "بيانات المعلم"));
+    var xb = ce("button", "x", "×"); xb.type = "button"; xb.setAttribute("aria-label", "إغلاق"); f.appendChild(xb);
     var state = { avatar: (rec && rec.avatar) || "", color: (rec && rec.color) || "" };
 
     f.appendChild(ce("label", null, "صورة المعلم"));
@@ -290,7 +292,7 @@
     var phone = field("الهاتف", "ntf-phone", "tel", (rec && rec.phone) || "");
     f.appendChild(ce("label", null, "الأكاديمية"));
     var ac = ce("select"); ac.id = "ntf-ac";
-    var o0 = ce("option", null, "—"); o0.value = ""; ac.appendChild(o0);
+    var o0 = ce("option", null, "اختر..."); o0.value = ""; ac.appendChild(o0);
     S.academies.forEach(function (a) { var o = ce("option", null, a.name || ""); o.value = a.id; ac.appendChild(o); });
     if (rec && rec.academy_id) ac.value = rec.academy_id;
     f.appendChild(ac);
@@ -311,6 +313,7 @@
     ov.appendChild(f); document.body.appendChild(ov);
     function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
     cancel.onclick = close;
+    xb.onclick = close;
     ov.onclick = function (e) { if (e.target === ov) close(); };
     ok.onclick = function () {
       var nm = (name.value || "").trim();
