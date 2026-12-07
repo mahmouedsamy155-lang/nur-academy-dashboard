@@ -31,7 +31,7 @@
     if (/المنفذ|منفذ|مكتمل|تم /.test(label)) return "calendar-check";
     if (/طالب|طلاب/.test(label)) return "users";
     if (/حصة|حصص|حلق/.test(label)) return "calendar-days";
-    if (/إيراد|راتب|صافي|مالي|\$/.test(label)) return "coins";
+    if (/إيراد|راتب|رواتب|صافي|مالي|\$/.test(label)) return "coins";
     return "users";
   }
 
