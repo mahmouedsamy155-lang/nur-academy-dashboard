@@ -126,9 +126,15 @@
 
   function run() {
     css();
-    var table = document.querySelector("table.nur-scards");
+    var tables = document.querySelectorAll(".route-content table");
+    var table = null;
+    for (var q = 0; q < tables.length; q++) {
+      var th = (tables[q].querySelector("thead") || {}).textContent || "";
+      if (/اسم الطالب/.test(th)) { table = tables[q]; break; }
+    }
     var old = document.querySelector(".nsc-list");
     if (!table) { if (old) old.remove(); return; }
+    table.style.setProperty("display", "none", "important");
     var rows = table.querySelectorAll("tbody tr");
     var sig = rows.length + "|" + [].map.call(rows, function (r) { return (r.textContent || "").trim().slice(0, 60); }).join("#");
     if (old && old.getAttribute("data-sig") === sig) return;
@@ -138,6 +144,7 @@
     for (var i = 0; i < rows.length; i++) list.appendChild(build(rows[i], i + 1));
     if (old) old.replaceWith(list);
     else table.parentElement.insertBefore(list, table.nextSibling);
+    table.style.setProperty('display','none','important');
   }
 
   var pending = null;

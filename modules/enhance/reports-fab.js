@@ -7,7 +7,8 @@
 
   var CSS = [
     "@media(max-width:700px){",
-    ".nur-fab-rep{position:fixed;top:150px;left:10px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
+    ".route-content{position:relative!important}
+    .nur-fab-rep{position:absolute;top:8px;right:10px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
     "border:0;border-radius:999px;background:linear-gradient(135deg,#e8c968,#c9a13c);color:#3a2f16;font-size:12px;font-weight:800;line-height:1;",
     "box-shadow:0 4px 12px rgba(201,161,60,.32);cursor:pointer}",
     ".nur-fab-rep.on{display:inline-flex}",
@@ -48,9 +49,19 @@
           if ((bs[i].textContent || "").trim() === "التقارير") { bs[i].click(); return; }
         }
       };
-      document.body.appendChild(btn);
+      var rc = document.querySelector(".route-content");
+      if (rc) { rc.appendChild(btn); } else { document.body.appendChild(btn); }
     }
     if (s.show) btn.classList.add("on"); else btn.classList.remove("on");
+    // مكان الزرار تحت شريط التابات + مساحة فوق المحتوى عشان العنوان ميتغطاش
+    var rc = btn.parentElement;
+    var strip = rc && rc.querySelector(".nur-tabs-sticky");
+    if (rc && strip && btn.classList.contains("on")) {
+      var top = strip.offsetTop + strip.offsetHeight + 8;
+      btn.style.setProperty("top", top + "px", "important");
+      var sib = strip.nextElementSibling;
+      if (sib) sib.style.setProperty("margin-top", "46px", "important");
+    }
 
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
     var all = document.querySelectorAll(".route-content *");
