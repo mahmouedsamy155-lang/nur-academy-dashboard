@@ -68,10 +68,11 @@
     "#nur-teachers .tt-btn svg{width:17px;height:17px}",
     "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
-    "#nur-teachers table{display:table!important;width:660px!important;table-layout:fixed!important;border-collapse:collapse;font-size:12.5px}",
+    "#nur-teachers table{display:table!important;width:auto!important;min-width:660px!important;table-layout:auto!important;border-collapse:collapse;font-size:12.5px}",
     "#nur-teachers thead{display:table-header-group!important}","#nur-teachers tbody{display:table-row-group!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers th,#nur-teachers td{display:table-cell!important}","#nur-teachers colgroup{display:table-column-group!important}","#nur-teachers col{display:table-column!important}",
-    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;font-size:11px;line-height:1.2;padding:9px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;overflow:visible}",
-    "#nur-teachers td{padding:9px 6px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
+    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;font-size:12px;line-height:1.3;padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9}",
+    "#nur-teachers td{padding:9px 10px;border-bottom:1px solid #f0e8d4;color:#3d3527;white-space:nowrap}",
+    "#nur-teachers .tt-nm{display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fffdf7;font-size:12px;font-weight:700;flex:0 0 auto}","#nur-teachers .tt-nmtx{color:#a8841a;font-weight:700}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
     "#nur-teachers .tt-acts button{background:none;border:0;padding:0;cursor:pointer;color:#c9a13c}",
@@ -171,16 +172,19 @@
     var COLS = [["الاسم", 50], ["الهاتف", 52], ["الأكاديمية", 72], ["خصم الأكاديمية", 109], ["الانضمام", 66], ["الحالة", 48], ["عدد الحصص", 93], ["الراتب المستحق", 104], ["الإجراءات", 66]];
     var sc = ce("div", "tt-scroll");
     var t = ce("table");
-    var colg = ce("colgroup");
-    COLS.forEach(function (c) { var co = ce("col"); co.style.width = c[1] + "px"; colg.appendChild(co); });
-    t.appendChild(colg);
     var thead = ce("thead"), hr = ce("tr");
     COLS.forEach(function (c) { hr.appendChild(ce("th", null, c[0])); });
     thead.appendChild(hr); t.appendChild(thead);
     var tb = ce("tbody");
     list.forEach(function (x) {
       var tr = ce("tr");
-      tr.appendChild(ce("td", null, x.name || "بدون اسم"));
+      var nmTd = ce("td");
+      var nmWrap = ce("div", "tt-nm");
+      var av = ce("div", "tt-av"); av.style.background = x.color || "#c9a227";
+      av.textContent = ((x.name || "؟").trim().charAt(0)) || "؟";
+      nmWrap.appendChild(av);
+      nmWrap.appendChild(ce("span", "tt-nmtx", x.name || "بدون اسم"));
+      nmTd.appendChild(nmWrap); tr.appendChild(nmTd);
       tr.appendChild(ce("td", null, x.phone ? num(String(x.phone)) : "—"));
       tr.appendChild(ce("td", null, aName(x.academy_id)));
       tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
