@@ -57,7 +57,8 @@
           headRow.insertBefore(th, lastTh);
         });
         /* القديم ٩ أعمدة: عمود «تواصل» مش موجود عنده — بنخفيه (مش بنشيله من الدوم) */
-        var hid = f.heads.indexOf("تواصل");
+        var allHeads = [].map.call(headRow.children, function (h) { return (h.textContent || "").trim(); });
+        var hid = allHeads.indexOf("تواصل");
         if (hid > -1) {
           headRow.children[hid].style.setProperty("display", "none", "important");
           for (var q = 0; q < rows.length; q++) {

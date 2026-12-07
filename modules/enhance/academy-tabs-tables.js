@@ -105,6 +105,7 @@
 
   /* عنوان التاب (h2) جوّه اللوحة النشطة — القديم بيرسمه حتى وهو فاضي */
   function ensureHead(card, spec) {
+    if (stem(card.innerText || "").indexOf(stem(spec.title)) > -1) return;
     function stem(x) { return (x || "").replace(/[\(（][^\)）]*[\)）]/g, "").replace(/[\s\u00a0]+/g, " ").trim(); }
     var hs = card.querySelectorAll("h2,h3");
     var want = stem(spec.title);

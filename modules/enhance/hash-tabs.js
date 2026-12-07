@@ -35,12 +35,11 @@
     }
     return false;
   }
-  function takeStash(route) {
-    try {
-      var v = sessionStorage.getItem("nur-tab-" + route);
-      if (v) { sessionStorage.removeItem("nur-tab-" + route); return v; }
-    } catch (e) { /* محجوب */ }
-    return null;
+  function takeStash(route) {   /* peek: بنمسحه بس بعد ما التاب يفتح فعلاً */
+    try { return sessionStorage.getItem("nur-tab-" + route); } catch (e) { return null; }
+  }
+  function clearStash(route) {
+    try { sessionStorage.removeItem("nur-tab-" + route); } catch (e) { /* محجوب */ }
   }
   function tryApply() {
     var r = routeOf();
@@ -49,8 +48,9 @@
     var tries = 0;
     (function loop() {
       var cur = routeOf();
+      if (ROUTES[cur.route] && !cur.tab) { var st2 = takeStash(cur.route); if (st2) cur.tab = st2; }
       if (!ROUTES[cur.route] || !cur.tab) return;
-      if (applyTab(cur.tab)) return;
+      if (applyTab(cur.tab)) { clearStash(cur.route); return; }
       if (++tries < 25) setTimeout(loop, 400);
     })();
   }
