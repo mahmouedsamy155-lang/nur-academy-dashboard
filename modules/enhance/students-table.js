@@ -554,16 +554,19 @@
     var loadBox = ce("div", "st-loading", "بيتم التحميل…");
     loadBox.style.cssText = "padding:28px 12px;text-align:center;color:#8a7f6a;font-size:13px";
     root.appendChild(loadBox);
-    var tries = 0;
-    (function attempt() {
-      load().then(function () {
-        if (!S.students.length && tries < 6) { tries++; setTimeout(attempt, 400); return; }
-        render();
-      }).catch(function () {
-        if (tries < 12) { tries++; setTimeout(attempt, 500); }
-        else render();
+    /* نرندر على طول — وأي داتا توصل بعدين (hydration) بتعمل re-render */
+    var firstN = -1;
+    load().then(function () {
+      firstN = S.students.length;
+      render();
+      [300, 800, 1500, 2500, 4000].forEach(function (ms) {
+        setTimeout(function () {
+          load().then(function () {
+            if (S.students.length !== firstN && root) { firstN = S.students.length; render(); }
+          }).catch(function () { });
+        }, ms);
       });
-    })();
+    }).catch(function () { render(); });
   }
   function start() {
     var t = null;
