@@ -8,10 +8,9 @@
   function ar(n) { return window.__nurAr ? window.__nurAr(String(n)) : String(n); }
 
   function read() {
-    return new Promise(function (res) {
-      var rq = indexedDB.open("nur-dash");
-      rq.onsuccess = function () {
-        var q = rq.result.transaction("rows", "readonly").objectStore("rows").getAll();
+    return window.__nurDB().then(function (d) {
+      return new Promise(function (res) {
+        var q = d.transaction("rows", "readonly").objectStore("rows").getAll();
         q.onsuccess = function () {
           var st = (q.result || []).filter(function (r) { return r.table === "students"; }).map(function (r) { return r.value || {}; });
           var active = 0, paused = 0;
@@ -23,9 +22,8 @@
           res({ total: st.length, active: active, paused: paused });
         };
         q.onerror = function () { res(null); };
-      };
-      rq.onerror = function () { res(null); };
-    });
+      });
+    }).catch(function () { return null; });
   }
 
   function setText(el, txt) {

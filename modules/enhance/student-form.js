@@ -23,7 +23,7 @@
     var s = document.createElement("style"); s.id = "nsf-css"; s.textContent = CSS; document.head.appendChild(s);
   }
   function el(t, c, txt) { var n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; }
-  function db() { return new Promise(function (res, rej) { var r = indexedDB.open("nur-dash"); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function db() { return new Promise(function (res, rej) { window.__nurDB().then(res, rej); }); }
   function rows() {
     return db().then(function (d) {
       return new Promise(function (res, rej) {
