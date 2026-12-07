@@ -60,16 +60,21 @@
       var sib = strip.nextElementSibling;
       if (sib) sib.style.setProperty("margin-top", "62px", "important");
     }
-    // لو الزرار بيغطي أي عنوان، ننزّل العنوان تحته
+    // لو الزرار واقف فوق أي نص، ننزّل الحاوية اللي فيها النص
     var fr = btn.getBoundingClientRect();
-    var heads = document.querySelectorAll(".route-content h1,.route-content h2,.route-content h3");
-    for (var hi = 0; hi < heads.length; hi++) {
-      var hr = heads[hi].getBoundingClientRect();
-      var hit = !(fr.right < hr.left || fr.left > hr.right || fr.bottom < hr.top || fr.top > hr.bottom);
-      if (hit && !heads[hi].getAttribute("data-fabpad")) {
-        heads[hi].setAttribute("data-fabpad", "1");
-        var pad = Math.round(fr.bottom - hr.top) + 8;
-        if (pad > 0) heads[hi].style.setProperty("padding-top", pad + "px", "important");
+    var probes = [[fr.left + fr.width / 2, fr.bottom + 3], [fr.left + 6, fr.bottom + 3], [fr.right - 6, fr.bottom + 3]];
+    for (var pi = 0; pi < probes.length; pi++) {
+      var stack = document.elementsFromPoint(probes[pi][0], probes[pi][1]) || [];
+      for (var si = 0; si < stack.length; si++) {
+        var el3 = stack[si];
+        if (!el3 || el3 === btn || el3.contains(btn)) continue;
+        var txt = (el3.textContent || "").trim();
+        if (!txt || el3.children.length > 3) continue;
+        if (el3.getAttribute("data-fabpad")) break;
+        el3.setAttribute("data-fabpad", "1");
+        var pad2 = Math.round(fr.bottom - el3.getBoundingClientRect().top) + 10;
+        if (pad2 > 0) el3.style.setProperty("padding-top", pad2 + "px", "important");
+        break;
       }
     }
 
