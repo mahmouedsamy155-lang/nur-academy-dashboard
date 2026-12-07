@@ -35,11 +35,11 @@
     if (mode === "week") {
       var b = saturdayOf(new Date());
       b.setDate(b.getDate() + offset * 7);
-      return "أسبوع السبت " + dm(b) + "/" + b.getFullYear();
+      return "أسبوع السبت " + dm(b) + "/" + ar(b.getFullYear());
     }
     var n = new Date();
     var m0 = new Date(n.getFullYear(), n.getMonth() + offset, 1);
-    return MONTHS[m0.getMonth()] + " " + m0.getFullYear();
+    return MONTHS[m0.getMonth()] + " " + ar(m0.getFullYear());
   }
 
   function markTabs(active) {
@@ -54,8 +54,8 @@
       setS(bs[i], "background", on ? "#ffffff" : "#f0e8d6");
       setS(bs[i], "color", on ? "#2b2419" : "#6b5f47");
       setS(bs[i], "box-shadow", on ? "0 1px 3px rgba(0,0,0,.12)" : "none");
-      setS(bs[i], "font-size", "11.5px");
-      setS(bs[i], "padding", "0 6px");
+      setS(bs[i], "font-size", "11px");
+      setS(bs[i], "padding", "0 5px");
       setS(bs[i], "min-width", "0");
       setS(bs[i], "height", "30px");
     }
@@ -93,7 +93,6 @@
     if (el) {
       if (text) {
         if ((el.textContent || "").trim() !== text) el.textContent = text;
-        el.setAttribute("data-keep-latin", "1");
       } else {
         var orig = el.getAttribute("data-nur-orig");
         if (orig) {
@@ -109,8 +108,8 @@
       if ((add.textContent || "").trim() !== "إضافة حصة") add.textContent = "إضافة حصة";
       add.setAttribute("data-keep-latin", "1");
       setS(add, "width", "auto");
-      setS(add, "min-width", "98px");
-      setS(add, "padding", "0 12px");
+      setS(add, "min-width", "92px");
+      setS(add, "padding", "0 10px");
       setS(add, "height", "30px");
       setS(add, "background", "#8a6d3b");
       setS(add, "color", "#ffffff");
@@ -118,6 +117,7 @@
       setS(add, "font-size", "11.5px");
       setS(add, "font-weight", "600");
       setS(add, "white-space", "nowrap");
+      setS(add, "overflow", "visible");
       var row = add.parentElement;
       if (row) {
         setS(row, "height", "auto");
