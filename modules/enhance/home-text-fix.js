@@ -16,8 +16,8 @@
       var el = all[i];
       if (el.children.length) continue;
       var t = txt(el);
-      if (t === "البيانات العامة للطلاب") el.textContent = "البيانات العامة";
-      else if (t === "البيانات العامة للطلاب والمعلمين") el.textContent = "البيانات العامة";
+      /* العنوان الصح زي القديم: «البيانات العامة للطلاب» — مفيش تغيير */
+
     }
     var today = document.querySelectorAll(".home-page button,.home-page a");
     for (var j = 0; j < today.length; j++) {
