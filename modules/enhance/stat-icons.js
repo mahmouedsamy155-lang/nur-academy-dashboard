@@ -71,7 +71,7 @@
     ".nur-stat-ico{width:36px;height:36px;border-radius:14.4px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:linear-gradient(135deg,oklch(0.82 0.1 88),oklch(0.68 0.12 78));color:#fff}",
     ".nur-stat-ico svg{width:20px;height:20px}",
     ".nur-stat-card > div{width:100%!important;min-width:0!important}",
-    ".nur-stat-card > div > p:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.35!important;text-align:center!important;letter-spacing:-.1px}",
+    ".nur-stat-card > div > p:first-child{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word!important;font-size:12px!important;line-height:1.35!important;text-align:center!important;letter-spacing:-.1px}",
     ".nur-stat-card > div > p:last-child{font-size:15px!important;font-weight:700!important;margin-top:2px!important;text-align:center!important}",
     "@media(min-width:900px){.nur-stat-card > div > p:last-child{font-size:18px!important}}"
   ].join("\n");
