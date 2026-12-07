@@ -11,7 +11,7 @@
   window.__nurHomeStudents = true;
 
   var COLS = ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "هاتف الوالد", "اسم الوالدة", "هاتف الوالدة", "الأكاديمية", "المعلم", "الجنسية", "عدد الحصص", "المحفوظ", "تاريخ البداية", "الإجراءات"];
-  var S = { students: [], teachers: [], academies: [], sig: "" };
+  var S = { students: [], teachers: [], academies: [], lessons: [], sig: "" };
   var host = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -31,6 +31,7 @@
       S.students = rs.filter(function (r) { return r.table === "students"; }).map(function (r) { return r.value; });
       S.teachers = rs.filter(function (r) { return r.table === "teachers"; }).map(function (r) { return r.value; });
       S.academies = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
+      S.lessons = rs.filter(function (r) { return r.table === "lessons"; }).map(function (r) { return r.value; });
     });
   }
   function nm(list, id) { var x = list.filter(function (v) { return v.id === id; })[0]; return x ? (x.name || "") : ""; }
@@ -55,7 +56,8 @@
     c.appendChild(ce("i", "nsc-num", num(String(idx))));
     c.appendChild(ce("div", "nsc-name", st.name || "بدون اسم"));
     var parts = [];
-    if (st.lessons != null) parts.push("عدد الحصص " + num(String(st.lessons)));
+    var cnt = st.lessons != null ? st.lessons : S.lessons.filter(function (l) { return String(l.student_id) === String(st.id); }).length;
+    parts.push("عدد الحصص " + num(String(cnt)));
     if (st.memorized) parts.push("المحفوظ: " + st.memorized);
     if (st.phone) parts.push("رقم هاتف الطالب " + st.phone);
     c.appendChild(ce("div", "nsc-det", parts.join(" · ")));
@@ -79,7 +81,12 @@
       if (window.__nurOpenStudentForm) { window.__nurOpenStudentForm(st.name); return; }
       location.hash = "#/academy";
     };
-    acts.appendChild(wa); acts.appendChild(ed);
+    var dl = ce("button", "nsc-del"); dl.type = "button"; dl.innerHTML = NICON.del;
+    dl.onclick = function () {
+      if (!window.__nurDeleteStudentByName) { alert("مسار الحذف غير متاح في التطبيق"); return; }
+      window.__nurDeleteStudentByName(st.name);
+    };
+    acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(dl);
     c.appendChild(acts);
     return c;
   }

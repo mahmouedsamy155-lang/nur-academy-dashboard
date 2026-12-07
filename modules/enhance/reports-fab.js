@@ -54,11 +54,33 @@
     // مكان الزرار تحت شريط التابات + مساحة فوق المحتوى عشان العنوان ميتغطاش
     var rc = document.querySelector(".route-content");
     var strip = rc && rc.querySelector(".nur-tabs-sticky");
-    if (btn.classList.contains("on")) {
-      /* الزرار تحت على اليمين — مش فوق العنوان */
-      btn.style.setProperty("top", "auto", "important");
-      btn.style.setProperty("bottom", "82px", "important");
+    if (strip && btn.classList.contains("on")) {
+      /* الزرار فوق يمين تحت شريط التابات زي القديم */
+      btn.style.setProperty("bottom", "auto", "important");
+      btn.style.setProperty("top", Math.round(strip.getBoundingClientRect().bottom + 8) + "px", "important");
       btn.style.setProperty("right", "12px", "important");
+      /* وأي نص واقف تحت الزرار ننزّل نصه لتحت (padding على العنصر نفسه) */
+      for (var it = 0; it < 3; it++) {
+        var fr = btn.getBoundingClientRect();
+        var moved = false;
+        var cand = document.querySelectorAll(".route-content *");
+        for (var ci = 0; ci < cand.length; ci++) {
+          var el2 = cand[ci];
+          if (el2 === btn || btn.contains(el2) || el2.contains(btn)) continue;
+          if (el2.children.length > 2) continue;
+          var tx = (el2.textContent || "").trim();
+          if (!tx || tx.length > 60) continue;
+          var r2 = el2.getBoundingClientRect();
+          if (!r2.width || !r2.height || r2.height > 60) continue;
+          if (r2.right < fr.left || r2.left > fr.right || r2.bottom < fr.top || r2.top > fr.bottom) continue;
+          var need = Math.round(fr.bottom - r2.top) + 10;
+          if (need <= 0) continue;
+          var prev = parseFloat(el2.style.paddingTop) || 0;
+          el2.style.setProperty("padding-top", (prev + need) + "px", "important");
+          moved = true;
+        }
+        if (!moved) break;
+      }
     }
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
     var all = document.querySelectorAll(".route-content *");

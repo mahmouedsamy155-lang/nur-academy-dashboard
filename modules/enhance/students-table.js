@@ -140,7 +140,6 @@
     var del = ce("button", "nsc-del"); del.type = "button"; del.innerHTML = NICON.del;
     del.onclick = function () {
       if (!window.confirm("حذف الطالب «" + (s.name || "") + "»؟")) return;
-      if (window.__nurDeleteStudent) { window.__nurDeleteStudent(s.id); return; }
       var row = appRowFor(s.name);
       var b = row ? pickDeleteBtn(row) : null;
       if (b) { b.click(); return; }
@@ -455,6 +454,15 @@
   }
   /* فتح استمارة الطالب الأصلية بالاسم — ولو الجدول الأصلي مش في الصفحة
      (زي لما نكون في الاشتراكات) بنروح لتبويب الطلاب الأول وبعدين ندوس */
+  window.__nurDeleteStudentByName = function (name) {
+    if (!window.confirm("حذف الطالب «" + (name || "") + "»؟")) return false;
+    var row = appRowFor(name);
+    var b = row ? pickDeleteBtn(row) : null;
+    if (b) { b.click(); return true; }
+    try { alert("مسار الحذف غير متاح في التطبيق"); } catch (e) { }
+    return false;
+  };
+
   window.__nurOpenStudentForm = function (name) {
     var n = String(name || "").trim();
     if (!n) return false;
