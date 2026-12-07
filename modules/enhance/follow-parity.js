@@ -102,7 +102,10 @@
       ".nur-ln::-webkit-scrollbar{display:none}",
       ".route-content{max-width:100%!important;box-sizing:border-box}",
       ".route-content *{box-sizing:border-box;max-width:100%}",
-      ".route-content button{white-space:normal}"
+      ".route-content button{white-space:normal}",
+      ".nur-lvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}",
+      ".nur-lvl button{height:34px;border-radius:18.4px;border:1px solid #e6dcc4;background:#fdfbf5;color:#3d3527;font-family:inherit;font-size:12.5px;padding:0 12px;cursor:pointer}",
+      ".nur-lvl button.on{background:#c9a227;border-color:#c9a227;color:#fff;font-weight:700}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -119,7 +122,80 @@
       bs[i].style.setProperty("left", "auto", "important");
     }
     /* مدد الحلقة جوه نفس صف الأرقام — بنعلّمها بس */
-    /* مدد الحلقة: لسه محتاجة شغل — مش بنلمسها دلوقتي عشان ما نكسرش الصفحة */
+    /* تاريخ الحلقة ومدة الحلقة كل واحد صف كامل، ومدد الحلقة شبكة ٤ أعمدة */
+    var labs3 = document.querySelectorAll(".route-content label");
+    for (var L3 = 0; L3 < labs3.length; L3++) {
+      var ln3 = (labs3[L3].textContent || "").trim();
+      var box3 = labs3[L3].parentElement;
+      if (!box3) continue;
+      if (/^تاريخ الحلقة$/.test(ln3) || /^مدة الحلقة/.test(ln3) || /^مستوى عمل الطالب/.test(ln3)) {
+        box3.style.setProperty("grid-column", "1 / -1", "important");
+        box3.style.setProperty("width", "100%", "important");
+      }
+      if (/^مدة الحلقة/.test(ln3)) {
+        var chips3 = null;
+        for (var k3 = 0; k3 < box3.children.length; k3++) {
+          if (box3.children[k3].querySelectorAll("button").length >= 6) { chips3 = box3.children[k3]; break; }
+        }
+        if (chips3) {
+          chips3.style.setProperty("display", "grid", "important");
+          chips3.style.setProperty("grid-template-columns", "repeat(4,minmax(0,1fr))", "important");
+          chips3.style.setProperty("gap", "6px", "important");
+          chips3.style.setProperty("width", "100%", "important");
+          var cb3 = chips3.querySelectorAll("button");
+          for (var m3 = 0; m3 < cb3.length; m3++) {
+            cb3[m3].style.setProperty("min-width", "0", "important");
+            cb3[m3].style.setProperty("width", "auto", "important");
+            cb3[m3].style.setProperty("height", "34px", "important");
+            cb3[m3].style.setProperty("font-size", "11.5px", "important");
+            cb3[m3].style.setProperty("padding", "0 4px", "important");
+          }
+        }
+      }
+    }
+  }
+
+  /* «مستوى عمل الطالب»: ٤ أزرار زي القديم بدل القائمة المنسدلة.
+     الأزرار بتضغط القائمة نفسها وتختار الخيار — الستيت بيفضل في التطبيق. */
+  var LEVELS = ["ممتاز", "جيد جدًا", "جيد", "يحتاج إلى متابعة"];
+  function levelChips() {
+    var labs = document.querySelectorAll(".route-content label");
+    for (var i = 0; i < labs.length; i++) {
+      if (!/مستوى عمل الطالب/.test(labs[i].textContent || "")) continue;
+      var box = labs[i].parentElement;
+      if (!box) return;
+      var cb = box.querySelector("button[role='combobox']");
+      if (!cb) return;
+      var row = box.querySelector(".nur-lvl");
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "nur-lvl";
+        LEVELS.forEach(function (lv) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = lv;
+          b.onclick = function () {
+            cb.click();
+            setTimeout(function () {
+              var opts = document.querySelectorAll("[role='option']");
+              for (var o = 0; o < opts.length; o++) {
+                if ((opts[o].textContent || "").trim() === lv) { opts[o].click(); return; }
+              }
+            }, 240);
+          };
+          row.appendChild(b);
+        });
+        cb.parentNode.insertBefore(row, cb.nextSibling);
+        cb.style.setProperty("display", "none", "important");
+      }
+      var cur = (cb.textContent || "").trim();
+      var chips = row.querySelectorAll("button");
+      for (var c = 0; c < chips.length; c++) {
+        var on = (chips[c].textContent || "").trim() === cur;
+        if (on !== chips[c].classList.contains("on")) chips[c].classList.toggle("on", on);
+      }
+      return;
+    }
   }
 
   function boot() {
@@ -127,6 +203,8 @@
     unstick();
     setInterval(unstick, 1200);
     fix();
+    levelChips();
+    setInterval(levelChips, 1200);
     var mo = new MutationObserver(function () { fix(); });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     setInterval(fix, 1500);
