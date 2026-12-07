@@ -6,10 +6,12 @@
   window.__nurTabStrip = true;
 
   var CSS = [
-    ".route-content [role=tablist]{position:relative;-webkit-mask-image:none;mask-image:none}",
-    ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 10%,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 10%,#000 100%)}",
-    ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 90%,transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 90%,transparent 100%)}",
-    ".route-content [role=tablist].nur-at-start.nur-at-end{-webkit-mask-image:none;mask-image:none}"
+    ".route-content [role=tablist]{position:relative}",
+    /* فيد على الطرفين: الشريط في النص = فيد يمين وشمال، على أوله = شمال بس، على آخره = يمين بس (RTL) */
+    ".route-content [role=tablist].nur-edge{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}",
+    ".route-content [role=tablist].nur-edge.nur-at-start{-webkit-mask-image:linear-gradient(to right,#000 0,#000 91%,transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 91%,transparent 100%)}",
+    ".route-content [role=tablist].nur-edge.nur-at-end{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 100%)}",
+    ".route-content [role=tablist].nur-edge.nur-at-start.nur-at-end{-webkit-mask-image:none;mask-image:none}"
   ].join("\n");
 
   function css() {
@@ -30,6 +32,7 @@
   function edges(tl) {
     var max = tl.scrollWidth - tl.clientWidth;
     var pos = Math.abs(tl.scrollLeft);
+    tl.classList.add("nur-edge");
     tl.classList.toggle("nur-at-start", pos <= 2);
     tl.classList.toggle("nur-at-end", pos >= max - 2);
   }
@@ -64,7 +67,8 @@
       if (!w || w === rc) continue;
       var depth = 0, n = w;
       while (n && n !== rc && depth < 12) { depth++; n = n.parentElement; }
-      if (depth >= 3 && !/nur-tabs-sticky/.test(String(w.className||""))) {
+      var over = list[i].scrollWidth > list[i].clientWidth + 2;
+      if ((depth >= 3 || (depth >= 2 && over)) && !/nur-tabs-sticky/.test(String(w.className||""))) {
         /* الشريط مدفون جوّه كارت قصير فـsticky مش بيمسك: نطلّعه فوق المحتوى زي باقي الشاشات */
         if (w.parentElement !== rc) { try { rc.insertBefore(w, rc.firstChild); } catch (e) { } }
         w.classList.add("nur-tabs-sticky");
