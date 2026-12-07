@@ -16,7 +16,13 @@
     ".route-content .card-elegant.items-center{height:82px!important;min-height:82px!important;max-height:82px!important;padding:5px 9px!important;overflow:hidden!important}",
     ".route-content .card-elegant.items-center p{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}",
     ".route-content .card-elegant.items-center p:first-child{font-size:11px!important;line-height:1.3!important;font-weight:400!important}",
-    ".route-content .card-elegant.items-center p+p{font-size:15px!important;line-height:1.05!important;font-weight:700!important;margin-top:1px!important}"
+    ".route-content .card-elegant.items-center p+p{font-size:15px!important;line-height:1.05!important;font-weight:700!important;margin-top:1px!important}",
+    ".nur-fab-rep{display:none!important}",
+    ".nur-ov .route-content .card-elegant.items-center{height:134px!important;min-height:134px!important;max-height:134px!important;padding:10px 9px!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;overflow:hidden!important}",
+    ".nur-ov .route-content .card-elegant.items-center svg{width:20px!important;height:20px!important}",
+    ".nur-ov .route-content .card-elegant.items-center .stat-icon{width:34px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
+    ".nur-ov .route-content .card-elegant.items-center p:first-child{font-size:12px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.35!important}",
+    ".nur-ov .route-content .card-elegant.items-center p+p{font-size:16px!important;line-height:1.15!important;font-weight:700!important}"
   ].join("\n");
   function css() { if (document.getElementById("nur-stats-anat")) return; var s = document.createElement("style"); s.id = "nur-stats-anat"; s.textContent = CSS; document.head.appendChild(s); }
   css();
@@ -36,7 +42,14 @@
       }
     }
   }
+  function ovClass() {
+    var t = document.querySelector('.route-content button[role=tab][aria-selected="true"]');
+    var on = t && (t.textContent || "").trim() === "نظرة عامة";
+    document.documentElement.classList.toggle("nur-ov", !!on);
+  }
+
   function strip() {
+    ovClass();
     var dock = document.querySelectorAll(".command-dock-action, .command-dock");
     for (var di = 0; di < dock.length; di++) if (dock[di].parentNode) dock[di].parentNode.removeChild(dock[di]);
     var ic = document.querySelectorAll(".home-stats .stat-card .stat-icon");

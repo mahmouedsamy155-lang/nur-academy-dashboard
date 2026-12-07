@@ -80,7 +80,7 @@
 
   function readAcademies() {
     return new Promise(function (res) {
-      var r = indexedDB.open("nur-dash");
+      var r = window.__nurDashReq();
       r.onerror = function () { res([]); };
       r.onsuccess = function () {
         var db = r.result;

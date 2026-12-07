@@ -11,7 +11,7 @@
 
   function db() {
     return new Promise(function (res) {
-      var q = indexedDB.open("nur-dash");
+      var q = window.__nurDashReq();
       q.onsuccess = function () { res(q.result); };
       q.onerror = function () { res(null); };
     });

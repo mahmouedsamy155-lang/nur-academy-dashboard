@@ -119,7 +119,7 @@
     var dv = arabize(v).replace(/%/g, "٪");
     if (dv !== v) {
       n.nodeValue = dv;
-      if (dv !== nv && p.classList && !p.classList.contains("nur-dt")) { ensureFont(); p.classList.add("nur-dt"); }
+      if (p.classList && !p.classList.contains("nur-dt")) { ensureFont(); p.classList.add("nur-dt"); }
     }
   }
 

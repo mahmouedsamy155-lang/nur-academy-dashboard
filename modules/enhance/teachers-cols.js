@@ -5,7 +5,7 @@
   if (window.__nurTeacherCols) return;
   window.__nurTeacherCols = true;
 
-  function db() { return new Promise(function (res, rej) { var r = indexedDB.open("nur-dash"); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function db() { return new Promise(function (res, rej) { var r = window.__nurDashReq(); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
   function loadTeachers() {
     return db().then(function (d) {
       return new Promise(function (res, rej) {

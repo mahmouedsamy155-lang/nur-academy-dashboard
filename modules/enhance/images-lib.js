@@ -29,7 +29,7 @@
 
   function db() {
     return new Promise(function (res, rej) {
-      var r = indexedDB.open("nur-dash");
+      var r = window.__nurDashReq();
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
     });

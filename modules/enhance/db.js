@@ -131,6 +131,13 @@
     });
   }
 
+  /* شكل شبيه بـIDBOpenDBRequest للموديولات القديمة اللي بتستخدم r.onsuccess */
+  window.__nurDashReq = function () {
+    var o = { onsuccess: null, onerror: null, result: null, error: null };
+    open().then(function (dd) { o.result = dd; if (o.onsuccess) o.onsuccess(); }, function (e) { o.error = e; if (o.onerror) o.onerror(); });
+    return o;
+  };
+
   window.__nurDB = open;
   window.__nurDBNames = { db: NAME, stores: ["rows", "meta"], version: VER };
 })();
