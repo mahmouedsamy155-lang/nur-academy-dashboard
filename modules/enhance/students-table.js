@@ -557,7 +557,7 @@
     var tries = 0;
     (function attempt() {
       load().then(function () {
-        if (!S.students.length && tries < 12) { tries++; setTimeout(attempt, 500); return; }
+        if (!S.students.length && tries < 6) { tries++; setTimeout(attempt, 400); return; }
         render();
       }).catch(function () {
         if (tries < 12) { tries++; setTimeout(attempt, 500); }
