@@ -21,10 +21,12 @@
       /* النافذة فوق الهيدر والتابات والشريط السفلي */
       "div[role='dialog'],div[role='dialog'] *{z-index:auto}",
       ".nur-dlg-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important}",
-      /* فلاتر متقدمة مضغوطة في عمودين */
-      ".nur-salf-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}",
+      /* القديم ماعندهوش «تصفية متقدمة» — الفلاتر الأربعة ظاهرة دايمًا في شبكة عمودين */
+      ".route-content details>summary{display:none!important}",
+      ".route-content details{border:0!important;background:transparent!important;padding:0!important;margin:0!important}",
+      ".nur-salf-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}",
       ".nur-salf-grid label{font-size:11px!important}",
-      ".nur-salf-grid select,.nur-salf-grid input{height:34px!important;font-size:12.5px!important}"
+      ".nur-salf-grid select,.nur-salf-grid input,.nur-salf-grid button{height:36px!important;font-size:12.5px!important}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -73,34 +75,55 @@
     if (ov && ov !== document.body && !ov.classList.contains("nur-dlg-overlay")) ov.classList.add("nur-dlg-overlay");
   }
 
+  /* شبكة عمودين حوالين الأربعة — بنلاقي الحاوية اللي جوّاها أكتر عناصر فيها select/input */
   function compactFilters(rc) {
     var ds = rc.querySelectorAll("details");
     for (var i = 0; i < ds.length; i++) {
-      var g = ds[i].querySelector(".grid");
-      if (g && !g.classList.contains("nur-salf-grid")) g.classList.add("nur-salf-grid");
+      var best = null, bestN = 0;
+      var all = ds[i].querySelectorAll("div");
+      for (var j = 0; j < all.length; j++) {
+        var el = all[j], n = 0;
+        for (var c = 0; c < el.children.length; c++) {
+          if (el.children[c].querySelector("select,input,button[role='combobox']")) n++;
+        }
+        if (n > bestN) { bestN = n; best = el; }
+      }
+      if (best && bestN >= 2) {
+        best.classList.add("nur-salf-grid");
+        best.style.setProperty("display", "grid", "important");
+        best.style.setProperty("grid-template-columns", "repeat(2,minmax(0,1fr))", "important");
+        best.style.setProperty("gap", "8px", "important");
+      }
     }
   }
 
   /* أكاديمية نور الدين تتحدد افتراضيًا في نافذة الدورة زي القديم */
+  /* «الأكاديمية» عندنا dropdown مخصص (button[role=combobox])، مش select.
+     بنفتحه ونختار «أكاديمية نور الدين» زي القديم. */
+  var acadTried = null;
   function prefillAcademy() {
     var d = document.querySelector("div[role='dialog']");
-    if (!d) return;
-    var sels = d.querySelectorAll("select");
-    for (var i = 0; i < sels.length; i++) {
-      var sel = sels[i];
-      var lab = sel.closest("div");
-      var name = ((lab && lab.innerText) || "").trim();
-      if (name.indexOf("الأكاديمية") === -1) continue;
-      if (sel.value) return;
-      for (var o = 0; o < sel.options.length; o++) {
-        var t = (sel.options[o].textContent || "").trim();
+    if (!d) { acadTried = null; return; }
+    if (acadTried === d) return;
+    acadTried = d;
+    var cb = d.querySelector("button[role='combobox']");
+    if (!cb) return;
+    var cur = (cb.textContent || "").replace(/\s+/g, " ").trim();
+    if (cur && cur !== "—" && cur !== "-") return;
+    cb.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    cb.click();
+    setTimeout(function () {
+      var opts = document.querySelectorAll("[role='option'],[role='menuitem'],[data-radix-collection-item]");
+      for (var i = 0; i < opts.length; i++) {
+        var t = (opts[i].textContent || "").trim();
         if (/نور الدين/.test(t)) {
-          sel.value = sel.options[o].value;
-          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          opts[i].dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+          opts[i].click();
           return;
         }
       }
-    }
+      try { document.body.click(); } catch (e) {}
+    }, 400);
   }
 
   function run() {
