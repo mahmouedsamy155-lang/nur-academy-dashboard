@@ -552,7 +552,20 @@
     root = ce("div"); root.id = "nur-students";
     pn.appendChild(root);
     writing = true; root.innerHTML = ""; writing = false;
-    load().then(render).catch(function () {});
+    /* حالة تحميل صريحة لحد ما الستور يخلص — مش ليستة فاضية */
+    var loadBox = ce("div", "st-loading", "بيتم التحميل…");
+    loadBox.style.cssText = "padding:28px 12px;text-align:center;color:#8a7f6a;font-size:13px";
+    root.appendChild(loadBox);
+    var tries = 0;
+    (function attempt() {
+      load().then(function () {
+        if (!S.students.length && tries < 12) { tries++; setTimeout(attempt, 500); return; }
+        render();
+      }).catch(function () {
+        if (tries < 12) { tries++; setTimeout(attempt, 500); }
+        else render();
+      });
+    })();
   }
   function start() {
     var t = null;

@@ -193,7 +193,13 @@
     var card = ce("div", "nur-hs");
     anchor.parentElement.insertBefore(card, anchor.nextSibling);
     host = card; S.sig = "";
-    load().then(render);
+    var tries = 0;
+    (function attempt() {
+      load().then(function () {
+        if (!S.students.length && tries < 12) { tries++; setTimeout(attempt, 500); return; }
+        render();
+      }).catch(function () { if (tries < 12) { tries++; setTimeout(attempt, 500); } });
+    })();
   }
 
   var t = null;
