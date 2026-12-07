@@ -147,16 +147,32 @@
   }
 
   /* لو التطبيق رسم عنوانه بنفسه، نشيل عنواننا */
-  function dedupeHead(card, spec) {
-    var mine = card.querySelector("#nur-acad-h");
-    if (!mine) return;
-    var hs = card.querySelectorAll("h2,h3");
+  /* عنوان التاب في /noor زي القديم بالحرف (إدارة الطلاب · إدارة المعلمين · …) */
+  function retitle(spec) {
+    if ((location.hash || "").indexOf("#/academies") === 0) return;
+    if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات", "تسجيل الحصص (٠ حصة معروضة)"].indexOf(spec.title) === -1) return;
+    var hs = document.querySelectorAll(".route-content h2,.route-content h3");
     for (var i = 0; i < hs.length; i++) {
-      if (hs[i] !== mine && shown(hs[i]) && (hs[i].textContent || "").trim()) {
-        if (mine.parentNode) mine.parentNode.removeChild(mine);
-        return;
-      }
+      if (!shown(hs[i])) continue;
+      var t = (hs[i].textContent || "").trim();
+      if (!t || t === spec.title) continue;
+      if (hs[i].id === "nur-acad-h") continue;
+      hs[i].textContent = spec.title;
+      hs[i].setAttribute("data-keep-latin", "1");
+      return;
     }
+  }
+
+  function dedupeHead(card, spec) {
+    var mine = document.querySelector("#nur-acad-h");
+    if (!mine) return;
+    var hs = document.querySelectorAll(".route-content h2,.route-content h3");
+    var others = 0;
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i] === mine) continue;
+      if (shown(hs[i]) && (hs[i].textContent || "").trim()) others++;
+    }
+    if (others > 0 && mine.parentNode) mine.parentNode.removeChild(mine);
   }
   /* كارت «لا يوجد … بعد» الفاضي بيتشال لما يكون فيه جدول */
   function hideEmptyCards() {
@@ -204,6 +220,7 @@
     }
     ensureHead(card, spec);
     dedupeHead(card, spec);
+    retitle(spec);
     hideEmptyCards();
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
