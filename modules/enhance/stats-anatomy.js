@@ -36,10 +36,15 @@
     for (var i = 0; i < ic.length; i++) if (ic[i].parentNode) ic[i].parentNode.removeChild(ic[i]);
     var h = location.hash || "";
     if (h === "" || h === "#/" || h === "#/home") {
-      var f = document.querySelector(".nur-fab");
-      if (f) { f.style.setProperty("bottom", "6px", "important"); f.style.setProperty("left", "8px", "important"); f.style.setProperty("width", "48px", "important"); f.style.setProperty("height", "48px", "important"); }
+      var pg = document.querySelector(".home-page");
+      if (pg) pg.style.setProperty("padding-bottom", "96px", "important");
     }
   }
-  function boot() { strip(); setInterval(strip, 1200); order(); setInterval(order, 1200); window.addEventListener("hashchange", function () { setTimeout(order, 400); }); }
+  function watchOrder() {
+    try {
+      new MutationObserver(function () { order(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style", "class"] });
+    } catch (e) { }
+  }
+  function boot() { strip(); setInterval(strip, 1200); order(); watchOrder(); setInterval(order, 1200); window.addEventListener("hashchange", function () { setTimeout(order, 400); }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
