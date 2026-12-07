@@ -30,17 +30,23 @@
   function arabize(s) {
     /* الاختصارات اللاتينية اللي فيها رقم (MP3, MP4) تفضل لاتيني */
     var keep = [];
-    var masked = String(s).replace(/[A-Za-z]+[0-9]+/g, function (t) {
+    /* أرقام التليفون (٧ أرقام أو أكتر، وأي رقم فيه + أو مسافات/شرطات) تفضل لاتيني */
+    var masked0 = String(s).replace(/\+?[0-9][0-9\s\-]{5,}[0-9]/g, function (t) {
+      if ((t.match(/[0-9]/g) || []).length < 7) return t;
+      keep.push(t);
+      return "\u0001" + (keep.length - 1) + "\u0001";
+    });
+    var masked = masked0.replace(/[A-Za-z]+[0-9]+/g, function (t) {
       keep.push(t);
       return "\u0001" + (keep.length - 1) + "\u0001";
     });
     var out = masked.replace(/[0-9]+(?:[.,٫:][0-9]+)?/g, function (t) {
-      return t === "0" ? t : t.replace(/[0-9]/g, function (c) { return AR[+c]; });
+      return t.replace(/[0-9]/g, function (c) { return AR[+c]; });
     });
     return out.replace(/\u0001(\d+)\u0001/g, function (_, i) { return keep[+i]; });
   }
 
-  window.__nurAr = function (s) { return latinize(String(s)); };
+  window.__nurAr = function (s) { return arabize(String(s)).replace(/%/g, "٪"); };
   window.__nurLatin = latinize;
   window.__nurArabic = arabize;
 
@@ -111,8 +117,8 @@
       if (/[٠-٩٪]/.test(v)) { var lv2 = latinize(v); if (lv2 !== v) n.nodeValue = lv2; }
       return;
     }
-    var nv = /[٠-٩٪]/.test(v) ? latinize(v) : v;
-    var dv = arabizeDates(nv);
+    /* القاعدة الجديدة زي القديم: كل الأرقام عربي-هندي (مع استثناء التليفونات والـMP3) */
+    var dv = arabize(v).replace(/%/g, "٪");
     if (dv !== v) {
       n.nodeValue = dv;
       if (dv !== nv && p.classList && !p.classList.contains("nur-dt")) { ensureFont(); p.classList.add("nur-dt"); }

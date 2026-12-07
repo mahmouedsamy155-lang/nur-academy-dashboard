@@ -11,10 +11,10 @@
     "table.nur-scards{display:none!important}",
     ".nsc-list{display:flex!important;flex-direction:column!important;gap:12px!important;margin:4px 0 8px}",
     ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
-    ".nsc-av{position:absolute;left:10px;top:-18px;width:44px;height:44px;border-radius:999px;background:#f7f0d6;border:2px solid #e3c158;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
+    ".nsc-av{position:absolute;left:10px;top:-18px;width:44px;height:44px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
     ".nsc-num{position:absolute;top:-8px;right:10px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}",
     ".nsc-name{font-size:15px;font-weight:800;color:#3d3527;margin:0 0 3px;padding-top:6px}",
-    ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}",
+    ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important;letter-spacing:-0.1px}",
     ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
     ".nsc-nat{font-size:11.5px;color:#5c5341}",
     ".nsc-st{font-size:11px;font-weight:700;color:#8a6a1c;background:#f3ebcf;border:1px solid #e8dcbc;border-radius:6px;padding:2px 8px}",
@@ -66,7 +66,7 @@
 
     var av = document.createElement("div");
     av.className = "nsc-av";
-    av.textContent = initial;
+    av.textContent = "";
     av.style.setProperty("color","#8a6a1c","important");
     av.style.setProperty("font-size","17px","important");
     var num = document.createElement("i");
@@ -87,7 +87,7 @@
     if (lessons) parts.push("عدد الحصص " + lessons);
     if (mem) parts.push("المحفوظ: " + mem);
     if (phone) parts.push("رقم هاتف الطالب " + phone);
-    det.textContent = parts.join(" · ");
+    det.textContent = parts.join("·");
     card.appendChild(det);
 
     var meta = document.createElement("div");
