@@ -35,6 +35,55 @@
   }
   function nm(list, id) { var x = list.filter(function (v) { return v.id === id; })[0]; return x ? (x.name || "") : ""; }
 
+
+  /* كارت الطالب على الموبايل — نفس مكوّن شاشة الطلاب */
+  var NSTATUS = { paused: "متوقف مؤقت", active: "نشط", inactive: "متوقف", stopped: "متوقف مؤقت", archived: "مؤرشف", pending: "قيد الانتظار" };
+  var NFLAG = {
+    "مصري": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#ce1126"/><rect y="1.333" width="3" height="0.667" fill="#000"/><circle cx="1.5" cy="1" r="0.22" fill="#c09300"/></svg>',
+    "سعودي": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#006c35"/></svg>',
+    "سوداني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#d21034"/><rect y="1.333" width="3" height="0.667" fill="#000"/><path d="M0 0 L1.2 1 L0 2 Z" fill="#007229"/></svg>',
+    "يمني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="0.667" fill="#ce1126"/><rect y="0.667" width="3" height="0.667" fill="#fff"/><rect y="1.333" width="3" height="0.667" fill="#000"/></svg>'
+  };
+  var NICON = {
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z"/></svg>',
+    ed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
+  };
+  function hsCard(st, idx) {
+    var c = ce("div", "nsc");
+    c.appendChild(ce("div", "nsc-av"));
+    c.appendChild(ce("i", "nsc-num", num(String(idx))));
+    c.appendChild(ce("div", "nsc-name", st.name || "بدون اسم"));
+    var parts = [];
+    if (st.lessons != null) parts.push("عدد الحصص " + num(String(st.lessons)));
+    if (st.memorized) parts.push("المحفوظ: " + st.memorized);
+    if (st.phone) parts.push("رقم هاتف الطالب " + st.phone);
+    c.appendChild(ce("div", "nsc-det", parts.join(" · ")));
+    var meta = ce("div", "nsc-meta");
+    if (st.nationality) {
+      var n = ce("span", "nsc-nat");
+      n.innerHTML = "الجنسية: " + st.nationality + " " + (NFLAG[st.nationality] || "");
+      meta.appendChild(n);
+    }
+    var sv = String(st.status || "").toLowerCase();
+    if (sv) {
+      meta.appendChild(ce("span", "nsc-lbl", "الحالة:"));
+      meta.appendChild(ce("span", "nsc-st", NSTATUS[sv] || st.status));
+    }
+    c.appendChild(meta);
+    var acts = ce("div", "nsc-acts");
+    var wa = ce("button", "nsc-wa"); wa.type = "button"; wa.innerHTML = NICON.wa;
+    wa.onclick = function () { if (st.phone) window.open("https://wa.me/" + String(st.phone).replace(/[^0-9]/g, ""), "_blank"); };
+    var ed = ce("button", "nsc-ed"); ed.type = "button"; ed.innerHTML = NICON.ed;
+    ed.onclick = function () {
+      if (window.__nurOpenStudentForm) { window.__nurOpenStudentForm(st.name); return; }
+      location.hash = "#/academy";
+    };
+    acts.appendChild(wa); acts.appendChild(ed);
+    c.appendChild(acts);
+    return c;
+  }
+
   function render() {
     if (!host) return;
     var sig = JSON.stringify(S.students.map(function (s) { return [s.id, s.name, s.phone]; }));
@@ -80,6 +129,9 @@
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
     host.appendChild(wrap);
+    var cl = ce("div", "nsc-list");
+    S.students.forEach(function (st, i) { cl.appendChild(hsCard(st, i + 1)); });
+    host.appendChild(cl);
   }
 
   function css() {
@@ -87,6 +139,19 @@
     var st = ce("style"); st.id = "nur-hs-css";
     st.textContent = [
       ".nur-hs{background:#fff;border:1px solid #e6dcc4;border-radius:18px;padding:14px;margin:14px 0}",
+      "@media(max-width:639px){.nur-hs{background:transparent!important;border:0!important;padding:0!important}.nur-hs-wrap{display:none!important}.nsc-list{display:flex!important;flex-direction:column!important;gap:12px!important;margin:8px 0}",
+      ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
+      ".nsc-av{position:absolute;left:12px;top:-24px;width:47px;height:47px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0}",
+      ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;font-style:normal}",
+      ".nsc-name{font-size:13.5px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:8px 0 0 68px}",
+      ".nsc-det{font-size:11px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;letter-spacing:-0.1px}",
+      ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
+      ".nsc-nat{font-size:11.5px;color:#5c5341}.nsc-lbl{font-size:11.5px;color:#8a7f6a;margin-right:4px}",
+      ".nsc-st{font-size:11px;font-weight:700;color:#8a6a1c;background:#f3ebcf;border:1px solid #e8dcbc;border-radius:6px;padding:2px 8px}",
+      ".nsc-acts{display:flex;gap:14px;justify-content:flex-start;margin-top:6px;padding-top:6px;border-top:1px dashed #f0e8d4}",
+      ".nsc-acts button{width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;padding:0!important;border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}",
+      ".nsc-acts button svg{width:15px!important;height:15px!important;display:block!important;stroke:currentColor!important}",
+      ".nsc-acts .nsc-del{color:#d9534f}.nsc-acts .nsc-ed{color:#c9a13c}.nsc-acts .nsc-wa{color:#25a35a}}",
       ".nur-hs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
       ".nur-hs-title{margin:0;font-size:15px;font-weight:800;color:#3d3527}",
       ".nur-hs-acts{display:flex;gap:6px}",
