@@ -141,9 +141,9 @@
   }
 
   var pending = null;
-  function schedule() { if (pending) return; pending = setTimeout(function () { pending = null; try { run(); } catch (e) { } }, 300); }
+  function schedule() { if (pending) return; pending = setTimeout(function () { pending = null; try { run(); } catch (e) { window.__nscErr = (e && e.message) + ' @ ' + ((e && e.stack || '').split('\n')[1] || ''); } }, 300); }
   function boot() {
-    run();
+    try { run(); } catch (e) { window.__nscErr = 'boot ' + (e && e.message); }
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", schedule);
     window.addEventListener("resize", schedule);
