@@ -11,7 +11,12 @@
     ".home-stats .stat-card .stat-label{font-size:11px!important;line-height:1.3!important;margin:0!important;white-space:nowrap!important;letter-spacing:-0.2px!important;font-weight:400!important}",
     ".home-stats .stat-card .stat-number{font-size:16px!important;line-height:1.15!important;margin:1px 0 0!important;font-weight:700!important;font-family:Tajawal,Cairo,system-ui,sans-serif!important}",
     ".home-stats .stat-card .stat-hint{font-size:11px!important;line-height:1.25!important;margin:1px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}",
-    ".home-stats .stat-card .min-w-0{min-width:0!important;overflow:hidden!important}"
+    ".home-stats .stat-card .min-w-0{min-width:0!important;overflow:hidden!important}",
+    ".command-dock-action{display:none!important}",
+    ".route-content .card-elegant.items-center{height:82px!important;min-height:82px!important;max-height:82px!important;padding:7px 9px!important;overflow:hidden!important}",
+    ".route-content .card-elegant.items-center p{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}",
+    ".route-content .card-elegant.items-center p:first-child{font-size:11px!important;line-height:1.3!important;font-weight:400!important}",
+    ".route-content .card-elegant.items-center p+p{font-size:16px!important;line-height:1.15!important;font-weight:700!important;margin-top:1px!important}"
   ].join("\n");
   function css() { if (document.getElementById("nur-stats-anat")) return; var s = document.createElement("style"); s.id = "nur-stats-anat"; s.textContent = CSS; document.head.appendChild(s); }
   css();

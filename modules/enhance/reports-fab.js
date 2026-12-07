@@ -54,6 +54,11 @@
     // مكان الزرار تحت شريط التابات + مساحة فوق المحتوى عشان العنوان ميتغطاش
     var rc = document.querySelector(".route-content");
     var strip = rc && rc.querySelector(".nur-tabs-sticky");
+    if (btn.classList.contains("on") && !strip) {
+      btn.style.setProperty("bottom", "auto", "important");
+      btn.style.setProperty("top", "8px", "important");
+      btn.style.setProperty("right", "12px", "important");
+    }
     if (strip && btn.classList.contains("on")) {
       /* الزرار فوق يمين تحت شريط التابات زي القديم */
       btn.style.setProperty("bottom", "auto", "important");
