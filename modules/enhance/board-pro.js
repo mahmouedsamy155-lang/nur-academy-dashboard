@@ -12,7 +12,7 @@
   var ROUTE = "#/tools/whiteboard";
   var LS_KEY = "nurboard-pro-v1";
   var LS_ON = "nurboard-pro-enabled";
-  var COLORS = ["#2B2B2B", "#B78A2E", "#2f6f4f", "#c0392b", "#2c5aa0", "#8e44ad", "#d35400", "#0f766e"];
+  var COLORS = ["#1d4ed8", "#15803d", "#dc2626", "#c9a227", "#8b5a2b", "#4a2c17", "#111111", "#86efac", "#f472b6", "#38bdf8", "#facc15", "#8b5cf6"];
   var MAX_PAGES = 40;
   var PAPER = "#FDFBF3";
   var PH = 800;
@@ -536,7 +536,7 @@
     tools.appendChild(ce("span", "bp-sep"));
 
     /* الأحجام: نقاط مثل القديم، العنوان «حجم N» */
-    [2, 3, 6, 10].forEach(function (w) {
+    [2, 4, 7, 12, 20].forEach(function (w) {
       var b = ce("button", "bp-btn bp-dot");
       b.type = "button";
       b.dataset.w = w;
