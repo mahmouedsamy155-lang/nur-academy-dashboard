@@ -7,7 +7,7 @@
 
   var CSS = [
     "@media(max-width:700px){",
-    ".nur-fab-rep{position:fixed;top:54px;right:8px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
+    ".nur-fab-rep{position:fixed;top:44px;right:8px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
     "border:0;border-radius:999px;background:linear-gradient(135deg,#e8c968,#c9a13c);color:#3a2f16;font-size:12px;font-weight:800;line-height:1;",
     "box-shadow:0 4px 12px rgba(201,161,60,.32);cursor:pointer}",
     ".nur-fab-rep.on{display:inline-flex}",
