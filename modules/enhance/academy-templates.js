@@ -79,8 +79,9 @@
 
   function textOf(k) { return (S.tpl[k] && S.tpl[k].x) || (DEFAULTS.filter(function (d) { return d.k === k; })[0] || {}).x || ""; }
 
-  function sendWa(txt) {
-    var url = "https://wa.me/?text=" + encodeURIComponent(txt);
+  function sendWa(txt, num) {
+    var d = (num || "").replace(/\D/g, "");
+    var url = (d.length >= 8 ? "https://wa.me/" + d : "https://wa.me/") + "?text=" + encodeURIComponent(txt);
     window.open(url, "_blank");
   }
   function copyTxt(txt) {
@@ -115,6 +116,8 @@
     "#nur-academy-tpl .at-custom{margin-top:14px;border:1px solid #e6dcc4;border-radius:14px;background:#fdfbf5;padding:11px 12px}",
     "#nur-academy-tpl .at-crow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px dashed #e6dcc4;padding:8px 0}",
     "#nur-academy-tpl .at-crow:last-child{border-bottom:0}",
+    "#nur-academy-tpl .at-wa{width:100%;height:34px;border:1px solid #e6dcc4;border-radius:9px;background:#fff;font-family:inherit;font-size:12.5px;padding:0 10px;margin:0 0 6px;direction:rtl}",
+    "#nur-academy-tpl .at-wa-l{display:block;font-size:11.5px;color:#7a7059;margin:8px 0 3px}",
     "#nur-academy-tpl .at-cname{font-size:12.5px;font-weight:600;min-width:90px}",
     "#nur-academy-tpl .at-ctext{font-size:11.5px;color:#7a7059;flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     "#nur-academy-tpl .at-new{display:grid;gap:6px;margin-top:8px}",
@@ -176,9 +179,22 @@
         card.appendChild(acts);
       } else {
         card.appendChild(ce("p", null, textOf(d.k)));
+        var waL = ce("label", "at-wa-l", "رقم واتساب (اختياري)");
+        card.appendChild(waL);
+        var waIn = ce("input", "at-wa");
+        waIn.type = "tel";
+        waIn.placeholder = "مثال: 201001234567";
+        waIn.value = (S.tpl[d.k] && S.tpl[d.k].wa) || "";
+        waIn.onchange = function () {
+          var v = (waIn.value || "").trim();
+          var row = S.tpl[d.k] || { id: d.k, k: d.k, t: d.t, x: textOf(d.k) };
+          row.wa = v;
+          putRow({ table: "academy_templates", key: "academy_templates:" + d.k, value: row }).then(load);
+        };
+        card.appendChild(waIn);
         var a2 = ce("div", "at-acts");
         var wa = ce("button", "at-btn wa", "إرسال عبر واتساب");
-        wa.onclick = function () { sendWa(textOf(d.k)); };
+        wa.onclick = function () { sendWa(textOf(d.k), waIn.value); };
         var cp = ce("button", "at-btn", "نسخ الرسالة");
         cp.onclick = function () { copyTxt(textOf(d.k)); };
         var ed = ce("button", "at-btn", "تحديث القالب");
