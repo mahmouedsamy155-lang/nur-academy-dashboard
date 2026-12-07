@@ -27,7 +27,7 @@
         m = t.match(DIG);
         var par = el.parentElement;
         var ctx = par ? (par.textContent || "") : "";
-        if (!m || ctx.length > 40 || ctx.indexOf("$") < 0) continue;
+        if (!m || ctx.length > 200 || ctx.indexOf("$") < 0) continue;
         n = t.replace(m[1], ar(m[1]));
       }
       if (n && n !== t) el.textContent = n;
