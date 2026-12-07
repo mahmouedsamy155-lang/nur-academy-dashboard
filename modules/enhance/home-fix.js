@@ -20,7 +20,18 @@
 
     var h3s = Array.prototype.slice.call(document.querySelectorAll(".home-page h3, .route-content h3"));
     h3s.forEach(function (h) {
-      if ((h.textContent || "").trim() === "البيانات العامة") h.textContent = "البيانات العامة للطلاب";
+      var t = (h.textContent || "").trim();
+      if (!/^البيانات العامة$/.test(t)) return;
+      /* نحط النص في أعمق عقدة نصية عشان ما نكسرش أي أيقونة جوّه العنوان */
+      var walk = function (n) {
+        for (var i = 0; i < n.childNodes.length; i++) {
+          var c = n.childNodes[i];
+          if (c.nodeType === 3 && /البيانات العامة/.test(c.nodeValue)) { c.nodeValue = c.nodeValue.replace("البيانات العامة", "البيانات العامة للطلاب"); return true; }
+          if (c.nodeType === 1 && walk(c)) return true;
+        }
+        return false;
+      };
+      if (!walk(h)) h.textContent = "البيانات العامة للطلاب";
     });
 
     if (!isHome()) return;
