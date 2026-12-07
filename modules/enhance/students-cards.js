@@ -9,26 +9,33 @@
   var CSS = [
     "@media(max-width:639px){",
     ".nsc-list~*{}",
-    ".route-content .rounded-xl.border{background:transparent!important;border-color:transparent!important;box-shadow:none!important}",
+    ".route-content .rounded-xl.border,.route-content .st-card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}",
     "table.nur-scards{display:none!important}",
     ".nsc-list{display:flex!important;flex-direction:column!important;gap:12px!important;margin:4px 0 8px}",
     ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
-    ".nsc-av{position:absolute;left:10px;top:-18px;width:44px;height:44px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
+    ".nsc-av{position:absolute;left:10px;top:-18px;width:47px;height:47px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8a6a1c;font-size:16px;margin:0}",
     ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff}",
-    ".nsc-name{font-size:16px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:10px 0 0 52px}",
+    ".nsc-name{font-size:13.5px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:8px 0 0 58px}",
     ".nsc-det{font-size:11.5px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11px!important;letter-spacing:-0.1px}",
     ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
     ".nsc-nat{font-size:11.5px;color:#5c5341}",
     ".nsc-lbl{font-size:11.5px;color:#8a7f6a;margin-right:4px}",
     ".nsc-st{font-size:11px;font-weight:700;color:#8a6a1c;background:#f3ebcf;border:1px solid #e8dcbc;border-radius:6px;padding:2px 8px}",
-    ".nsc-acts{display:flex;gap:8px;justify-content:flex-start;margin-top:6px;padding-top:6px;border-top:1px dashed #f0e8d4}",
-    ".nsc-acts button{width:32px!important;height:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important;padding:0!important;border-radius:9px!important;border:1px solid #eee3cc!important;background:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}",
+    ".nsc-acts{display:flex;gap:14px;justify-content:flex-start;margin-top:6px;padding-top:6px;border-top:1px dashed #f0e8d4}",
+    ".nsc-acts button{width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;padding:0!important;border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}",
     ".nsc-acts button svg{width:15px!important;height:15px!important;display:block!important;stroke:currentColor!important}",
     ".nsc-acts .nsc-del{color:#d9534f}.nsc-acts .nsc-ed{color:#c9a13c}.nsc-acts .nsc-wa{color:#25a35a}",
     "}"
   ].join("");
 
   var STATUS = { paused: "متوقف مؤقت", active: "نشط", inactive: "متوقف", stopped: "متوقف مؤقت", archived: "مؤرشف", pending: "قيد الانتظار" };
+  var FLAG_SVG = {
+    "مصري": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#ce1126"/><rect y="1.333" width="3" height="0.667" fill="#000"/><circle cx="1.5" cy="1" r="0.22" fill="#c09300"/></svg>',
+    "سعودي": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#006c35"/></svg>',
+    "سوداني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#d21034"/><rect y="1.333" width="3" height="0.667" fill="#000"/><path d="M0 0 L1.2 1 L0 2 Z" fill="#007229"/></svg>',
+    "يمني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="0.667" fill="#ce1126"/><rect y="0.667" width="3" height="0.667" fill="#fff"/><rect y="1.333" width="3" height="0.667" fill="#000"/></svg>',
+    "ليبي": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#239e46"/></svg>'
+  };
   var FLAG = { "مصري": "🇪🇬", "سعودي": "🇸🇦", "سوداني": "🇸🇩", "يمني": "🇾🇪", "ليبي": "🇱🇾", "أردني": "🇯🇴", "سوري": "🇸🇾", "فلسطيني": "🇵🇸", "مغربي": "🇲🇦", "جزائري": "🇩🇿", "تونسي": "🇹🇳", "عراقي": "🇮🇶", "كويتي": "🇰🇼", "إماراتي": "🇦🇪", "قطري": "🇶🇦", "بحريني": "🇧🇭", "عماني": "🇴🇲" };
 
   function css() {
@@ -117,10 +124,12 @@
     if (nat) {
       var n = document.createElement("span");
       n.className = "nsc-nat";
-      n.textContent = "الجنسية: " + nat + (FLAG[nat] ? " " + FLAG[nat] : "");
+      n.textContent = "الجنسية: " + nat + " ";
+      if (FLAG_SVG[nat]) { n.insertAdjacentHTML("beforeend", FLAG_SVG[nat]); }
       meta.appendChild(n);
     }
     var st = txt(iSt);
+    if (!st) { var rt = (tr.textContent || ""); if (/متوقف/.test(rt)) st = "paused"; else if (/نشط/.test(rt)) st = "active"; }
     if (st) {
       var lbl = document.createElement("span");
       lbl.className = "nsc-lbl";
