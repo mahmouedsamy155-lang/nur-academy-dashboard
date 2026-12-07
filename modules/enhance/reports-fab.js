@@ -7,8 +7,8 @@
 
   var CSS = [
     "@media(max-width:700px){",
-    ".nur-fab-rep{position:fixed;top:118px;right:10px;z-index:45;display:none;align-items:center;gap:6px;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0 14px;",
-    "border:0;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:12.5px;font-weight:800;",
+    ".nur-fab-rep{position:fixed;top:6px;right:8px;z-index:60;display:none;align-items:center;gap:6px;height:22px!important;min-height:22px!important;max-height:22px!important;padding:0 10px;",
+    "border:0;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;line-height:1;",
     "box-shadow:0 4px 12px rgba(201,161,60,.32);cursor:pointer}",
     ".nur-fab-rep.on{display:inline-flex}",
     "table.nur-price-tbl td{height:48px!important;padding:0 8px!important;vertical-align:middle!important}",
@@ -50,6 +50,14 @@
       document.body.appendChild(btn);
     }
     if (s.show) btn.classList.add("on"); else btn.classList.remove("on");
+
+    // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
+    var all = document.querySelectorAll(".route-content *");
+    for (var k = 0; k < all.length; k++) {
+      var el = all[k];
+      if (el.children.length > 1) continue;
+      if (getComputedStyle(el).backgroundColor === "rgb(240, 229, 192)") el.style.setProperty("background-color", "#F3EBCF", "important");
+    }
 
     var t = document.querySelector(".route-content table");
     if (t && s.prices) t.classList.add("nur-price-tbl");
