@@ -91,6 +91,8 @@
     return c;
   }
 
+  window.__nurRefreshHomeStudents = function () { try { load().then(render).catch(function () { }); } catch (e) { } };
+
   function render() {
     if (!host) return;
     var sig = JSON.stringify(S.students.map(function (s) { return [s.id, s.name, s.phone]; }));

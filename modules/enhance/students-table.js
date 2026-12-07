@@ -454,6 +454,8 @@
   }
   /* فتح استمارة الطالب الأصلية بالاسم — ولو الجدول الأصلي مش في الصفحة
      (زي لما نكون في الاشتراكات) بنروح لتبويب الطلاب الأول وبعدين ندوس */
+  window.__nurRefreshStudents = function () { try { load().then(render).catch(function () { }); } catch (e) { } };
+
   window.__nurDeleteStudentByName = function (name) {
     if (!window.confirm("حذف الطالب «" + (name || "") + "»؟")) return false;
     var row = appRowFor(name);
