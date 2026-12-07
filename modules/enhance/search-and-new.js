@@ -40,7 +40,6 @@
       if (tab === "الطلاب") return { key: "acad-students", add: "طالب جديد" };
       return null;
     }
-    if (h.indexOf("#/home") === 0 || h === "" || h === "#/") return { key: "home-students", add: "" };
     return null;
   }
 

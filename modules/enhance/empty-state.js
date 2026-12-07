@@ -12,7 +12,7 @@
     st.id = "nur-empty-css";
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
-      "[role='tablist']{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);scroll-behavior:smooth}",
+      "[role='tablist']{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);scroll-behavior:smooth}",
       "[role='tablist']::-webkit-scrollbar{display:none}"
     ].join("");
     document.head.appendChild(st);
