@@ -46,7 +46,7 @@
   }
   function tName(id) { var t = S.teachers.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
   function aName(id) { var a = S.academies.filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
-  function lessonCount(id) { return S.lessons.filter(function (l) { return l.student_id === id && (l.status === "done" || l.status === "completed"); }).length; }
+  function lessonCount(id) { return S.lessons.filter(function (l) { return String(l.student_id) === String(id); }).length; }
   function fmtDate(d) {
     if (!d) return "—";
     var p = String(d).slice(0, 10).split("-");
