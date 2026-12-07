@@ -70,7 +70,7 @@
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
     "#nur-teachers table{display:table!important;width:auto!important;min-width:660px!important;table-layout:auto!important;border-collapse:collapse;font-size:12.5px}",
     "#nur-teachers thead{display:table-header-group!important}","#nur-teachers tbody{display:table-row-group!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers th,#nur-teachers td{display:table-cell!important}","#nur-teachers colgroup{display:table-column-group!important}","#nur-teachers col{display:table-column!important}",
-    "#nur-teachers th{background:#f7f1e3;color:#5d4712;font-weight:700;font-size:12px;line-height:1.3;padding:9px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;border-inline-start:1px solid #efe6d2}",
+    "#nur-teachers th{background:#f7f1e3;color:#6b6152;font-weight:500;font-size:14px;line-height:1.3;padding:9px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid #e9e0c9;border-inline-start:1px solid #efe6d2}",
     "#nur-teachers td{padding:9px 14px;border-bottom:1px solid #f0e8d4;border-inline-start:1px solid #f4ecda;color:#3d3527;white-space:nowrap}",
     "#nur-teachers .tt-nm{display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fffdf7;font-size:12px;font-weight:700;flex:0 0 auto}","#nur-teachers .tt-nmtx{color:#a8841a;font-weight:700}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
@@ -88,8 +88,8 @@
     ".ntf .av-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .av-lbl{font-size:12.5px;font-weight:700;color:#6b5f47;margin:8px 0 6px;text-align:right}",
     ".ntf .av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}",
-    ".ntf .av{width:44px;height:44px;border-radius:14px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;cursor:pointer;padding:0}",
-    ".ntf .av.on{border-color:#c9a227;box-shadow:0 0 0 2px #f3e3a8}",
+    ".ntf .av{width:44px;height:44px;overflow:hidden;border-radius:10px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;cursor:pointer;padding:0}",
+    ".ntf .av.on{border-color:#3d3527;box-shadow:0 0 0 2px #f3e3a8}",
     ".ntf .sw-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .sw-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;justify-items:center}",
     ".ntf button.ntf-sw{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;border-radius:50%!important;border:2px solid transparent!important;cursor:pointer;padding:0!important;display:block!important;box-shadow:none!important;background-clip:padding-box}",
@@ -214,28 +214,32 @@
     writing = false;
   }
 
-  var SWATCHES = [
-    "#e8dcc0","#d9c9a3","#b99b62","#8a6d2f","#a97c14","#c9a227","#e3b505","#f2c200","#d4a72c","#b8860b","#8d6708",
-    "#7ec8f2","#3f9be0","#1e6fd9","#0b3fa8","#2ec4d6","#17a2b8","#0e7c86","#128a7a","#1f9d78","#0f6b52","#f0e6d2",
-    "#e83e8c","#c2185b","#8e1b4f","#b39ddb","#9575cd","#7e57c2","#5e35b1","#4527a0","#311b92","#1a237e","#1d4ed8",
-    "#d84315","#bf360c","#ef9a9a","#e57373","#ef5350","#e53935","#c62828","#8e0000","#f8bbd0","#f06292","#ec407a",
-    "#1b5e20","#66bb6a","#43a047","#2e7d32","#1b7a3d","#0b6b3a","#ffcc80","#ffa726","#fb8c00","#ef6c00","#e65100",
-    "#0d1b2a","#1b263b","#90a4ae","#78909c","#546e7a","#37474f","#d4e157","#9ccc65","#7cb342","#558b2f","#33691e",
-    "#ffd600","#ffc400","#ffab00","#c49a00","#a67c00","#6d4c41"
-  ];
+  var SWATCHES = ["#c9a227","#b8860b","#d4af37","#e2b714","#f0c419","#a67c00","#8b5e00","#6b4f1d","#7f6a3c","#c2a878","#d9c7a3","#efe0bb",
+    "#0f766e","#14b8a6","#2dd4bf","#0e7490","#06b6d4","#22d3ee",
+    "#1d4ed8","#2563eb","#3b82f6","#60a5fa","#1e40af","#312e81",
+    "#4c1d95","#6d28d9","#7c3aed","#a78bfa","#8b5cf6","#c084fc",
+    "#9d174d","#be185d","#db2777","#ec4899","#f472b6","#f9a8d4",
+    "#991b1b","#b91c1c","#dc2626","#ef4444","#f87171","#fca5a5",
+    "#9a3412","#c2410c","#ea580c","#f97316","#fb923c","#fdba74",
+    "#166534","#15803d","#16a34a","#22c55e","#4ade80","#86efac",
+    "#365314","#4d7c0f","#65a30d","#84cc16","#a3e635","#bef264",
+    "#334155","#475569","#64748b","#94a3b8",
+    "#1f2937","#111827",
+    "#78350f","#92400e","#a16207","#ca8a04","#eab308","#facc15"];
+  var AV_BASE = "./assets/avatars/";
+  function avFiles(prefix, n) { var a = []; for (var i = 1; i <= n; i++) a.push(AV_BASE + prefix + "-" + i + ".jpg"); return a; }
   var AV_GROUPS = [
-    ["أولاد (٥–١٠ سنوات)", 5, ["👦", "🧒", "👦", "🧒", "👦"]],
-    ["بنات (٥–١٠ سنوات)", 5, ["👧", "🧕", "👧", "👧", "👧"]],
-    ["أولاد (١٠–١٥ سنة)", 5, ["🧒", "👦", "👦", "🧒", "👦"]],
-    ["بنات (١٠–١٥ سنة)", 5, ["👧", "🧕", "👧", "🧕", "👧"]],
-    ["شباب (١٥–٢٥ سنة)", 5, ["🧑", "👨", "👨", "🧑", "👨"]],
-    ["شابات (١٥–٢٥ سنة)", 5, ["👩", "🧕", "👩", "👩", "👩"]],
-    ["رجال (٢٥–٥٠ سنة)", 5, ["👨", "🧔", "👨", "🧔", "👨"]],
-    ["نساء (٢٥–٥٠ سنة)", 5, ["👩", "🧕", "👩", "👩", "🧕"]],
-    ["معلمون ومعلمات", 10, ["🧑‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫", "👩‍🏫", "🧑‍🏫", "👨‍🏫"]],
-    ["أكاديميات", 6, ["🏫", "🏛️", "🏫", "🏛️", "🏫", "🏛️"]]
+    ["أولاد (٥–١٠ سنوات)", avFiles("av-kids-b", 5)],
+    ["بنات (٥–١٠ سنوات)", avFiles("av-kids-g", 5)],
+    ["أولاد (١٠–١٥ سنة)", avFiles("av-teen-b", 5)],
+    ["بنات (١٠–١٥ سنة)", avFiles("av-teen-g", 5)],
+    ["شباب (١٥–٢٥ سنة)", avFiles("av-youth-b", 5)],
+    ["شابات (١٥–٢٥ سنة)", avFiles("av-youth-w", 5)],
+    ["رجال (٢٥–٥٠ سنة)", avFiles("av-men", 5)],
+    ["نساء (٢٥–٥٠ سنة)", avFiles("av-women", 5)],
+    ["معلمون ومعلمات", avFiles("av-teachers", 10)],
+    ["أكاديميات", avFiles("av-academies", 6)]
   ];
-  var AV_BG = ["#f6c6c0", "#f7dfb0", "#c9c2f0", "#bfe3c4", "#e3eef7", "#f3d0e2", "#cfe6f2", "#d8f0d5", "#f9e2c0", "#e0d6f5"];
 
   function openForm(rec) {
     if (document.querySelector(".ntf-ov")) return;
@@ -254,10 +258,11 @@
     AV_GROUPS.forEach(function (g, gi) {
       box.appendChild(ce("div", "av-lbl", g[0]));
       var grid = ce("div", "av-grid");
-      for (var i = 0; i < g[1]; i++) {
+      for (var i = 0; i < g[1].length; i++) {
         var a = ce("button", "av"); a.type = "button";
-        a.style.background = AV_BG[(gi + i) % AV_BG.length];
-        a.textContent = g[2][i % g[2].length];
+        var im = ce("img"); im.src = g[1][i]; im.alt = g[0]; im.loading = "lazy";
+        im.style.width = "100%"; im.style.height = "100%"; im.style.objectFit = "cover"; im.style.borderRadius = "12px";
+        a.appendChild(im);
         a.setAttribute("data-v", gi + "-" + i);
         a.setAttribute("aria-label", g[0]);
         a.onclick = (function (v, el) {
