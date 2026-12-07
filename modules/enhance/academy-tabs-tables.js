@@ -64,6 +64,11 @@
     var tb = t.querySelector("tbody");
     if (!tb) { tb = ce("tbody"); t.appendChild(tb); }
     if (tb.querySelectorAll("tr").length) return;
+    if (/لا توجد/.test(t.innerText || "")) return;   /* التطبيق رسم رسالة الفاضي بنفسه */
+    var anyEmpty = [].slice.call(document.querySelectorAll(".route-content td,.route-content div")).some(function (e) {
+      return shown(e) && /^\s*لا توجد[^\n]{0,40}\s*$/.test((e.textContent || "").trim());
+    });
+    if (anyEmpty) return;
     var tr = ce("tr"), td = ce("td", "nat-empty", spec.empty);
     td.colSpan = t.querySelectorAll("thead th").length;
     tr.appendChild(td); tb.appendChild(tr);
