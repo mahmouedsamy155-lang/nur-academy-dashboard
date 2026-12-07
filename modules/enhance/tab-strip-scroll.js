@@ -7,8 +7,8 @@
 
   var CSS = [
     ".route-content [role=tablist]{position:relative;-webkit-mask-image:none;mask-image:none}",
-    ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 24px,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 24px,#000 100%)}",
-    ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 24px),transparent 100%)}",
+    ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 10%,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 10%,#000 100%)}",
+    ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 90%,transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 90%,transparent 100%)}",
     ".route-content [role=tablist].nur-at-start.nur-at-end{-webkit-mask-image:none;mask-image:none}"
   ].join("\n");
 
