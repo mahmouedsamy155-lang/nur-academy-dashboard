@@ -210,3 +210,6 @@ nav a svg{width:20px;height:20px}
 .app-bottom-nav a[aria-current] span, .app-bottom-nav a.active span, .app-bottom-nav a.gold-surface span{
   color:#fff!important; opacity:1!important; font-weight:700!important;
 }
+
+/* الزرار العايم بيغطي آخر صف أزرار: مساحة زيادة تحت المحتوى */
+main.app-main{padding-bottom:140px!important}
