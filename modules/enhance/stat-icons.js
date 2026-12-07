@@ -85,11 +85,16 @@
   }
 
   function digits(el) {
-    if (!el || el.children.length) return;
-    var t = el.textContent || "";
-    if (!/[0-9]/.test(t)) return;
-    var n = arDigits(t);
-    if (n !== t) el.textContent = n;
+    if (!el) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var node, changed = false;
+    while ((node = walker.nextNode())) {
+      var t = node.nodeValue || "";
+      if (!/[0-9]/.test(t)) continue;
+      var n = arDigits(t);
+      if (n !== t) { node.nodeValue = n; changed = true; }
+    }
+    return changed;
   }
 
   function run() {
