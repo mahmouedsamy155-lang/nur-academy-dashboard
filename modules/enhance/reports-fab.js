@@ -61,6 +61,26 @@
       if (sib) sib.style.setProperty("margin-top", "62px", "important");
     }
 
+    // شرائح العدادات: القديم 17px / fs10 بدل 22px / fs12
+    var chips = document.querySelectorAll(".route-content *");
+    for (var ci = 0; ci < chips.length; ci++) {
+      var el2 = chips[ci];
+      if (el2.children.length > 0) continue;
+      var cs2 = getComputedStyle(el2);
+      if (parseFloat(cs2.fontSize) !== 12 || cs2.lineHeight !== "16px") continue;
+      var hh = Math.round(el2.getBoundingClientRect().height);
+      if (hh < 18 || hh > 24) continue;
+      el2.style.setProperty("font-size", "10px", "important");
+      el2.style.setProperty("line-height", "15px", "important");
+      el2.style.setProperty("padding", "1px 8px", "important");
+      el2.style.setProperty("height", "17px", "important");
+      el2.style.setProperty("min-height", "17px", "important");
+      el2.style.setProperty("max-height", "17px", "important");
+      el2.style.setProperty("display", "inline-flex", "important");
+      el2.style.setProperty("align-items", "center", "important");
+      el2.style.setProperty("background-color", "#F3EBCF", "important");
+    }
+
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
     var all = document.querySelectorAll(".route-content *");
     for (var k = 0; k < all.length; k++) {
