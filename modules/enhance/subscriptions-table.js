@@ -330,6 +330,7 @@
     var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
     var targets = [];
     Array.prototype.slice.call(pn.children).forEach(function (ch) {
+      if (ch.classList && ch.classList.contains("nur-acbar")) return;   /* كارت «الأكاديمية الحالية» مشترك، ميتخفيش */
       if (keep && (ch === keep || ch.contains(keep))) {
         Array.prototype.slice.call(ch.children).forEach(function (sib) {
           if (sib === keep || sib.contains(keep)) return;

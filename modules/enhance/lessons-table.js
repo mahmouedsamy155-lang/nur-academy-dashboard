@@ -10,7 +10,7 @@
   if (window.__nurLessonsTable) return;
   window.__nurLessonsTable = true;
 
-  var S = { period: "week", teacher: "", student: "", academy: "", from: "", to: "", lessons: [], teachers: [], students: [], academies: [], acadMode: false };
+  var S = { period: "week", teacher: "", student: "", academy: (function () { try { return localStorage.getItem("nur.currentAcademy") || ""; } catch (e) { return ""; } })(), from: "", to: "", lessons: [], teachers: [], students: [], academies: [], acadMode: false };
   var root = null, hidden = [], writing = false, origAdd = null;
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -514,15 +514,6 @@
 
     /* شيبس بليبل زي القديم: كارت «الأكاديمية الحالية» + «تسجيل الحصص (N)» + سطر شيبس */
     var head = ce("div", "lt-head");
-    var acCard = ce("div", "lt-accard");
-    acCard.appendChild(ce("span", "lt-aclbl", "الأكاديمية الحالية"));
-    var acSel = ce("select", "lt-chip lt-acsel");
-    var oAll = ce("option", null, "كل الأكاديميات"); oAll.value = ""; acSel.appendChild(oAll);
-    (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; acSel.appendChild(o); });
-    acSel.value = S.academy || "";
-    acSel.onchange = function () { S.academy = acSel.value; render(); };
-    acCard.appendChild(acSel);
-    head.appendChild(acCard);
     head.appendChild(ce("div", "lt-count", "تسجيل الحصص (" + num(S.lessons.length) + " حصة معروضة)"));
     root.appendChild(head);
 
@@ -538,7 +529,7 @@
     var oAll2 = ce("option", null, "كل الأكاديميات"); oAll2.value = ""; acSel2.appendChild(oAll2);
     (S.academies || []).forEach(function (a) { var o = ce("option", null, a.name || "بدون اسم"); o.value = a.id; acSel2.appendChild(o); });
     acSel2.value = S.academy || "";
-    acSel2.onchange = function () { S.academy = acSel2.value; render(); };
+    acSel2.onchange = function () { S.academy = acSel2.value; try { localStorage.setItem("nur.currentAcademy", S.academy || ""); } catch (e) { } render(); };
     chips.appendChild(acSel2);
 
     var stSel = ce("select", "lt-chip");
@@ -689,6 +680,7 @@
     var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
     var targets = [];
     Array.prototype.slice.call(pn.children).forEach(function (ch) {
+      if (ch.classList && ch.classList.contains("nur-acbar")) return;   /* كارت «الأكاديمية الحالية» مشترك، ميتخفيش */
       if (keep && (ch === keep || ch.contains(keep))) {
         Array.prototype.slice.call(ch.children).forEach(function (sib) {
           if (sib === keep || sib.contains(keep)) return;
@@ -748,6 +740,9 @@
   }
 
   function start() {
+    /* كارت «الأكاديمية الحالية» فوق شريط التابات هو المصدر: أي تغيير فيه بيوصل هنا */
+    window.__nurSetAcademy = function (id) { S.academy = id || ""; if (root) { try { render(); } catch (e) { } } };
+    window.addEventListener("nur:academy", function (e) { window.__nurSetAcademy(e && e.detail ? e.detail.id : ""); });
     var t = null;
     new MutationObserver(function () {
       if (writing) return;

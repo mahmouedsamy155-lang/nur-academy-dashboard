@@ -86,6 +86,8 @@
 
   function digits(el) {
     if (!el) return;
+    /* كروت العدّ بتفضل لاتينية (0 مش ٠) — parity-cuts.js بيحط العلامة دي */
+    if (el.closest && el.closest("[data-keep-latin]")) return;
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     var node, changed = false;
     while ((node = walker.nextNode())) {
