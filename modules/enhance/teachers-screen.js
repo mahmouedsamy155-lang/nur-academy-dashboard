@@ -20,7 +20,8 @@
       plus: ["M5 12h14", "M12 5v14"],
       search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z", "M21 21l-4.3-4.3"],
       ed: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"],
-      del: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6"]
+      del: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6"],
+      wa: ["M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z"]
     }[kind] || [];
     paths.forEach(function (d) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.appendChild(p); });
     return s;
@@ -70,8 +71,8 @@
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
     "#nur-teachers table{display:table!important;width:auto!important;min-width:660px!important;table-layout:auto!important;border-collapse:collapse;font-size:12.5px}",
     "#nur-teachers thead{display:table-header-group!important}","#nur-teachers tbody{display:table-row-group!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers th,#nur-teachers td{display:table-cell!important}","#nur-teachers colgroup{display:table-column-group!important}","#nur-teachers col{display:table-column!important}",
-    "#nur-teachers th{background:#f7f1e3;color:#6b6152;font-weight:500;font-size:14px;line-height:1.3;padding:10px 14px!important;text-align:right!important;white-space:nowrap!important;border-bottom:1px solid #e9e0c9!important;border-inline-start:1px solid #efe6d2!important}",
-    "#nur-teachers td{padding:10px 14px!important;border-bottom:1px solid #f0e8d4!important;border-inline-start:1px solid #f4ecda!important;color:#3d3527;white-space:nowrap!important;text-align:right!important}",
+    "#nur-teachers th{background:#f7f1e3;color:#6b6152;font-weight:500;font-size:14px;line-height:1.3;padding:0 8px!important;height:46px!important;text-align:right!important;white-space:nowrap!important;border-bottom:1px solid #e9e0c9!important}",
+    "#nur-teachers td{padding:0 8px!important;height:46px!important;border-bottom:1px solid #f0e8d4!important;color:#3d3527;white-space:nowrap!important;text-align:right!important}","#nur-teachers td+td,#nur-teachers th+th{border-right:1px solid rgb(239,230,210)!important}","#nur-teachers .tt-acts{height:46px;display:flex;align-items:center;gap:10px}","#nur-teachers .tt-nm{height:46px;display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-cnt{display:inline-flex;align-items:center;justify-content:center;color:#c9a13c}","#nur-teachers .tt-cnt svg{width:17px;height:17px}",
     "#nur-teachers .tt-nm{display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fffdf7;font-size:12px;font-weight:700;flex:0 0 auto}","#nur-teachers .tt-nmtx{color:#a8841a;font-weight:700}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
@@ -88,8 +89,8 @@
     ".ntf .av-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .av-lbl{font-size:12.5px;font-weight:700;color:#6b5f47;margin:8px 0 6px;text-align:right}",
     ".ntf .av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}",
-    ".ntf .av{width:44px;height:44px;overflow:hidden;border-radius:10px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;cursor:pointer;padding:0}",
-    ".ntf .av.on{border-color:#3d3527;box-shadow:0 0 0 2px #f3e3a8}",
+    ".ntf .av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;overflow:hidden;border-radius:10px!important;border:0!important;display:block!important;cursor:pointer;padding:0!important;background:none!important;box-sizing:border-box}",
+    ".ntf .av.on{box-shadow:0 0 0 2px #3d3527!important}",
     ".ntf .sw-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
     ".ntf .sw-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;justify-items:center}",
     ".ntf button.ntf-sw{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;border-radius:50%!important;border:2px solid transparent!important;cursor:pointer;padding:0!important;display:block!important;box-shadow:none!important;background-clip:padding-box}",
@@ -169,11 +170,11 @@
       return (t.name || "").indexOf(q) >= 0 || String(t.phone || "").indexOf(q) >= 0;
     });
 
-    var COLS = [["الاسم", 50], ["الهاتف", 52], ["الأكاديمية", 72], ["خصم الأكاديمية", 109], ["الانضمام", 66], ["الحالة", 48], ["عدد الحصص", 93], ["الراتب المستحق", 104], ["الإجراءات", 66]];
+    var COLS = ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "تواصل", "الإجراءات"];
     var sc = ce("div", "tt-scroll");
     var t = ce("table");
     var thead = ce("thead"), hr = ce("tr");
-    COLS.forEach(function (c) { hr.appendChild(ce("th", null, c[0])); });
+    COLS.forEach(function (c) { hr.appendChild(ce("th", null, c)); });
     thead.appendChild(hr); t.appendChild(thead);
     var tb = ce("tbody");
     list.forEach(function (x) {
@@ -189,9 +190,9 @@
       tr.appendChild(ce("td", null, aName(x.academy_id)));
       tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
       tr.appendChild(ce("td", null, fmtDate(x.join_date || x.created_at)));
-      tr.appendChild(ce("td", null, NSTATUS[String(x.status || "").toLowerCase()] || "—"));
-      tr.appendChild(ce("td", null, num(String(lessonsOf(x.id)))));
-      tr.appendChild(ce("td", null, x.salary != null ? num(String(x.salary)) + " ج.م" : "—"));
+      var ct = ce("td");
+      var wa = ce("button", "tt-cnt"); wa.type = "button"; wa.setAttribute("aria-label", "تواصل");
+      wa.appendChild(ico("wa")); ct.appendChild(wa); tr.appendChild(ct);
       var td = ce("td");
       var box = ce("div", "tt-acts");
       var ed = ce("button", "tt-ed"); ed.type = "button"; ed.setAttribute("aria-label", "تعديل"); ed.appendChild(ico("ed"));
@@ -261,7 +262,7 @@
       for (var i = 0; i < g[1].length; i++) {
         var a = ce("button", "av"); a.type = "button";
         var im = ce("img"); im.src = g[1][i]; im.alt = g[0]; im.loading = "lazy";
-        im.style.width = "100%"; im.style.height = "100%"; im.style.objectFit = "cover"; im.style.borderRadius = "12px";
+        im.style.width = "44px"; im.style.height = "44px"; im.style.objectFit = "cover"; im.style.borderRadius = "10px"; im.style.display = "block";
         a.appendChild(im);
         a.setAttribute("data-v", gi + "-" + i);
         a.setAttribute("aria-label", g[0]);
