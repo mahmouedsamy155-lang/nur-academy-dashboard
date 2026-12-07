@@ -58,8 +58,8 @@
     var parts = [];
     var cnt = st.lessons != null ? st.lessons : S.lessons.filter(function (l) { return String(l.student_id) === String(st.id); }).length;
     parts.push("عدد الحصص " + num(String(cnt)));
-    if (st.memorized) parts.push("المحفوظ: " + st.memorized);
-    if (st.phone) parts.push("رقم هاتف الطالب " + st.phone);
+    parts.push("المحفوظ: " + (st.memorized || "—"));
+    parts.push("رقم هاتف الطالب " + (st.phone || "—"));
     c.appendChild(ce("div", "nsc-det", parts.join(" · ")));
     var meta = ce("div", "nsc-meta");
     if (st.nationality) {

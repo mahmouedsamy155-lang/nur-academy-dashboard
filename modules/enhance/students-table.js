@@ -117,8 +117,8 @@
     card.appendChild(ce("div", "nsc-name", s.name || "بدون اسم"));
     var parts = [];
     parts.push("عدد الحصص " + num(String(lessonCount(s.id))));
-    if (s.memorized) parts.push("المحفوظ: " + s.memorized);
-    if (s.phone) parts.push("رقم هاتف الطالب " + s.phone);
+    parts.push("المحفوظ: " + (s.memorized || "—"));
+    parts.push("رقم هاتف الطالب " + (s.phone || "—"));
     card.appendChild(ce("div", "nsc-det", parts.join(" · ")));
     var meta = ce("div", "nsc-meta");
     if (s.nationality) {
@@ -367,7 +367,7 @@
         }
         var key = (s.academy_id || "") + "|" + (s.teacher_id || "");
         if (key !== lastKey) {
-          arr.push(["st-grp", aName(s.academy_id) + (s.teacher_id ? " · " + tName(s.teacher_id) : "") + " (" + counts[key] + ")"]);
+          arr.push(["st-grp", aName(s.academy_id) + (s.teacher_id ? " · " + tName(s.teacher_id) : "") + " (" + num(String(counts[key])) + ")"]);
           lastKey = key;
         }
         heads[s.id] = arr;
