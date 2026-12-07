@@ -72,19 +72,6 @@
     var st = document.querySelectorAll(".route-content .st-empty");
     for (var q = 0; q < st.length; q++) st[q].style.setProperty("display", "none", "important");
 
-    /* إخفاء أي بلوك فاضي بعد الجدول جوه نفس الكارت (زرار «طالب جديد» مثلًا) */
-    var cardT = t.closest(".rounded-xl") || t.parentElement;
-    if (cardT) {
-      var kids = cardT.querySelectorAll("div");
-      for (var i = 0; i < kids.length; i++) {
-        var e = kids[i];
-        if (e.querySelector("table") || e.contains(t)) continue;
-        if (!e.querySelector("button,a")) continue;
-        var txt = (e.textContent || "").trim();
-        if (txt.length > 120) continue;
-        if (e.style.display !== "none") e.style.setProperty("display", "none", "important");
-      }
-    }
   }
 
   function build(spec) {
@@ -102,13 +89,44 @@
 
   /* عنوان التاب (h2) جوّه اللوحة النشطة — القديم بيرسمه حتى وهو فاضي */
   function ensureHead(card, spec) {
-    var hs = card.querySelectorAll("h2");
+    function stem(x) { return (x || "").replace(/[\(（][^\)）]*[\)）]/g, "").replace(/[\s\u00a0]+/g, " ").trim(); }
+    var hs = card.querySelectorAll("h2,h3");
+    var want = stem(spec.title);
     for (var i = 0; i < hs.length; i++) {
-      if (shown(hs[i]) && (hs[i].textContent || "").trim().length) return;
+      if (!shown(hs[i])) continue;
+      var got = stem(hs[i].textContent);
+      if (!got) continue;
+      if (got === want || got.indexOf(want) === 0 || want.indexOf(got) === 0) return;
     }
     var h = ce("h2", null, spec.title); h.id = "nur-acad-h";
     h.setAttribute("data-keep-latin", "1");
     card.insertBefore(h, card.firstChild);
+  }
+
+  /* على /academies التطبيق بيرسم اللوحات والجداول بنفسه — منضيفش حاجة،
+     بس نلفّ الجدول النشط في سكرول عشان كل الأعمدة تتشاف على الموبايل. */
+  function isAcademies() {
+    return (location.hash || "").indexOf("#/academies") === 0;
+  }
+  function scrollWrap(t) {
+    var par = t.parentElement;
+    if (!par) return;
+    if (par.getAttribute && par.getAttribute("data-nur-scroll") === "1") return;
+    var w = ce("div");
+    w.setAttribute("data-nur-scroll", "1");
+    w.style.cssText = "width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch";
+    par.insertBefore(w, t);
+    w.appendChild(t);
+  }
+  function academiesRun() {
+    var cur0 = document.querySelector("#nur-acad-wrap");
+    if (cur0 && cur0.parentNode) cur0.parentNode.removeChild(cur0);
+    var ts = [].slice.call(document.querySelectorAll(".route-content table")).filter(shown);
+    for (var i = 0; i < ts.length; i++) {
+      scrollWrap(ts[i]);
+      var spec = SPEC[selTab()];
+      if (spec && ts[i].querySelectorAll("thead th").length === spec.cols.length) fillEmpty(ts[i], spec);
+    }
   }
 
   function run() {
@@ -116,6 +134,7 @@
     var spec = SPEC[tab];
     if (!spec) return;
     style();
+    if (isAcademies()) { academiesRun(); return; }
     var card = cardFor();
     if (!card) return;
     /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
@@ -123,8 +142,8 @@
     for (var k = 0; k < natives.length; k++) {
       if (!shown(natives[k])) continue;
       if (natives[k].querySelectorAll("thead th").length === spec.cols.length) {
-        var cur0 = document.querySelector("#nur-acad-wrap");
-        if (cur0) cur0.parentNode.removeChild(cur0);
+        var cur0 = document.querySelectorAll("#nur-acad-wrap");
+        for (var q0 = 0; q0 < cur0.length; q0++) if (cur0[q0].parentNode) cur0[q0].parentNode.removeChild(cur0[q0]);
         ensureHead(card, spec);
         fillEmpty(natives[k], spec);
         return;

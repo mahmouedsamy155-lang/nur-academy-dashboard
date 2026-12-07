@@ -1,4 +1,4 @@
-const CACHE = "nur-v539";
+const CACHE = "nur-v541";
 const PAGES = "nur-mushaf-pages-v1";
 const CORE = [
   "./",
@@ -54,6 +54,8 @@ const CORE = [
   "./modules/enhance/quran-page.js",
   "./modules/enhance/attendance.js",
   "./modules/enhance/press-motion.js",
+  "./modules/enhance/hash-tabs.js",
+  "./modules/enhance/panel-clean.js",
 ];
 
 self.addEventListener("install", (event) => {

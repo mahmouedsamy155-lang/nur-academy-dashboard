@@ -56,7 +56,7 @@
   function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
 
   var CSS = [
-    ".nur-tt-on>*:not(#nur-teachers):not(.nur-tabs-sticky){display:none!important}",
+    ".nur-tt-on:has(#nur-teachers)>*:not(#nur-teachers):not(.nur-tabs-sticky){display:none!important}",
     "#nur-teachers{direction:rtl;margin-top:8px}",
     "#nur-teachers .tt-card{background:#fffdf8;border:1px solid #e9e0c9;border-radius:16px;padding:14px 0}",
     "#nur-teachers .tt-search{position:relative;width:100%;margin:0 14px 14px;width:calc(100% - 28px)}",
@@ -351,6 +351,7 @@
   }
 
   var lastOn = false;
+  var offTimer = null;
   function sync() {
     if (writing) return;
     var h = location.hash || "";
@@ -358,7 +359,16 @@
     var cur = activeTab();           /* "" لو الحالة مش مقروءة لحظيًا — منقلبش الواجهة */
     var pn = document.querySelector(".route-content");
     if (!routeOk || !pn) { lastOn = false; if (root || hidden.length) restore(); return; }
-    if (!cur) { if (!lastOn) return; }     /* تمسّك بالحالة الحالية */
+    if (!cur) {
+      /* مش مقروءة لحظيًا: نستنى لحظة، وبعدين نتأكد إن تاب المعلمين فعلاً مختار
+         وإلا نرجّع اللوحات — من غير كده التاب الجديد بيفضل مخفي = صفحة بيضا */
+      if (!lastOn) return;
+      clearTimeout(offTimer);
+      offTimer = setTimeout(function () {
+        if (activeTab() !== "المعلمون") { lastOn = false; restore(); }
+      }, 350);
+      return;
+    }
     else lastOn = (cur === "المعلمون");
     if (!lastOn) { if (root || hidden.length) restore(); return; }
     css();
