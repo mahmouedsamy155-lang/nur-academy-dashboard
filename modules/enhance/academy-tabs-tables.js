@@ -12,7 +12,7 @@
       cols: ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "هاتف الوالد", "اسم الوالدة", "هاتف الوالدة", "الأكاديمية", "المعلم", "الجنسية", "عدد الحصص", "المحفوظ", "تاريخ البداية", "الإجراءات"] },
     "الحصص": { title: "تسجيل الحصص (٠ حصة معروضة)", empty: "لا توجد حصص مسجلة",
       cols: ["التاريخ", "بداية الحصة", "انتهاء الحصة", "الأكاديمية", "الطالب", "الحصة / الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"] },
-    "الاشتراكات": { title: "اشتراكات الطلاب", empty: "لا توجد بيانات بعد",
+    "الاشتراكات": { title: "الاشتراكات", empty: "لا توجد بيانات بعد",
       cols: ["الطالب", "الأكاديمية", "المبلغ", "الحالة", "تاريخ الدفع", "وسيلة الدفع", "الإجراءات"] }
   };
 
@@ -36,12 +36,23 @@
     var t = document.querySelector('.route-content [role=tab][aria-selected="true"]');
     return t ? t.textContent.trim().replace(/\s*\(.*$/, "") : "";
   }
+  /* عنصر مرسوم فعلًا — اللوحات المخفية بعرض 0 أو display:none مش بتتحسب */
+  function shown(e) {
+    if (!e || !e.getBoundingClientRect) return false;
+    var r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    if (e.offsetParent === null && getComputedStyle(e).position !== "fixed") return false;
+    var cs = getComputedStyle(e);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse") return false;
+    return true;
+  }
   function cardFor() {
     var cards = document.querySelectorAll(".route-content .rounded-xl");
     var best = null;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
       if (c.querySelector("[role=tablist]")) continue;
+      if (!shown(c)) continue;
       if ((c.innerText || "").trim().length < 3) continue;
       best = c;
     }
@@ -78,7 +89,7 @@
 
   function build(spec) {
     var wrap = ce("div"); wrap.id = "nur-acad-wrap";
-    var h = ce("div", null, spec.title); h.id = "nur-acad-h";
+    var h = ce("h2", null, spec.title); h.id = "nur-acad-h";
     var t = ce("table"); t.id = "nur-acad-tbl"; t.setAttribute("data-nur-acad", "1");
     var thead = ce("thead"), tr = ce("tr");
     spec.cols.forEach(function (c) { tr.appendChild(ce("th", null, c)); });
@@ -87,6 +98,17 @@
     td.colSpan = spec.cols.length; er.appendChild(td); tb.appendChild(er); t.appendChild(tb);
     wrap.appendChild(h); wrap.appendChild(t);
     return wrap;
+  }
+
+  /* عنوان التاب (h2) جوّه اللوحة النشطة — القديم بيرسمه حتى وهو فاضي */
+  function ensureHead(card, spec) {
+    var hs = card.querySelectorAll("h2");
+    for (var i = 0; i < hs.length; i++) {
+      if (shown(hs[i]) && (hs[i].textContent || "").trim().length) return;
+    }
+    var h = ce("h2", null, spec.title); h.id = "nur-acad-h";
+    h.setAttribute("data-keep-latin", "1");
+    card.insertBefore(h, card.firstChild);
   }
 
   function run() {
@@ -99,13 +121,16 @@
     /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
     var natives = document.querySelectorAll(".route-content table:not(#nur-acad-tbl)");
     for (var k = 0; k < natives.length; k++) {
+      if (!shown(natives[k])) continue;
       if (natives[k].querySelectorAll("thead th").length === spec.cols.length) {
         var cur0 = document.querySelector("#nur-acad-wrap");
         if (cur0) cur0.parentNode.removeChild(cur0);
+        ensureHead(card, spec);
         fillEmpty(natives[k], spec);
         return;
       }
     }
+    ensureHead(card, spec);
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);

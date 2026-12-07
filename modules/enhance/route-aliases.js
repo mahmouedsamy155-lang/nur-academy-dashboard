@@ -29,7 +29,21 @@
     return DIRECT.hasOwnProperty(slug) ? DIRECT[slug] : null;
   }
 
+  /* التاب في الهاش (#/noor/الطلاب): نشيله قبل الموجّه ونحفظه، وhash-tabs بيفتحه بعد الرسم. */
+  var TABROUTES = { noor: 1, academies: 1, salaries: 1, calendar: 1 };
+  function tabNow() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var i = h.indexOf("/");
+    if (i < 0) return false;
+    var r = h.slice(0, i), rest = h.slice(i + 1);
+    if (!TABROUTES.hasOwnProperty(r) || !rest) return false;
+    try { sessionStorage.setItem("nur-tab-" + r, rest); } catch (e) { /* محجوب */ }
+    location.replace("#/" + r);
+    return true;
+  }
+
   function fix() {
+    if (tabNow()) return;
     var d = directNow();
     if (d) { location.replace("#/" + d); return; }
     var target = slugNow();
