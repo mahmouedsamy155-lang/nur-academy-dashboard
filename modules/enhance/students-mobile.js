@@ -31,6 +31,8 @@
 
   function run() {
     css();
+    /* parity-tables.js بيفرض جداول حقيقية زي القديم — نمط الكارت بيتوقف لو الموديول ده موجود */
+    if (window.__nurParityTables) return;
     var tables = document.querySelectorAll(".route-content table");
     for (var i = 0; i < tables.length; i++) {
       var t = tables[i];
