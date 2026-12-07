@@ -110,7 +110,6 @@
       if (t === "البيانات العامة" || t === "البيانات العامة للطلاب") general = h;
       if (t === "السجل الزمني") logHead = h;
     });
-    if (general && general.textContent.trim() !== "البيانات العامة للطلاب") general.textContent = "البيانات العامة للطلاب";
 
     if (document.querySelector(".nur-hs")) { host = document.querySelector(".nur-hs"); return; }
     var anchor = null;
@@ -129,7 +128,6 @@
   function renameOnly() {
     var hs = document.querySelectorAll("h1,h2,h3,h4");
     for (var i = 0; i < hs.length; i++) {
-      if ((hs[i].textContent || "").trim() === "البيانات العامة") { hs[i].textContent = "البيانات العامة للطلاب"; return; }
     }
   }
 
