@@ -31,7 +31,6 @@
     }
     if (h.indexOf("#/noor") === 0) {
       if (tab === "الطلاب") return { key: "noor-students", add: "طالب جديد" };
-      if (tab === "الاشتراكات") return { key: "noor-subs", add: "" };
       if (tab === "المعلمون") return { key: "noor-teachers", add: "" };
       return null;
     }
