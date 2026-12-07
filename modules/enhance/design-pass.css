@@ -80,8 +80,8 @@ html.glass body{background-image:
 /* buttons and tabs */
 button.bg-primary,a.bg-primary,[data-gold]{background-image:none;background-color:var(--primary);color:var(--primary-foreground);border-radius:.9rem}
 [role=tab][aria-selected=true]{
-  color:#3f3210;border:1px solid #e3c15899;background-image:none;background-color:var(--gold-soft);
-  box-shadow:inset 0 1px rgba(255,255,255,.6),0 2px 8px -6px rgba(176,142,52,.5);border-radius:999px;
+  color:#fffdf7;border:1px solid #c9a227;background-image:linear-gradient(135deg,#dcb84e,#c9a227);background-color:#d3ab41;
+  box-shadow:0 2px 8px -5px rgba(176,142,52,.7);border-radius:999px;font-weight:700;
 }
 [role=tab]{border-radius:999px}
 .gold-surface{background-image:linear-gradient(135deg,#dcb84e,#c9a227)}
