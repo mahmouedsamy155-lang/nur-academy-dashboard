@@ -141,7 +141,29 @@
     document.body.appendChild(wrap);
     el.wrap = wrap;
 
-    setInterval(function () { el.fab.classList.toggle("on", onCertPage()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && el.fab.parentElement!==host) host.prepend(el.fab); }, 900);
+    function hideEmptyTemplates() {
+      var els = document.querySelectorAll("div,span,p,h1,h2,h3,h4");
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e.children.length) continue;
+        var t = (e.textContent || "").trim();
+        if (!/^قوالب فارغة \(0\)$/.test(t)) continue;
+        var node = e;
+        for (var k = 0; k < 5 && node.parentElement; k++) {
+          node = node.parentElement;
+          if (String(node.className || "").indexOf("rounded-xl") > -1) { node.style.display = "none"; break; }
+        }
+      }
+      var notes = document.querySelectorAll("div,span,p");
+      for (var j = 0; j < notes.length; j++) {
+        var n = notes[j];
+        if (n.children.length) continue;
+        if ((n.textContent || "").trim() !== "لا توجد قوالب محفوظة") continue;
+        n.style.display = "none";
+      }
+    }
+
+    setInterval(function () { el.fab.classList.toggle("on", onCertPage()); var host=document.querySelector("main"); if(host && el.fab.classList.contains("on") && el.fab.parentElement!==host) host.prepend(el.fab); try { if (onCertPage()) hideEmptyTemplates(); } catch (e) {} }, 900);
 
     window.addEventListener("hashchange", function () { if (el.wrap) el.wrap.classList.remove("on"); });
 

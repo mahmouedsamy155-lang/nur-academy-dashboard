@@ -2144,6 +2144,29 @@
       });
     };
 
+    /* v391: كارت «قوالب فارغة (0)» بيتشال بالكامل لما مفيش قوالب — بلوك فاضي باين إنه مكسور */
+    function hideEmptyTplNote() {
+      var els = document.querySelectorAll("div,span,p,h1,h2,h3,h4");
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e.children.length) continue;
+        var t = (e.textContent || "").trim();
+        if (!/^قوالب فارغة \(0\)$/.test(t)) continue;
+        var node = e;
+        for (var k = 0; k < 5 && node.parentElement; k++) {
+          node = node.parentElement;
+          if (String(node.className || "").indexOf("rounded-xl") > -1) { node.style.display = "none"; break; }
+        }
+      }
+      var notes = document.querySelectorAll("div,span,p");
+      for (var j = 0; j < notes.length; j++) {
+        var n = notes[j];
+        if (n.children.length) continue;
+        if ((n.textContent || "").trim() !== "لا توجد قوالب محفوظة") continue;
+        n.style.display = "none";
+      }
+    }
+
     function renderSections() {
       sections.innerHTML = "";
       var tpls = certState.templates || [];
@@ -2176,6 +2199,9 @@
       });
       if (!tpls.length) row1.appendChild(ce("span", "bp-cert-note", "اضغط «قالب جديد» لإضافة صورة شهادة فارغة من جهازك."));
       sections.appendChild(row1);
+      /* v391: مفيش قوالب محفوظة = مفيش بلوك فاضي باين إنه مكسور (الأب: اخفيه لما يبقى صفر) */
+      if (!tpls.length) { h1.style.display = "none"; row1.style.display = "none"; }
+      hideEmptyTplNote();
 
       var hist = certState.history || [];
       if (hist.length) {
