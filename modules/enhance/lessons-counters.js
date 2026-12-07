@@ -6,6 +6,7 @@
 
   var CSS = [
     ".nur-cnt3{display:grid!important;grid-template-columns:repeat(3,max-content)!important;justify-content:start!important;align-items:center!important;gap:6px!important;row-gap:6px!important}",
+    ".nur-cnt3>span{font-size:10px!important;line-height:15px!important;height:17px!important;min-height:17px!important;max-height:17px!important;padding:1px 8px!important}",
     ".nur-cnt3>span:nth-child(4){grid-column:1/-1!important;justify-self:start!important}"
   ].join("\n");
 

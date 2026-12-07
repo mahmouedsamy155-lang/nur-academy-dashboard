@@ -54,11 +54,11 @@
     // مكان الزرار تحت شريط التابات + مساحة فوق المحتوى عشان العنوان ميتغطاش
     var rc = document.querySelector(".route-content");
     var strip = rc && rc.querySelector(".nur-tabs-sticky");
-    if (strip && btn.classList.contains("on")) {
-      var top = Math.round(strip.getBoundingClientRect().bottom + 8);
-      btn.style.setProperty("top", top + "px", "important");
-      var sib = strip.nextElementSibling;
-      if (sib) sib.style.setProperty("margin-top", "62px", "important");
+    if (btn.classList.contains("on")) {
+      /* الزرار تحت على اليمين — مش فوق العنوان */
+      btn.style.setProperty("top", "auto", "important");
+      btn.style.setProperty("bottom", "82px", "important");
+      btn.style.setProperty("right", "12px", "important");
     }
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
     var all = document.querySelectorAll(".route-content *");
