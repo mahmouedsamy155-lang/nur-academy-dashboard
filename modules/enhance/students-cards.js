@@ -87,7 +87,7 @@
     if (lessons) parts.push("عدد الحصص " + lessons);
     if (mem) parts.push("المحفوظ: " + mem);
     if (phone) parts.push("رقم هاتف الطالب " + phone);
-    det.textContent = parts.join("·");
+    det.textContent = parts.join(" \u00b7 ");
     card.appendChild(det);
 
     var meta = document.createElement("div");
