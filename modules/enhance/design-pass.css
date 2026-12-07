@@ -141,75 +141,11 @@ html{scroll-padding-top:88px}
 [role=tablist]:has(>button:nth-child(5))::-webkit-scrollbar{display:none}
 [role=tablist]:has(>button:nth-child(5))>button{flex:0 0 auto;white-space:nowrap!important;padding:4px .85rem!important;min-height:28px!important;height:auto!important;align-self:center}
 div:has(>[role=tablist]>button:nth-child(5)){position:sticky;top:var(--nur-hdr-h,65px);z-index:20;background:var(--background,#faf7ef);padding:4px 0;box-shadow:0 1px 0 0 var(--background,#faf7ef)}
-.rpx-fab{margin:12px 0 0!important}
-.truncate,[class*="text-ellipsis"]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
-
-@media (max-width:639px){
-table.nur-acad thead{display:none}
-table.nur-acad tbody{display:flex;flex-direction:column;gap:10px}
-table.nur-acad tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border:1px solid var(--border);border-radius:1.2rem;padding:12px;background:var(--card)}
-table.nur-acad td{display:block;padding:0!important;font-size:12px}
-table.nur-acad td[data-l]::before{content:attr(data-l) ": ";color:var(--muted-foreground);font-size:11px}
-table.nur-acad td:first-child{width:100%;font-size:15px;margin-bottom:2px}
-table.nur-acad td:last-child{margin-inline-start:auto}
-}
-
-/* v167 */
-header.sticky{background:var(--background)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:40!important}
-div.fixed[class*="z-[100]"]{inset-inline:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px);width:max-content;bottom:calc(96px + env(safe-area-inset-bottom))!important}
-table.nur-scards.nur-strip tbody{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12%);mask-image:linear-gradient(to right,transparent 0,#000 12%);padding-inline-end:14%!important}
-table.nur-scards.nur-strip tr{flex:0 0 82%!important;min-width:82%}
-:root{--font-sans:"Thmanyah Sans","Tajawal","Cairo",system-ui,sans-serif}
-
-table td{vertical-align:middle}
-@media (max-width:639px){table:not(.nur-scards):not(.nur-acad) td,table:not(.nur-scards):not(.nur-acad) th{padding:.55rem .7rem!important}}
-div.overflow-x-auto:has(>table){-webkit-mask-image:linear-gradient(to left,#000 86%,transparent 100%);mask-image:linear-gradient(to left,#000 86%,transparent 100%)}
-@font-face{font-family:"NurZero";src:url("https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC5xLhLFw4Q.woff2") format("woff2");unicode-range:U+0660;size-adjust:100%;font-display:swap}
-
-div.fixed[class*="w-[420px]"]{inset-inline:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)}
-html body div.fixed[class*="start-1/2"]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 32px)!important;align-items:center!important}
-html body div.fixed[class*="start-1/2"],div.fixed[class*="z-[100]"]{translate:none!important}
-@media (max-width:639px){
- table.nur-sal-table th,table.nur-sal-table td{padding:.45rem .5rem!important;font-size:11px}
- table.nur-sal-table th:nth-child(3),table.nur-sal-table td:nth-child(3),
- table.nur-sal-table th:nth-child(4),table.nur-sal-table td:nth-child(4),
- table.nur-sal-table th:nth-child(6),table.nur-sal-table td:nth-child(6),
- table.nur-sal-table th:nth-child(7),table.nur-sal-table td:nth-child(7){display:none}
- table.nur-sal-table th,table.nur-sal-table td{white-space:normal!important;max-width:78px;overflow-wrap:break-word}
- table.nur-sal-table th:nth-child(1),table.nur-sal-table td:nth-child(1){display:none}
-}
-@media (max-width:640px){.bp-head{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}}
-body.nur-modal .command-dock-action,body.nur-modal div.fixed.bottom-24.start-4{display:none!important}
-
-/* جدول المستحقات على الموبايل: يتسع للشاشة، عمود الإجراءات ظاهر */
-@media (max-width:639px){
- table.nur-sal-table{table-layout:fixed!important;width:100%!important;min-width:0!important;font-size:11.5px!important}
- table.nur-sal-table th,table.nur-sal-table td{padding:.3rem .25rem!important;max-width:none!important}
- table.nur-sal-table th:nth-child(2),table.nur-sal-table td:nth-child(2){width:31%}
- table.nur-sal-table th:nth-child(5),table.nur-sal-table td:nth-child(5){width:20%}
- table.nur-sal-table th:nth-child(8),table.nur-sal-table td:nth-child(8){width:15%}
- table.nur-sal-table th:nth-child(9),table.nur-sal-table td:nth-child(9){width:34%}
- table.nur-sal-table td:nth-child(9){overflow:visible!important}
- table.nur-sal-table td:nth-child(9) *{position:static!important}
- table.nur-sal-table td:nth-child(9)>*{display:inline-block!important;margin:0 0 3px!important;vertical-align:middle;max-width:100%}
- table.nur-sal-table td:nth-child(9){padding:.2rem .15rem!important;overflow:hidden}
- table.nur-sal-table td:nth-child(9) button{width:100%!important;max-width:100%!important;min-width:0!important;padding:.25rem .1rem!important;font-size:10.5px!important;white-space:normal!important;line-height:1.25!important;height:auto!important;display:inline-block!important;overflow-wrap:normal!important;word-break:keep-all!important}
-}
-
-/* نافذة منبثقة: الفوتر يفضل ثابت تحت والنموذج بيسكرول جواه (بند ٢٠) */
-[role="dialog"] div.flex.justify-end{position:sticky;bottom:0;z-index:5;background:#fffdf7;padding:.6rem .2rem .55rem;border-top:1px solid #eee3ca;margin-top:.35rem;box-shadow:0 -8px 12px -10px rgba(0,0,0,.25)}
-@media (prefers-color-scheme:dark){[role="dialog"] div.flex.justify-end:last-child{background:#1c1a16}}
-
-/* the scrollport must end exactly where the sticky footer begins: no strip of scrollable content below it */
-[role="dialog"]{padding-bottom:0 !important}
-[role="dialog"] div.flex.justify-end{position:sticky;bottom:0;z-index:6;margin-bottom:0;border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
-/* الأزرار العائمة متغطيش المحتوى: مساحة محفوظة تحت آخر كارت */
-main.app-main{padding-bottom:calc(11rem + env(safe-area-inset-bottom,0px))!important}
-
-/* الإعدادات: كان عمودين 176px+176px جوّه 358px فالكلام بيتزنق — عمود واحد على الموبايل */
-@media(max-width:640px){
-  .nur-filters{grid-template-columns:1fr!important}
-}
+/* v392: أي شريط تابات مدفون جوّه المحتوى (التقارير، نظام الأكاديمية) بيتلزق تحت الرأس زيه زي الباقي */
+div.nur-tabs-sticky{position:sticky;top:var(--nur-hdr-h,65px);z-index:20;background:var(--background,#faf7ef);padding:4px 0;box-shadow:0 1px 0 0 var(--background,#faf7ef)}
+/* v392: مفاتيح الإعدادات — التراك كان 44×44 (بيتمدّد من الأب) فبقى مربع؛ نخليه 24 والمقبض في النص. المكان والسلوك زي ما هما */
+[role=switch],button[class*="h-6"][class*="w-11"]{height:24px!important;min-height:24px!important;max-height:24px!important;flex:0 0 auto!important;align-self:center!important;border-radius:999px!important;box-sizing:border-box!important}
+[role=switch]>*,button[class*="h-6"][class*="w-11"]>*{top:2px!important}
 
 /* v387: الرأس يفضل صف واحد زي القديم — الأيقونات جنب العنوان مش تحته وفوق شريط التابات */
 header.no-print{height:auto!important;min-height:64px}

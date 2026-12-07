@@ -17,10 +17,14 @@
     var s = document.createElement("style"); s.id = "nur-tabstrip-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
+  function strips() {
+    return Array.prototype.slice.call(document.querySelectorAll(".route-content [role=tablist]")).filter(function (tl) {
+      return tl.scrollWidth > tl.clientWidth + 2;
+    });
+  }
   function strip() {
-    var tl = document.querySelector(".route-content [role=tablist]");
-    if (!tl) return null;
-    return tl.scrollWidth > tl.clientWidth + 2 ? tl : null;
+    var list = strips();
+    return list.length ? list[0] : null;
   }
 
   function edges(tl) {
@@ -51,18 +55,34 @@
     if (h > 0) document.documentElement.style.setProperty("--nur-hdr-h", (h + 1) + "px");
   }
 
+  function markSticky() {
+    var rc = document.querySelector(".route-content");
+    if (!rc) return;
+    var list = document.querySelectorAll(".route-content [role=tablist]");
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i].parentElement;
+      if (!w || w === rc) continue;
+      var depth = 0, n = w;
+      while (n && n !== rc && depth < 12) { depth++; n = n.parentElement; }
+      if (depth >= 3) w.classList.add("nur-tabs-sticky");
+    }
+  }
+
   function run() {
     css();
     headerH();
-    var tl = strip();
-    if (!tl) return;
-    edges(tl);
-    if (!tl.__nurScrollBound) {
-      tl.__nurScrollBound = true;
-      tl.addEventListener("scroll", function () { edges(tl); }, { passive: true });
-      tl.addEventListener("click", function () { setTimeout(function () { center(tl, true); }, 60); }, true);
+    try { markSticky(); } catch (e) { }
+    var list = strips();
+    for (var i = 0; i < list.length; i++) {
+      var tl = list[i];
+      edges(tl);
+      if (!tl.__nurScrollBound) {
+        tl.__nurScrollBound = true;
+        tl.addEventListener("scroll", function () { edges(tl); }, { passive: true });
+        tl.addEventListener("click", function () { setTimeout(function () { center(tl, true); }, 60); }, true);
+      }
+      center(tl);
     }
-    center(tl);
   }
 
   var t = null;
