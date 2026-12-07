@@ -15,4 +15,22 @@
   ].join("\n");
   function css() { if (document.getElementById("nur-stats-anat")) return; var s = document.createElement("style"); s.id = "nur-stats-anat"; s.textContent = CSS; document.head.appendChild(s); }
   css();
+
+  var ORDER = [
+    ["الطلاب النشطون", 1], ["المعلمون النشطون", 2], ["الأكاديميات النشطة", 3],
+    ["حصص اليوم", 4], ["أقرب حصة", 5], ["الأرباح المتوقعة اليوم", 6],
+    ["أرباح اليوم", 7], ["أرباح الأسبوع", 8], ["أرباح الشهر", 9]
+  ];
+  function order() {
+    var cards = document.querySelectorAll(".home-stats .stat-card");
+    for (var i = 0; i < cards.length; i++) {
+      var lab = cards[i].querySelector(".stat-label");
+      var t = lab ? (lab.textContent || "").trim() : "";
+      for (var j = 0; j < ORDER.length; j++) {
+        if (t === ORDER[j][0]) { cards[i].style.setProperty("order", String(ORDER[j][1]), "important"); break; }
+      }
+    }
+  }
+  function boot() { order(); setInterval(order, 1200); window.addEventListener("hashchange", function () { setTimeout(order, 400); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
