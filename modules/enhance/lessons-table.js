@@ -38,6 +38,13 @@
     });
   }
 
+  function acName(academyId, teacherId) {
+    var n = aName(academyId);
+    if (n) return n;
+    var t = S.teachers.filter(function (x) { return x.id === teacherId; })[0];
+    if (t && t.academy_id) { var n2 = aName(t.academy_id); if (n2) return n2; }
+    return "—";
+  }
   function tName(id) { var t = S.teachers.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
   function aName(id) { var a = (S.academies || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
   function sName(id) { var t = S.students.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
@@ -592,7 +599,7 @@
     var tb = ce("table");
     var thead = ce("thead"), tr = ce("tr");
     // القديم: التاريخ · بداية الحصة · انتهاء الحصة · المعلم · الطالب · الحصة/الباقة · المدة · الحساب · الحضور · القيمة · إجراءات
-    var heads = ["التاريخ", "بداية الحصة", "انتهاء الحصة", "المعلم", "الطالب", "الحصة/الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"];
+    var heads = ["التاريخ", "بداية الحصة", "انتهاء الحصة", "الأكاديمية", "الطالب", "الحصة / الباقة", "المدة", "الحساب", "الحضور", "القيمة", "إجراءات"];
     heads.forEach(function (h) {
       tr.appendChild(ce("th", null, h));
     });
@@ -608,7 +615,7 @@
         var endT = endTime(l.start_time, l.duration_min);
         r.appendChild(ce("td", null, fmtTime(l.start_time)));
         r.appendChild(ce("td", null, fmtTime(endT)));
-        r.appendChild(ce("td", null, tName(l.teacher_id)));
+        r.appendChild(ce("td", null, acName(l.academy_id, l.teacher_id)));
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
         r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
