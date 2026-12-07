@@ -6,9 +6,9 @@
   window.__nurTabStrip = true;
 
   var CSS = [
-    ".route-content [role=tablist]{position:relative;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}",
-    ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 100%)}",
-    ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 14px),transparent 100%)}",
+    ".route-content [role=tablist]{position:relative;-webkit-mask-image:none;mask-image:none}",
+    ".route-content [role=tablist].nur-at-start{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 24px,#000 100%);mask-image:linear-gradient(to left,transparent 0,#000 24px,#000 100%)}",
+    ".route-content [role=tablist].nur-at-end{-webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 24px),transparent 100%)}",
     ".route-content [role=tablist].nur-at-start.nur-at-end{-webkit-mask-image:none;mask-image:none}"
   ].join("\n");
 
@@ -44,8 +44,16 @@
     edges(tl);
   }
 
+  function headerH() {
+    var hd = document.querySelector("header");
+    if (!hd) return;
+    var h = Math.round(hd.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--nur-hdr-h", (h + 1) + "px");
+  }
+
   function run() {
     css();
+    headerH();
     var tl = strip();
     if (!tl) return;
     edges(tl);
@@ -64,6 +72,7 @@
     run();
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
   }
+  window.addEventListener("resize", function () { headerH(); sched(); }, { passive: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

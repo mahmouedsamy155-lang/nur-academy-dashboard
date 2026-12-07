@@ -139,8 +139,8 @@ html{scroll-padding-top:88px}
 [role=tablist]>button{white-space:normal!important;padding:.45rem .2rem!important;font-size:.78rem!important;line-height:1.25;text-align:center;min-width:0}
 [role=tablist]:has(>button:nth-child(5)){display:flex!important;flex-wrap:nowrap;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px}
 [role=tablist]:has(>button:nth-child(5))::-webkit-scrollbar{display:none}
-[role=tablist]:has(>button:nth-child(5))>button{flex:0 0 auto;white-space:nowrap!important;padding:.5rem .85rem!important}
-div:has(>[role=tablist]>button:nth-child(5)){position:sticky;top:65px;z-index:20;background:var(--background,#faf7ef);padding:4px 0}
+[role=tablist]:has(>button:nth-child(5))>button{flex:0 0 auto;white-space:nowrap!important;padding:4px .85rem!important;min-height:28px!important;height:auto!important;align-self:center}
+div:has(>[role=tablist]>button:nth-child(5)){position:sticky;top:var(--nur-hdr-h,65px);z-index:20;background:var(--background,#faf7ef);padding:4px 0;box-shadow:0 1px 0 0 var(--background,#faf7ef)}
 .rpx-fab{margin:12px 0 0!important}
 .truncate,[class*="text-ellipsis"]{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 
@@ -210,3 +210,9 @@ main.app-main{padding-bottom:calc(11rem + env(safe-area-inset-bottom,0px))!impor
 @media(max-width:640px){
   .nur-filters{grid-template-columns:1fr!important}
 }
+
+/* v387: الرأس يفضل صف واحد زي القديم — الأيقونات جنب العنوان مش تحته وفوق شريط التابات */
+header.no-print{height:auto!important;min-height:64px}
+header.no-print .topbar-content{flex-wrap:nowrap!important;height:64px!important;min-height:0!important;padding-block:0!important;row-gap:0!important}
+header.no-print .topbar-content>h1{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0}
+header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
