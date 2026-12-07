@@ -14,7 +14,7 @@
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
       ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
-      ".nur-mask>*{scroll-snap-align:center}",
+      ".nur-mask>*{scroll-snap-align:center;font-size:11.5px!important;padding-inline:10px!important}",
       ".nur-mask::-webkit-scrollbar{display:none}"
     ].join("");
     document.head.appendChild(st);

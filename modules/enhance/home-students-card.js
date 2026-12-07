@@ -230,6 +230,12 @@
         break;
       }
     }
+    /* القديم بيسيب الجدول فاضي من غير صف «لا توجد بيانات بعد» لما الهيدر ظاهر */
+    var ers = tbl.querySelectorAll("tbody tr");
+    for (var e2 = 0; e2 < ers.length; e2++) {
+      var tdd = ers[e2].querySelector("td");
+      if (tdd && (tdd.textContent || "").trim().indexOf("لا توجد") === 0) ers[e2].style.setProperty("display", "none", "important");
+    }
     /* عنوان «إدارة الطلاب» الزايد اللي التطبيق بيرسمه فوق كارت السجل الزمني */
     var stray = rc.querySelectorAll("h1,h2,h3,h4");
     for (var z = 0; z < stray.length; z++) {

@@ -32,7 +32,7 @@
     if (h.indexOf("#/noor") === 0) {
       if (tab === "الطلاب") return { key: "noor-students", add: "طالب جديد" };
       if (tab === "المعلمون") return { key: "noor-teachers", add: "" };
-      if (tab === "الاشتراكات") return { key: "noor-subs", add: "" };
+      if (tab === "الاشتراكات") return { key: "noor-subs", add: "", bar: true };
       return null;
     }
     if (h.indexOf("#/academies") === 0) {
@@ -58,7 +58,7 @@
   function makeInput(prev, own) {
     var w = document.createElement("div");
     w.className = "nur-search-wrap";
-    w.style.cssText = own ? "flex:1 1 auto;min-width:0;display:flex;align-items:center" : "display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px";
+    w.style.cssText = own ? "flex:1 1 110px;min-width:0;display:flex;align-items:center" : "display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px";
     var i = document.createElement("input");
     i.type = "search";
     i.className = "nur-search";
@@ -171,7 +171,7 @@
   function run() {
     css();
     var s = screen();
-    var old = document.querySelectorAll(".nur-search-wrap,.nur-new-btn");
+    var old = document.querySelectorAll(".nur-search-wrap,.nur-new-btn,.nur-search-row,.nur-bar-btn");
     for (var i = 0; i < old.length; i++) if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
     if (!s) { lastKey = ""; return; }
     if (!document.querySelector(".route-content")) return;
@@ -220,7 +220,7 @@
       if (!tbl || !tbl.parentNode) return;
       var box = document.createElement("div");
       box.className = "nur-search-row";
-      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap";
+      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:6px 0 2px;flex-wrap:nowrap;width:100%";
       box.appendChild(makeInput(null, true));
       if (s.add) box.appendChild(makeBtn(s.add));
       if (s.bar) {
@@ -233,15 +233,12 @@
         q2.onclick = function () { doShot(true); };
         box.appendChild(q2);
       }
-      /* السطر يتحط فوق الكارت نفسه (تحت العنوان)، مش جوه بلوك «لا توجد بيانات» */
-      var card = tbl.closest("div.rounded-xl") || tbl.closest(".route-content");
-      if (card) {
-        /* فوق الكارت خالص — مش جوه بلوك «لا توجد بيانات» */
+      /* السطر جوه الكارت في سطر العنوان زي القديم */
+      var hd = [].slice.call(document.querySelectorAll(".route-content h1,.route-content h2,.route-content h3,.route-content h4")).filter(function (h) { return h.offsetParent && /الاشتراكات/.test(h.textContent || ""); })[0];
+      if (hd && hd.parentNode) hd.parentNode.insertBefore(box, hd.nextSibling);
+      else {
         var rc2 = document.querySelector(".route-content");
         if (rc2) rc2.insertBefore(box, rc2.firstChild);
-      } else {
-        var host = tbl.closest(".nur-tscroll") || tbl;
-        host.parentNode.insertBefore(box, host);
       }
     }
     /* بعض الموديولات بتفضّي نص الأزرار — بنرجّعه */
@@ -249,6 +246,12 @@
     for (var z = 0; z < nb.length; z++) {
       var lab = nb[z].getAttribute("data-label");
       if (lab && !(nb[z].textContent || "").trim()) nb[z].textContent = lab;
+    }
+    /* لو موديول تاني رسم جدول مكرر على نفس الصفحة، نخلي جدول التطبيق هو الظاهر */
+    var nat = [].slice.call(document.querySelectorAll(".route-content table:not(#nur-acad-tbl)")).filter(function (t) { return t.querySelectorAll("thead th").length === 6 && t.offsetParent; });
+    if (nat.length) {
+      var dup = document.getElementById("nur-acad-tbl");
+      if (dup) { var dw = dup.closest("#nur-acad-wrap") || dup; dw.style.setProperty("display", "none", "important"); }
     }
     lastKey = s.key;
   }
