@@ -126,13 +126,25 @@
     var all = document.querySelectorAll("button,a");
     for (var i = 0; i < all.length; i++) {
       var b = all[i];
-      if (b.getAttribute("data-nsf") === "1") continue;
-      if (b.closest(".nsf-ov")) continue;
+      if (b.closest(".nsf-ov") || b.getAttribute("data-nsf") === "1") continue;
       if (!/طالب جديد/.test((b.textContent || "").trim())) continue;
-      var c = b.cloneNode(true);
-      c.setAttribute("data-nsf", "1");
-      c.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
-      if (b.parentNode) b.parentNode.replaceChild(c, b);
+      var r = b.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      /* الزرار الأصلي بيتصرف لوحده (بيروح راوت) — بنعطّله ونحطّ زرار بتاعنا فوقه بالظبط */
+      b.style.setProperty("pointer-events", "none", "important");
+      var par = b.parentNode;
+      var cs = getComputedStyle(par);
+      if (cs.position === "static") par.style.position = "relative";
+      var ov = document.createElement("button");
+      ov.type = "button";
+      ov.setAttribute("data-nsf", "1");
+      ov.setAttribute("aria-label", "طالب جديد");
+      ov.style.cssText = "position:absolute;z-index:40;background:transparent;border:0;padding:0;cursor:pointer;" +
+        "left:" + (r.left - par.getBoundingClientRect().left) + "px;" +
+        "top:" + (r.top - par.getBoundingClientRect().top) + "px;" +
+        "width:" + r.width + "px;height:" + r.height + "px;";
+      ov.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
+      par.appendChild(ov);
     }
   }
   function boot2() { rebind(); setInterval(rebind, 1200); }
