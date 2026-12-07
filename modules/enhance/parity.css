@@ -205,3 +205,8 @@ div:has(>button[role=tab])>button[role=tab][data-state=active],div:has(>button[r
 /* طقم الأيقونات: أحجام القديم — تايلز 16px، شريط سفلي 20px */
 .tool-card .tool-icon svg{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important}
 nav a svg{width:20px;height:20px}
+
+/* لابل التاب النشط في الناف: أبيض واضح على الپيل الدهبي */
+.app-bottom-nav a[aria-current] span, .app-bottom-nav a.active span, .app-bottom-nav a.gold-surface span{
+  color:#fff!important; opacity:1!important; font-weight:700!important;
+}
