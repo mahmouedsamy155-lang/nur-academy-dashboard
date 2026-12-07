@@ -13,7 +13,8 @@
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
-      "[role='tablist']{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);scroll-behavior:smooth}",
+      "[role='tablist']{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
+      "[role='tablist']>*{scroll-snap-align:center}",
       "[role='tablist']::-webkit-scrollbar{display:none}"
     ].join("");
     document.head.appendChild(st);

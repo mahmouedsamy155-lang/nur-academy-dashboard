@@ -54,17 +54,18 @@
     }
   }
 
-  function makeInput(prev) {
+  function makeInput(prev, own) {
     var w = document.createElement("div");
     w.className = "nur-search-wrap";
-    w.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px";
+    w.style.cssText = own ? "flex:1 1 auto;min-width:0;display:flex;align-items:center" : "display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px";
     var i = document.createElement("input");
     i.type = "search";
     i.className = "nur-search";
     i.placeholder = "بحث...";
-    i.style.cssText = "height:34px;width:170px;border:1px solid #e6dcc4;border-radius:10px;background:#fff;font-family:inherit;font-size:12.5px;padding:0 10px;color:#3d3527";
+    i.style.cssText = "height:38px;width:100%;border:1px solid #e6dcc4;border-radius:10px;background:#fff;font-family:inherit;font-size:12.5px;padding:0 10px;color:#3d3527";
     i.addEventListener("input", function () { filterRows((i.value || "").trim()); });
     w.appendChild(i);
+    if (own) return w;
     if (prev && prev.parentNode) prev.parentNode.insertBefore(w, prev);
     else {
       var rc = document.querySelector(".route-content");
@@ -79,7 +80,7 @@
     b.className = "nur-new-btn";
     b.setAttribute("data-label", text);
     b.textContent = text;
-    b.style.cssText = "height:34px;padding:0 14px;border-radius:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-inline-start:8px";
+    b.style.cssText = "height:38px;white-space:nowrap;padding:0 14px;border-radius:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-inline-start:8px";
     b.onclick = function () {
       var rc = document.querySelector(".route-content");
       if (!rc) return;
@@ -108,8 +109,29 @@
       if (shown(btns[k]) && (t === "لقطة شاشة" || t === "مشاركة اللقطة" || t === "فلتر")) { anchor = btns[k]; break; }
     }
     if (anchor) {
-      if (s.add) anchor.parentNode.insertBefore(makeBtn(s.add), anchor);
-      makeInput(anchor);
+      /* سطرنا لوحده فوق صف أدوات التطبيق: البحث ياخد العرض والأزرار جنبه */
+      var host = anchor.parentNode;
+      while (host && host !== document.querySelector(".route-content")) {
+        var pv = host.parentNode;
+        if (!pv || pv === document.querySelector(".route-content")) break;
+        var cs = getComputedStyle(pv);
+        if (cs.display.indexOf("flex") === -1 || cs.flexDirection.indexOf("row") === -1) break;
+        host = pv;
+      }
+      var row = document.createElement("div");
+      row.className = "nur-search-row";
+      row.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;width:100%";
+      row.appendChild(makeInput(null, true));
+      if (s.add) {
+        /* لو التطبيق عنده زرار الإضافة بنفسه، مانكررش زرار تاني */
+        var own = false, ab = document.querySelectorAll(".route-content button");
+        for (var z2 = 0; z2 < ab.length; z2++) {
+          var t2 = (ab[z2].textContent || "").trim();
+          if (shown(ab[z2]) && t2 && t2.indexOf(s.add) > -1) { own = true; break; }
+        }
+        if (!own) row.appendChild(makeBtn(s.add));
+      }
+      if (host && host.parentNode) host.parentNode.insertBefore(row, host);
     } else {
       var tbl = document.querySelector(".route-content table");
       var box = document.createElement("div");
