@@ -196,6 +196,14 @@
   }
 
   function run() {
+    /* الموديول ده لتابات /noor و/academies بس — كان بينط على الرئيسية
+       (فيها تاب «الطلاب») ويسمّي كروتها «إدارة الطلاب» ويحط جدول زيادة */
+    var hh = location.hash || "";
+    if (hh.indexOf("#/noor") !== 0 && hh.indexOf("#/academies") !== 0) {
+      var stale = document.querySelectorAll("#nur-acad-wrap");
+      for (var si = 0; si < stale.length; si++) if (stale[si].parentNode) stale[si].parentNode.removeChild(stale[si]);
+      return;
+    }
     var tab = selTab();
     var spec = SPEC[tab];
     if (!spec) return;
