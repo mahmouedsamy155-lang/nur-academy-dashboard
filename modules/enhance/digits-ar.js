@@ -28,22 +28,20 @@
 
   /* صفحات المصحف بتفضل أرقامها عربي زي ما هي: بنحوّل فيها اللاتيني لعربي (نفس السلوك القديم). */
   function arabize(s) {
-    /* الاختصارات اللاتينية اللي فيها رقم (MP3, MP4) تفضل لاتيني */
     var keep = [];
-    /* أرقام التليفون (٧ أرقام أو أكتر، وأي رقم فيه + أو مسافات/شرطات) تفضل لاتيني */
-    var masked0 = String(s).replace(/\+?[0-9][0-9\s\-]{5,}[0-9]/g, function (t) {
-      if ((t.match(/[0-9]/g) || []).length < 7) return t;
-      keep.push(t);
-      return "\u0001" + (keep.length - 1) + "\u0001";
-    });
-    var masked = masked0.replace(/[A-Za-z]+[0-9]+/g, function (t) {
-      keep.push(t);
-      return "\u0001" + (keep.length - 1) + "\u0001";
-    });
+    function stash(t) { keep.push(t); return "\u0001" + String.fromCharCode(0xE000 + keep.length - 1) + "\u0001"; }
+    /* التليفونات وأكواد زي MP3/MP4 تفضل لاتيني */
+    var masked = String(s)
+      .replace(/\+?[0-9][0-9\s\-]{5,}[0-9]/g, function (t) {
+        return (t.match(/[0-9]/g) || []).length >= 7 ? stash(t) : t;
+      })
+      .replace(/[A-Za-z]+[0-9]+/g, stash);
     var out = masked.replace(/[0-9]+(?:[.,٫:][0-9]+)?/g, function (t) {
       return t.replace(/[0-9]/g, function (c) { return AR[+c]; });
     });
-    return out.replace(/\u0001(\d+)\u0001/g, function (_, i) { return keep[+i]; });
+    return out.replace(/\u0001([\uE000-\uF8FF])\u0001/g, function (_, ch) {
+      return keep[ch.charCodeAt(0) - 0xE000];
+    });
   }
 
   window.__nurAr = function (s) { return arabize(String(s)).replace(/%/g, "٪"); };
