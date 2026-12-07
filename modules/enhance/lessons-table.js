@@ -137,6 +137,7 @@
     "#nur-lessons .lt-chips button{flex:0 0 auto;height:28px;padding:0 10px;border-radius:12.4px;font-size:12px;font-weight:600;background:transparent;border:0;color:#6b6252;font-family:inherit;cursor:pointer;white-space:nowrap}",
     "#nur-lessons .lt-chips button.on{background:#fff;color:#2f2a1e;box-shadow:0 1px 2px rgba(0,0,0,.06)}",
     "@media(min-width:900px){#nur-lessons .lt-fsel{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+    "@media(min-width:1100px){#nur-lessons .lt-filters{flex-wrap:nowrap}#nur-lessons .lt-fsel{display:flex;width:auto;flex:1 1 auto;min-width:0;gap:6px;flex-wrap:nowrap;overflow-x:auto}#nur-lessons .lt-chips{width:auto;flex:0 0 auto}}",
     "#nur-lessons .lt-fsel select{width:100%;min-width:0;height:36px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;font-family:inherit;font-size:11.5px;color:#2b2419;padding:0 6px}",
     "#nur-lessons .lt-card table th:nth-child(9),#nur-lessons .lt-card table td:nth-child(9){position:static;z-index:auto;background:#fffdf8;min-width:126px;white-space:nowrap}",
     "#nur-lessons .lt-card table th:nth-child(5),#nur-lessons .lt-card table td:nth-child(5){position:static;z-index:auto;background:#fffdf8;min-width:112px;white-space:nowrap}",
