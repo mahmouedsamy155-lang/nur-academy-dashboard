@@ -22,7 +22,9 @@
   }
 
   function directNow() {
-    var h = (location.hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");
+    var raw = location.hash || "";
+    if (raw.indexOf("?") >= 0) return null;   /* #/noor?t=... = شاشة تاب معيّن، مش الرئيسية */
+    var h = raw.replace(/^#\/?/, "").replace(/\/+$/, "");
     var slug = h.split("?")[0].split("/")[0];
     return DIRECT.hasOwnProperty(slug) ? DIRECT[slug] : null;
   }
