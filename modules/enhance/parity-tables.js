@@ -8,6 +8,8 @@
 
   var CSS = [
     ".route-content .st-scroll,.route-content .lt-scroll,.route-content .ac-scroll,.route-content .tt-scroll{display:block!important;overflow-x:auto!important;max-width:100%!important}",
+    ".route-content table.nur-mtable{display:table!important;table-layout:auto!important;width:100%!important}",
+    ".route-content table.nur-mtable thead{display:table-header-group!important}",
     ".route-content table:not(.nur-scards){display:table!important;width:100%!important;table-layout:auto!important;border-collapse:collapse!important}",
     ".route-content table:not(.nur-scards) thead{display:table-header-group!important}",
     ".route-content table:not(.nur-scards) tbody{display:table-row-group!important}",
@@ -28,7 +30,20 @@
     var s = document.createElement("style"); s.id = "nur-ptables-css"; s.textContent = CSS;
     document.head.appendChild(s);
   }
-  function boot() { css(); }
+  function strip() {
+    var els = document.querySelectorAll(".nur-mtable-on");
+    for (var i = 0; i < els.length; i++) els[i].classList.remove("nur-mtable-on");
+    var ts = document.querySelectorAll("table.nur-mtable");
+    for (var j = 0; j < ts.length; j++) ts[j].classList.remove("nur-mtable");
+  }
+  var tk = null;
+  function schedule() { if (tk) return; tk = setTimeout(function () { tk = null; try { strip(); } catch (e) { } }, 200); }
+  function boot() {
+    css(); strip();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("hashchange", schedule);
+    setInterval(schedule, 1500);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
