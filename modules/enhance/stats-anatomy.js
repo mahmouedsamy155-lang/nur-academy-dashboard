@@ -8,8 +8,8 @@
     ".home-stats .stat-card{height:82px!important;min-height:82px!important;max-height:82px!important;padding:7px 9px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;overflow:hidden!important}",
     ".home-stats .stat-card:not(:has(.stat-hint)){height:66px!important;min-height:66px!important;max-height:66px!important}",
     ".home-stats .stat-card .stat-icon{display:none!important}",
-    ".home-stats .stat-card .stat-label{font-size:11px!important;line-height:1.3!important;margin:0!important}",
-    ".home-stats .stat-card .stat-number{font-size:16px!important;line-height:1.15!important;margin:1px 0 0!important;font-weight:700!important}",
+    ".home-stats .stat-card .stat-label{font-size:10.5px!important;line-height:1.3!important;margin:0!important;white-space:nowrap!important;letter-spacing:-0.2px!important}",
+    ".home-stats .stat-card .stat-number{font-size:16px!important;line-height:1.15!important;margin:1px 0 0!important;font-weight:500!important;font-family:Tajawal,Cairo,system-ui,sans-serif!important}",
     ".home-stats .stat-card .stat-hint{font-size:11px!important;line-height:1.25!important;margin:1px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}",
     ".home-stats .stat-card .min-w-0{min-width:0!important;overflow:hidden!important}"
   ].join("\n");
@@ -31,6 +31,15 @@
       }
     }
   }
-  function boot() { order(); setInterval(order, 1200); window.addEventListener("hashchange", function () { setTimeout(order, 400); }); }
+  function strip() {
+    var ic = document.querySelectorAll(".home-stats .stat-card .stat-icon");
+    for (var i = 0; i < ic.length; i++) if (ic[i].parentNode) ic[i].parentNode.removeChild(ic[i]);
+    var h = location.hash || "";
+    if (h === "" || h === "#/" || h === "#/home") {
+      var f = document.querySelector(".nur-fab");
+      if (f) { f.style.setProperty("bottom", "6px", "important"); f.style.setProperty("left", "8px", "important"); f.style.setProperty("width", "48px", "important"); f.style.setProperty("height", "48px", "important"); }
+    }
+  }
+  function boot() { strip(); setInterval(strip, 1200); order(); setInterval(order, 1200); window.addEventListener("hashchange", function () { setTimeout(order, 400); }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
