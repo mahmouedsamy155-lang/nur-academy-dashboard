@@ -119,5 +119,24 @@
     open();
   }
   document.addEventListener("click", hook, true);
-  window.addEventListener("hashchange", function () { });
+
+  /* الزرار الأصلي بيستخدم مستمع React — بنستبدله بنسخة مفكوكة من المستمع
+     عشان ما يودّيش على «نظرة عامة» بعد أول حفظ. */
+  function rebind() {
+    var all = document.querySelectorAll("button,a");
+    for (var i = 0; i < all.length; i++) {
+      var b = all[i];
+      if (b.getAttribute("data-nsf") === "1") continue;
+      if (b.closest(".nsf-ov")) continue;
+      if (!/طالب جديد/.test((b.textContent || "").trim())) continue;
+      var c = b.cloneNode(true);
+      c.setAttribute("data-nsf", "1");
+      c.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
+      if (b.parentNode) b.parentNode.replaceChild(c, b);
+    }
+  }
+  function boot2() { rebind(); setInterval(rebind, 1200); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot2);
+  else boot2();
+  window.addEventListener("hashchange", function () { setTimeout(rebind, 400); });
 })();
