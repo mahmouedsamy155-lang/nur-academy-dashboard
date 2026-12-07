@@ -89,6 +89,26 @@
     del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
   };
 
+
+  function appRowFor(name) {
+    var tables = document.querySelectorAll("table");
+    for (var i = 0; i < tables.length; i++) {
+      if (tables[i].closest(".st-scroll")) continue; /* جدولنا إحنا */
+      var rows = tables[i].querySelectorAll("tbody tr");
+      for (var r = 0; r < rows.length; r++) {
+        var t = (rows[r].textContent || "").replace(/\s+/g, " ").trim();
+        if (name && t.indexOf(String(name).trim()) > -1) return rows[r];
+      }
+    }
+    return null;
+  }
+  function pickDeleteBtn(tr) {
+    var bs = Array.prototype.slice.call(tr.querySelectorAll("button"));
+    return bs.filter(function (b) {
+      return !!b.querySelector(".text-destructive") || /حذف/.test(b.getAttribute("title") || "");
+    })[0] || null;
+  }
+
   function studentCard(s, idx) {
     var card = ce("div", "nsc");
     var av = ce("div", "nsc-av");
@@ -118,7 +138,14 @@
     var ed = ce("button", "nsc-ed"); ed.type = "button"; ed.innerHTML = NICON.ed;
     ed.onclick = function () { if (window.__nurOpenStudentForm) window.__nurOpenStudentForm(s.name); };
     var del = ce("button", "nsc-del"); del.type = "button"; del.innerHTML = NICON.del;
-    del.onclick = function () { if (window.__nurDeleteStudent) window.__nurDeleteStudent(s.id); else stoast("الحذف من شاشة الطلاب الكاملة"); };
+    del.onclick = function () {
+      if (!window.confirm("حذف الطالب «" + (s.name || "") + "»؟")) return;
+      if (window.__nurDeleteStudent) { window.__nurDeleteStudent(s.id); return; }
+      var row = appRowFor(s.name);
+      var b = row ? pickDeleteBtn(row) : null;
+      if (b) { b.click(); return; }
+      stoast("مسار الحذف غير متاح في التطبيق");
+    };
     acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(del);
     card.appendChild(acts);
     return card;
