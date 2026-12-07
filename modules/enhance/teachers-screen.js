@@ -55,6 +55,7 @@
   function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
 
   var CSS = [
+    ".nur-tt-on>*:not(#nur-teachers){display:none!important}",
     "#nur-teachers{direction:rtl;margin-top:8px}",
     "#nur-teachers .tt-card{background:#fffdf8;border:1px solid #e9e0c9;border-radius:16px;padding:14px}",
     "#nur-teachers .tt-search{position:relative;width:100%;margin-bottom:14px}",
@@ -129,6 +130,8 @@
   function restore() {
     hidden.forEach(function (p) { if (p[0]) p[0].style.display = p[1] || ""; });
     hidden = [];
+    var pn0 = document.querySelector(".route-content");
+    if (pn0 && pn0.classList) pn0.classList.remove("nur-tt-on");
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
   }
@@ -335,19 +338,29 @@
     };
   }
 
+  var lastOn = false;
   function sync() {
     if (writing) return;
     var h = location.hash || "";
-    var on = activeTab() === "المعلمون" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
+    var routeOk = h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0;
+    var cur = activeTab();           /* "" لو الحالة مش مقروءة لحظيًا — منقلبش الواجهة */
     var pn = document.querySelector(".route-content");
-    if (!on || !pn) { if (root || hidden.length) restore(); return; }
-    if (root && root.parentNode === pn) return;
-    restore();
+    if (!routeOk || !pn) { lastOn = false; if (root || hidden.length) restore(); return; }
+    if (!cur) { if (!lastOn) return; }     /* تمسّك بالحالة الحالية */
+    else lastOn = (cur === "المعلمون");
+    if (!lastOn) { if (root || hidden.length) restore(); return; }
     css();
+    if (pn.classList) pn.classList.add("nur-tt-on");
+    if (root && root.parentNode === pn) return;
+    if (!root) {
+      hideContent(pn);
+      root = ce("div"); root.id = "nur-teachers";
+      pn.appendChild(root);
+      load().then(render).catch(function () { render(); });
+      return;
+    }
     hideContent(pn);
-    root = ce("div"); root.id = "nur-teachers";
     pn.appendChild(root);
-    load().then(render).catch(function () { render(); });
   }
 
   function boot() {
