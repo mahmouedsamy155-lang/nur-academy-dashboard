@@ -64,7 +64,7 @@
       if (!w || w === rc) continue;
       var depth = 0, n = w;
       while (n && n !== rc && depth < 12) { depth++; n = n.parentElement; }
-      if (depth >= 3) {
+      if (depth >= 3 && !/nur-tabs-sticky/.test(String(w.className||""))) {
         /* الشريط مدفون جوّه كارت قصير فـsticky مش بيمسك: نطلّعه فوق المحتوى زي باقي الشاشات */
         if (w.parentElement !== rc) { try { rc.insertBefore(w, rc.firstChild); } catch (e) { } }
         w.classList.add("nur-tabs-sticky");
@@ -85,12 +85,13 @@
         tl.addEventListener("scroll", function () { edges(tl); }, { passive: true });
         tl.addEventListener("click", function () { setTimeout(function () { center(tl, true); }, 60); }, true);
       }
-      center(tl);
+      try { center(tl); } catch (e) { }
     }
   }
 
   var t = null;
   function sched() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 150); }
+  setInterval(function () { try { run(); } catch (e) { } }, 900);
 
   function boot() {
     run();
