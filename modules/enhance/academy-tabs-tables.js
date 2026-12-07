@@ -150,6 +150,9 @@
   /* عنوان التاب في /noor زي القديم بالحرف (إدارة الطلاب · إدارة المعلمين · …) */
   function retitle(spec) {
     if ((location.hash || "").indexOf("#/academies") === 0) return;
+    /* العنوان ده بتاع تابات /noor بس — الرئيسية عندها «منوعات» وعناوين أقسامها،
+       وكان بينط عليها ويسمّيها «إدارة الطلاب» */
+    if ((location.hash || "").indexOf("#/noor") !== 0) return;
     if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات", "تسجيل الحصص (٠ حصة معروضة)"].indexOf(spec.title) === -1) return;
     var hs = document.querySelectorAll(".route-content h2,.route-content h3");
     for (var i = 0; i < hs.length; i++) {

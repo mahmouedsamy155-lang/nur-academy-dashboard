@@ -107,27 +107,49 @@
     var head = ce("div", "nur-hs-head");
     head.appendChild(ce("h3", "nur-hs-title", "بيانات الطلاب"));
     var acts = ce("div", "nur-hs-acts");
+    /* بحث + لقطة شاشة + مشاركة اللقطة + طالب جديد — كلهم في سطر العنوان زي القديم */
+    var box = ce("label", "nur-hs-search");
+    box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+    var inp = ce("input");
+    inp.type = "search"; inp.placeholder = "بحث..."; inp.setAttribute("aria-label", "بحث");
+    inp.oninput = function () {
+      var q = (inp.value || "").trim();
+      var rows = host.querySelectorAll(".nur-hs-table tbody tr");
+      for (var i = 0; i < rows.length; i++) {
+        var txt = (rows[i].textContent || "");
+        if (!q || txt.indexOf(q) > -1) rows[i].style.removeProperty("display");
+        else rows[i].style.setProperty("display", "none", "important");
+      }
+    };
+    box.appendChild(inp);
+    acts.appendChild(box);
+    function tapApp(label) {
+      var b = [].slice.call(document.querySelectorAll("button")).filter(function (x) { return (x.textContent || "").trim() === label && !x.classList.contains("nur-hs-add"); })[0];
+      if (b) b.click();
+    }
+    var shot = ce("button", "nur-hs-ic2", "لقطة شاشة");
+    shot.type = "button"; shot.onclick = function () { tapApp("لقطة شاشة"); };
+    acts.appendChild(shot);
+    var shr = ce("button", "nur-hs-ic2", "مشاركة اللقطة");
+    shr.type = "button"; shr.onclick = function () { tapApp("مشاركة اللقطة"); };
+    acts.appendChild(shr);
     var add = ce("button", "nur-hs-add", "طالب جديد");
     add.type = "button";
-    add.onclick = function () {
-      var b = [].slice.call(document.querySelectorAll("button")).filter(function (x) { return /طالب جديد/.test(x.textContent) && !x.classList.contains("nur-hs-add"); })[0];
-      if (b) { b.click(); return; }
-      location.hash = "#/academy";
-    };
+    add.onclick = function () { tapApp("طالب جديد"); };
     acts.appendChild(add);
     head.appendChild(acts);
     host.appendChild(head);
 
-    if (!S.students.length) {
-      host.appendChild(ce("div", "nur-hs-empty", "لا توجد بيانات بعد"));
-      return;
-    }
     var wrap = ce("div", "nur-hs-wrap");
     var tbl = ce("table", "nur-hs-table");
     var thead = ce("thead"); var tr = ce("tr");
     COLS.forEach(function (c) { var th = ce("th", null, c); th.style.setProperty("white-space", "nowrap", "important"); tr.appendChild(th); });
     thead.appendChild(tr); tbl.appendChild(thead);
     var tbody = ce("tbody");
+    if (!S.students.length) {
+      var er = ce("tr"), etd = ce("td", "nur-hs-empty", "لا توجد بيانات بعد");
+      etd.colSpan = COLS.length; er.appendChild(etd); tbody.appendChild(er);
+    }
     S.students.forEach(function (s) {
       var r = ce("tr");
       var cells = [s.name || "", s.phone || "", s.guardian_name || "", s.guardian_phone || "", s.mother_name || "", s.mother_phone || "", nm(S.academies, s.academy_id), nm(S.teachers, s.teacher_id), s.nationality || "", s.total_lessons != null ? num(s.total_lessons) : "", s.memorized || "", s.start_date || ""];
@@ -143,9 +165,6 @@
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
     host.appendChild(wrap);
-    var cl = ce("div", "nur-hs-list");
-    S.students.forEach(function (st, i) { cl.appendChild(hsCard(st, i + 1)); });
-    host.appendChild(cl);
   }
 
   function css() {
@@ -153,7 +172,7 @@
     var st = ce("style"); st.id = "nur-hs-css";
     st.textContent = [
       ".nur-hs{background:#fff;border:1px solid #e6dcc4;border-radius:18px;padding:14px;margin:14px 0}",
-      "@media(max-width:639px){.nur-hs{background:transparent!important;border:0!important;padding:0!important}.nur-hs-wrap{display:none!important}.nur-hs-list{display:flex!important;flex-direction:column!important;gap:14px!important;margin:28px 0 8px}",
+      "@media(max-width:639px){.nur-hs{background:transparent!important;border:0!important;padding:0!important}}",
       ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
       ".nsc-av{position:absolute;left:36px;top:-21px;width:47px;height:47px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0}",
       ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;font-style:normal}",
@@ -166,8 +185,13 @@
       ".nsc-acts button{width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;padding:0!important;border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}",
       ".nsc-acts button svg{width:15px!important;height:15px!important;display:block!important;stroke:currentColor!important}",
       ".nsc-acts .nsc-del{color:#d9534f}.nsc-acts .nsc-ed{color:#c9a13c}.nsc-acts .nsc-wa{color:#25a35a}}",
-      ".nur-hs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}",
-      ".nur-hs-title{margin:0;font-size:15px;font-weight:800;color:#3d3527}",
+      ".nur-hs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}",
+      ".nur-hs-search{flex:1 1 120px;min-width:0;display:flex;align-items:center;gap:6px;border:1px solid #e6dcc4;border-radius:10px;background:#fff;padding:0 10px;height:34px}",
+      ".nur-hs-search svg{width:15px;height:15px;color:#8a7f66;flex:none}",
+      ".nur-hs-search input{border:0;outline:0;background:transparent;font-family:inherit;font-size:12.5px;color:#3d3527;width:100%;min-width:0}",
+      ".nur-hs-ic2{height:34px;white-space:nowrap;border-radius:10px;border:1px solid #e2d7bd;background:#fff;color:#7a5c14;font-size:12px;font-weight:600;padding:0 10px;cursor:pointer}",
+      ".nur-hs-title{margin:0;font-size:15px;font-weight:800;color:#3d3527;white-space:nowrap;flex:0 0 auto}",
+      ".nur-hs-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}",
       ".nur-hs-acts{display:flex;gap:6px}",
       ".nur-hs-add{height:32px;min-height:32px;border-radius:10px;border:1px solid #e2d7bd;background:#f7f1e3;color:#7a5c14;font-size:12px;font-weight:700;padding:0 12px;cursor:pointer}",
       ".nur-hs-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}",
@@ -181,30 +205,63 @@
     document.head.appendChild(st);
   }
 
+  /* الرئيسية: التطبيق بيرسم القسم والكارت والجدول ١٣ عمود بنفسه.
+     فمش بنبني كارت تاني — بنسمّي الكارت «بيانات الطلاب» زي القديم،
+     وبنضيف «بحث...» في سطر أدواته. */
   function run() {
-    var hs = [].slice.call(document.querySelectorAll("h1,h2,h3,h4"));
-    var general = null, logHead = null;
-    hs.forEach(function (h) {
-      var t = (h.textContent || "").trim();
-      if (t === "البيانات العامة" || t === "البيانات العامة للطلاب") general = h;
-      if (t === "السجل الزمني") logHead = h;
-    });
-
-    if (document.querySelector(".nur-hs")) { host = document.querySelector(".nur-hs"); return; }
-    var anchor = null;
-    if (general) { anchor = general; for (var i = 0; i < 2; i++) anchor = anchor.parentElement || anchor; }
-    else if (logHead) { anchor = logHead; for (var k = 0; k < 2; k++) anchor = anchor.parentElement || anchor; }
-    if (!anchor || !anchor.parentElement) return;
-    var card = ce("div", "nur-hs");
-    anchor.parentElement.insertBefore(card, anchor.nextSibling);
-    host = card; S.sig = "";
-    var tries = 0;
-    (function attempt() {
-      load().then(function () {
-        if (!S.students.length && tries < 6) { tries++; setTimeout(attempt, 400); return; }
-        render();
-      }).catch(function () { if (tries < 12) { tries++; setTimeout(attempt, 500); } });
-    })();
+    var hash = location.hash || "";
+    if (hash && hash.indexOf("#/home") !== 0 && hash !== "#/" ) return;
+    var rc = document.querySelector(".route-content");
+    if (!rc) return;
+    var tbl = null, ts = rc.querySelectorAll("table");
+    for (var i = 0; i < ts.length; i++) {
+      if (ts[i].querySelectorAll("thead th").length === 13) { tbl = ts[i]; break; }
+    }
+    if (!tbl) return;
+    tbl.setAttribute("data-nur-keep", "1");
+    var card = tbl.closest("div.rounded-xl") || tbl.parentElement.parentElement;
+    if (card) {
+      var hs = card.querySelectorAll("h1,h2,h3,h4");
+      for (var k = 0; k < hs.length; k++) {
+        var tx = (hs[k].textContent || "").trim();
+        if (!tx || hs[k].closest("table")) continue;
+        if (tx.indexOf("البيانات العامة") > -1) continue;
+        if (tx !== "بيانات الطلاب") hs[k].textContent = "بيانات الطلاب";
+        break;
+      }
+    }
+    /* عنوان «إدارة الطلاب» الزايد اللي التطبيق بيرسمه فوق كارت السجل الزمني */
+    var stray = rc.querySelectorAll("h1,h2,h3,h4");
+    for (var z = 0; z < stray.length; z++) {
+      if ((stray[z].textContent || "").trim() === "إدارة الطلاب" && !stray[z].closest("table")) {
+        stray[z].style.setProperty("display", "none", "important");
+      }
+    }
+    if (document.querySelector(".nur-hs-search")) return;
+    var addBtn = null, bs = rc.querySelectorAll("button");
+    for (var j = 0; j < bs.length; j++) {
+      if (/طالب جديد/.test(bs[j].textContent || "") && bs[j].offsetParent) { addBtn = bs[j]; break; }
+    }
+    if (!addBtn || !addBtn.parentNode) return;
+    var bar = addBtn.parentNode;
+    if (bar && !bar.classList.contains("nur-hs-bar")) bar.classList.add("nur-hs-bar");
+    var box = ce("label", "nur-hs-search");
+    box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+    var inp = ce("input");
+    inp.type = "search"; inp.placeholder = "بحث..."; inp.setAttribute("aria-label", "بحث");
+    inp.oninput = function () {
+      var q = (inp.value || "").trim();
+      var rows = tbl.querySelectorAll("tbody tr");
+      for (var r = 0; r < rows.length; r++) {
+        var txt = rows[r].textContent || "";
+        if (!q || txt.indexOf(q) > -1) rows[r].style.removeProperty("display");
+        else rows[r].style.setProperty("display", "none", "important");
+      }
+    };
+    box.appendChild(inp);
+    var title = ce("h3", "nur-hs-title", "بيانات الطلاب");
+    bar.insertBefore(title, bar.firstChild);
+    bar.insertBefore(box, title.nextSibling);
   }
 
   var t = null;

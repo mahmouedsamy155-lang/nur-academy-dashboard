@@ -13,9 +13,9 @@
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
-      "[role='tablist']{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
-      "[role='tablist']>*{scroll-snap-align:center}",
-      "[role='tablist']::-webkit-scrollbar{display:none}"
+      ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
+      ".nur-mask>*{scroll-snap-align:center}",
+      ".nur-mask::-webkit-scrollbar{display:none}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -24,6 +24,12 @@
     var rc = document.querySelector(".route-content");
     if (!rc) return;
     css();
+    /* التدرّج لشريط التابات الطويل بس (تابات /noor) — مش لتابات صغيرة زي الرئيسية */
+    var tls = rc.querySelectorAll("[role='tablist']");
+    for (var i2 = 0; i2 < tls.length; i2++) {
+      if (tls[i2].children.length > 5) tls[i2].classList.add("nur-mask");
+      else tls[i2].classList.remove("nur-mask");
+    }
     /* رسالة الفاضي بتاعة التطبيق ممكن تكون عقدة نص لوحدها جوه الكارت (مش عنصر)،
        فبنلف على عُقد النص. لو لقيناها برّه جدول، الجدول بتاعنا يختفي ونخلّي رسالتها. */
     var outsideMsg = false;
@@ -36,9 +42,10 @@
       outsideMsg = true;
       break;
     }
-    var tables = rc.querySelectorAll("table");
+    var tables = rc.querySelectorAll("table:not(.nur-hs-table)");
     for (var t = 0; t < tables.length; t++) {
       var tb = tables[t];
+      if (tb.hasAttribute("data-nur-keep")) { tb.removeAttribute("data-nur-empty"); tb.removeAttribute("data-nur-nohead"); continue; }
       var rows = tb.querySelectorAll("tbody tr");
       var dataRows = 0;
       for (var r = 0; r < rows.length; r++) {
