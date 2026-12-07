@@ -74,6 +74,70 @@
     clearTimeout(t.__tm);
     t.__tm = setTimeout(function () { t.className = ""; }, 2200);
   }
+
+  /* ===== كارت الطالب على الموبايل (مطابق للقديم) ===== */
+  var NSTATUS = { paused: "متوقف مؤقت", active: "نشط", inactive: "متوقف", stopped: "متوقف مؤقت", archived: "مؤرشف", pending: "قيد الانتظار" };
+  var NFLAG = {
+    "مصري": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#ce1126"/><rect y="1.333" width="3" height="0.667" fill="#000"/><circle cx="1.5" cy="1" r="0.22" fill="#c09300"/></svg>',
+    "سعودي": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#006c35"/></svg>',
+    "سوداني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.667" fill="#d21034"/><rect y="1.333" width="3" height="0.667" fill="#000"/><path d="M0 0 L1.2 1 L0 2 Z" fill="#007229"/></svg>',
+    "يمني": '<svg width="16" height="12" viewBox="0 0 3 2" style="vertical-align:-1px;border-radius:2px;display:inline-block"><rect width="3" height="0.667" fill="#ce1126"/><rect y="0.667" width="3" height="0.667" fill="#fff"/><rect y="1.333" width="3" height="0.667" fill="#000"/></svg>'
+  };
+  var NICON = {
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5Z"/></svg>',
+    ed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
+  };
+
+  function studentCard(s, idx) {
+    var card = ce("div", "nsc");
+    var av = ce("div", "nsc-av");
+    var numB = ce("i", "nsc-num", num(String(idx)));
+    card.appendChild(av); card.appendChild(numB);
+    card.appendChild(ce("div", "nsc-name", s.name || "بدون اسم"));
+    var parts = [];
+    parts.push("عدد الحصص " + num(String(lessonCount(s.id))));
+    if (s.memorized) parts.push("المحفوظ: " + s.memorized);
+    if (s.phone) parts.push("رقم هاتف الطالب " + s.phone);
+    card.appendChild(ce("div", "nsc-det", parts.join(" · ")));
+    var meta = ce("div", "nsc-meta");
+    if (s.nationality) {
+      var nat = ce("span", "nsc-nat");
+      nat.innerHTML = "الجنسية: " + s.nationality + " " + (NFLAG[s.nationality] || "");
+      meta.appendChild(nat);
+    }
+    var st = String(s.status || "").toLowerCase();
+    if (st) {
+      meta.appendChild(ce("span", "nsc-lbl", "الحالة:"));
+      meta.appendChild(ce("span", "nsc-st", NSTATUS[st] || s.status));
+    }
+    card.appendChild(meta);
+    var acts = ce("div", "nsc-acts");
+    var wa = ce("button", "nsc-wa"); wa.type = "button"; wa.innerHTML = NICON.wa;
+    wa.onclick = function () { if (s.phone) window.open("https://wa.me/" + String(s.phone).replace(/[^0-9]/g, ""), "_blank"); };
+    var ed = ce("button", "nsc-ed"); ed.type = "button"; ed.innerHTML = NICON.ed;
+    ed.onclick = function () { if (window.__nurOpenStudentForm) window.__nurOpenStudentForm(s.name); };
+    var del = ce("button", "nsc-del"); del.type = "button"; del.innerHTML = NICON.del;
+    del.onclick = function () { if (window.__nurDeleteStudent) window.__nurDeleteStudent(s.id); else stoast("الحذف من شاشة الطلاب الكاملة"); };
+    acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(del);
+    card.appendChild(acts);
+    return card;
+  }
+
+  function buildCardList(list, heads) {
+    var wrap = ce("div", "nsc-list");
+    if (!list.length) return wrap;
+    var i = 0;
+    list.forEach(function (s) {
+      (heads[s.id] || []).forEach(function (h) {
+        wrap.appendChild(ce("div", h[0] === "st-sec" ? "nsc-sec" : "nsc-grp", h[1]));
+      });
+      i++;
+      wrap.appendChild(studentCard(s, i));
+    });
+    return wrap;
+  }
+
   function reportGrid() {
     var t = root.querySelector("table");
     if (!t) return [];
@@ -164,8 +228,29 @@
     ,"#nur-students .st-tools .st-q{flex:1 1 auto;min-width:0;width:auto}"
     ,"#nur-students .st-ico{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;font-size:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;flex:none}"
     ,"#nur-students .st-ico svg{width:17px;height:17px}","#nur-students .st-q{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:8px 10px;min-height:40px;width:180px}","#nur-students .st-btn:active{transform:scale(.97);transition:transform 160ms ease-out}","#nur-st-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#2b2419;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:12.5px;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 160ms ease-out;z-index:9999}","#nur-st-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}","#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
-    "#nur-students .st-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}"
-  ].join("");
+    "#nur-students .st-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}",
+      "@media(max-width:639px){",
+    ".st-scroll{display:none!important}",
+    ".st-hint{display:none!important}",
+    ".route-content .st-card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}",
+    ".nsc-list{display:flex!important;flex-direction:column!important;gap:12px!important;margin:4px 0 8px}",
+    ".nsc-sec{font-size:12.5px;font-weight:800;color:#8a6d1f;padding:8px 2px 0}",
+    ".nsc-grp{font-size:11.5px;font-weight:700;color:#6b6252;padding:6px 2px 0}",
+    ".nsc{position:relative;background:#fff;border:1px solid #ece3cf;border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04);direction:rtl}",
+    ".nsc-av{position:absolute;left:10px;top:-18px;width:47px;height:47px;border-radius:999px;background:#f4f3ef;border:2px solid #ddd9d0}",
+    ".nsc-num{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;font-style:normal}",
+    ".nsc-name{font-size:13.5px;font-weight:800;color:#3d3527;margin:0 0 4px;padding:8px 0 0 68px}",
+    ".nsc-det{font-size:11px;color:#8a7f6a;line-height:1.5;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:-0.1px}",
+    ".nsc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}",
+    ".nsc-nat{font-size:11.5px;color:#5c5341}",
+    ".nsc-lbl{font-size:11.5px;color:#8a7f6a;margin-right:4px}",
+    ".nsc-st{font-size:11px;font-weight:700;color:#8a6a1c;background:#f3ebcf;border:1px solid #e8dcbc;border-radius:6px;padding:2px 8px}",
+    ".nsc-acts{display:flex;gap:14px;justify-content:flex-start;margin-top:6px;padding-top:6px;border-top:1px dashed #f0e8d4}",
+    ".nsc-acts button{width:28px!important;height:28px!important;min-height:28px!important;max-height:28px!important;flex:0 0 28px!important;padding:0!important;border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}",
+    ".nsc-acts button svg{width:15px!important;height:15px!important;display:block!important;stroke:currentColor!important}",
+    ".nsc-acts .nsc-del{color:#d9534f}.nsc-acts .nsc-ed{color:#c9a13c}.nsc-acts .nsc-wa{color:#25a35a}",
+    "}",
+].join("");
 
   function injectCSS() {
     if (document.getElementById("nur-students-css")) return;
@@ -307,6 +392,7 @@
       card.classList.toggle("at-start", pos <= 4);
     };
     card.appendChild(sc);
+    card.appendChild(buildCardList(list, heads));
     if (isEmpty) card.appendChild(ce("div", "st-empty", S.q ? "لا يوجد طالب مطابق للبحث" : "لا يوجد طلاب بعد. ابدأ بـ «طالب جديد»."));
     root.appendChild(card);
     var hint = ce("p", "st-hint", "اسحب الجدول أفقيًا لبقية الأعمدة");
