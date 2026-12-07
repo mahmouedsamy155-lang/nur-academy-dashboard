@@ -138,9 +138,17 @@ header img.logo { width: 40px !important; height: 48px !important; border-radius
 .app-bottom-nav a.gold-surface, .app-bottom-nav a[aria-current], .app-bottom-nav a.active {
   background: transparent !important; box-shadow: none !important; color: var(--accent) !important;
 }
+.app-bottom-nav a.gold-surface, .app-bottom-nav a[aria-current], .app-bottom-nav a.active {
+  background: linear-gradient(135deg, oklch(0.82 0.1 88), oklch(0.68 0.12 78)) !important;
+  border-radius: 18.4px !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.app-bottom-nav a { min-width: 76px !important; }
+@media (min-width: 900px) { .app-bottom-nav a { min-width: 152px !important; } }
 .app-bottom-nav a.gold-surface svg, .app-bottom-nav a[aria-current] svg, .app-bottom-nav a.active svg {
-  background: var(--accent) !important; color: #fff !important;
-  border-radius: 18px !important; padding: 10px !important;
+  background: transparent !important; color: #fff !important;
+  border-radius: 0 !important; padding: 0 !important;
   width: 20px !important; height: 20px !important; box-sizing: content-box !important;
 }
 header button, header button svg { color: oklch(0.26 0.02 70) !important; }

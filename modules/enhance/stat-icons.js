@@ -65,13 +65,15 @@
   }
 
   var CSS = [
-    ".nur-stat-grid{display:grid!important;grid-template-columns:repeat(auto-fill,115px)!important;gap:10px!important;justify-content:start!important;align-items:start!important}",
-    ".nur-stat-card{width:115px!important;min-height:134px!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:10px 7px!important;text-align:center}",
-    ".nur-stat-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--accent,#c9a227);color:#fff}",
+    ".nur-stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important}",
+    "@media(min-width:900px){.nur-stat-grid{gap:12px!important}}",
+    ".nur-stat-card{width:100%!important;min-height:134px!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:10px 7px!important;text-align:center}",
+    ".nur-stat-ico{width:36px;height:36px;border-radius:14.4px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:linear-gradient(135deg,oklch(0.82 0.1 88),oklch(0.68 0.12 78));color:#fff}",
     ".nur-stat-ico svg{width:20px;height:20px}",
     ".nur-stat-card > div{width:100%!important;min-width:0!important}",
-    ".nur-stat-card > div > p:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;line-height:1.35!important;text-align:center!important;letter-spacing:-.1px}",
-    ".nur-stat-card > div > p:last-child{font-size:15px!important;font-weight:700!important;margin-top:2px!important;text-align:center!important}"
+    ".nur-stat-card > div > p:first-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.35!important;text-align:center!important;letter-spacing:-.1px}",
+    ".nur-stat-card > div > p:last-child{font-size:15px!important;font-weight:700!important;margin-top:2px!important;text-align:center!important}",
+    "@media(min-width:900px){.nur-stat-card > div > p:last-child{font-size:18px!important}}"
   ].join("\n");
 
   function css() {
@@ -126,7 +128,7 @@
   function boot() {
     run();
     var mo = new MutationObserver(schedule);
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", schedule);
     setInterval(schedule, 1500);
   }
