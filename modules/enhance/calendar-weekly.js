@@ -1,119 +1,117 @@
-/* calendar-weekly.js — التقويم الأسبوعي زي القديم:
-   سلايدات من ١٠:٠٠ صباحًا لحد ١:٣٠ صباحًا · «متاح» جانب كل سلايد فاضي ·
-   عنوان «المواعيد المتاحة اليوم» · زرار «إضافة حصة» · «نسخ» و«مشاركة» · سطور الشرح. */
+/* calendar-weekly.js — العرض الأسبوعي زي القديم:
+   كروت الأيام (السبت … الجمعة) + «المواعيد المتاحة هذا الأسبوع» تحتها قسم لكل يوم
+   بسلايدات من ١٠:٠٠ صباحًا لـ١:٣٠ صباحًا، كل سلايد «متاح»، وزرار «إضافة حصة» و«نسخ/مشاركة». */
 (function () {
   "use strict";
   if (window.__nurCalWeekly) return;
   window.__nurCalWeekly = true;
 
   var AR = "٠١٢٣٤٥٦٧٨٩";
-  function toEn(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); }); }
-  function shown(e) { var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; }
-  function slotMinutes(t) {
-    var m = toEn(t).match(/^(\d{1,2}):(\d{2})\s*(صباحًا|مساءً)$/);
-    if (!m) return null;
-    var h = Number(m[1]) % 12;
-    if (m[3] === "مساءً") h += 12;
-    if (m[3] === "صباحًا" && Number(m[1]) === 12) h = 0;
-    return h * 60 + Number(m[2]);
-  }
-  var FROM = 10 * 60;          /* ١٠:٠٠ صباحًا */
-  var TO = 25 * 60 + 30;       /* ١:٣٠ صباحًا من اليوم التالي */
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[Number(d)]; }); }
+  function shown(e) { if (!e || !e.getBoundingClientRect) return false; var r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; }
+  function rc() { return document.querySelector(".route-content") || document.body; }
 
-  function slotButtons() {
-    var rc = document.querySelector(".route-content") || document.body;
+  var SLOTS = [];
+  (function () {
+    for (var m = 10 * 60; m <= 25 * 60 + 30; m += 30) {
+      var mm = m % (24 * 60);
+      var h24 = Math.floor(mm / 60), min = mm % 60;
+      var ap = h24 < 12 ? "صباحًا" : "مساءً";
+      var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+      SLOTS.push(ar(h12) + ":" + (min === 0 ? "٠٠" : ar(min)) + " " + ap);
+    }
+  })();
+
+  function dayCards() {
     var out = [];
-    var all = rc.querySelectorAll("button");
+    var all = rc().querySelectorAll("div,button");
+    var re = /^(السبت|الأحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)\s*[٠-٩0-9]+\/[٠-٩0-9]+$/;
     for (var i = 0; i < all.length; i++) {
-      if (!shown(all[i])) continue;
-      if (slotMinutes((all[i].textContent || "").trim()) === null) continue;
-      out.push(all[i]);
+      var t = (all[i].textContent || "").trim();
+      if (re.test(t) && shown(all[i])) out.push(t);
     }
     return out;
   }
 
-  function inRange(btn) {
-    var m = slotMinutes((btn.textContent || "").trim());
-    if (m === null) return true;
-    if (m < FROM) m += 24 * 60;   /* ١٢:٠٠ صباحًا … ٩:٣٠ صباحًا = بعد منتصف الليل */
-    return m >= FROM && m <= TO;
+  function isWeekly() {
+    var t = rc().innerText || "";
+    return t.indexOf("المواعيد المتاحة") > -1 && dayCards().length >= 3;
+  }
+
+  function build(cards) {
+    var box = document.createElement("div");
+    box.id = "nur-week-grid";
+    box.style.cssText = "margin-top:10px";
+    var h = document.createElement("h3");
+    h.textContent = "المواعيد المتاحة هذا الأسبوع";
+    h.style.cssText = "font-size:14px;font-weight:700;color:#2b2419;margin:8px 0";
+    box.appendChild(h);
+    cards.forEach(function (label) {
+      var name = label.replace(/\s*[٠-٩0-9\/]+$/, "");
+      var sec = document.createElement("div");
+      sec.style.cssText = "margin-bottom:10px";
+      var sh = document.createElement("div");
+      sh.textContent = name;
+      sh.style.cssText = "font-size:12.5px;font-weight:600;color:#6b5f47;margin:6px 0";
+      sec.appendChild(sh);
+      var grid = document.createElement("div");
+      grid.style.cssText = "display:grid;grid-template-columns:repeat(2,1fr);gap:6px";
+      SLOTS.forEach(function (s) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "nur-wslot";
+        b.textContent = s;
+        b.style.cssText = "display:flex;justify-content:space-between;align-items:center;height:34px;padding:0 10px;border:1px solid #efe6d2;border-radius:9px;background:#fff;font-family:inherit;font-size:12px;color:#3d3527";
+        var free = document.createElement("span");
+        free.textContent = "متاح";
+        free.style.cssText = "font-size:11px;color:#8a7f66";
+        b.appendChild(free);
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid);
+      box.appendChild(sec);
+    });
+    return box;
   }
 
   function run() {
-    var slots = slotButtons();
-    if (!slots.length) return;
-
-    /* ١) مدى الساعات */
-    slots.forEach(function (b) {
-      var keep = inRange(b);
-      b.style.setProperty("display", keep ? "" : "none", keep ? "" : "important");
-      if (!keep) return;
-      /* ٢) «متاح» جانب السلايد الفاضي */
-      if (b.querySelector(".nur-slot-free")) return;
-      var txt = (b.textContent || "").trim();
-      if (/متاح|محجوز|حصة/.test(txt)) return;
-      var s = document.createElement("span");
-      s.className = "nur-slot-free";
-      s.textContent = "متاح";
-      s.style.cssText = "margin-inline-start:6px;font-size:11px;color:#8a7f66";
-      b.appendChild(s);
-    });
-
-    /* ٣) عنوان القسم */
-    var rc = document.querySelector(".route-content") || document.body;
-    var heads = rc.querySelectorAll("h2,h3,h4");
+    if (!isWeekly()) return;
+    var cards = dayCards();
+    if (!cards.length) return;
+    /* نخفي قسم «المواعيد المتاحة» بتاع التطبيق (نخفيه مش نشيله) */
+    var heads = rc().querySelectorAll("h2,h3,h4,div");
     for (var i = 0; i < heads.length; i++) {
-      var t = (heads[i].textContent || "").trim();
-      if (t === "المواعيد المتاحة") { heads[i].textContent = "المواعيد المتاحة اليوم"; break; }
+      var e = heads[i];
+      var t = (e.textContent || "").trim();
+      if (t === "المواعيد المتاحة" || t === "المواعيد المتاحة اليوم") {
+        var sect = e.parentElement;
+        if (sect && shown(sect)) sect.style.setProperty("display", "none", "important");
+      }
     }
-
-    /* ٤) زرار «إضافة حصة» جانب «فلتر» */
-    var btns = rc.querySelectorAll("button");
-    var filterBtn = null;
-    for (var j = 0; j < btns.length; j++) {
-      if (shown(btns[j]) && (btns[j].textContent || "").trim() === "فلتر") { filterBtn = btns[j]; break; }
+    if (document.getElementById("nur-week-grid")) {
+      if (document.getElementById("nur-week-grid").getAttribute("data-n") === String(cards.length)) return;
+      document.getElementById("nur-week-grid").parentNode.removeChild(document.getElementById("nur-week-grid"));
     }
-    if (filterBtn && !document.getElementById("nur-add-lesson")) {
-      var add = document.createElement("button");
-      add.id = "nur-add-lesson";
-      add.type = "button";
-      add.textContent = "إضافة حصة";
-      add.style.cssText = "height:34px;padding:0 14px;border-radius:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-inline-start:8px";
-      add.onclick = function () {
-        var plus = null;
-        var cands = document.querySelectorAll(".route-content button");
-        for (var k = 0; k < cands.length; k++) { if ((cands[k].textContent || "").trim() === "+" && shown(cands[k])) { plus = cands[k]; break; } }
-        if (plus) plus.click();
-      };
-      filterBtn.parentNode.insertBefore(add, filterBtn.nextSibling);
+    var strip = null;
+    var all = rc().querySelectorAll("div");
+    for (var j = 0; j < all.length; j++) {
+      var tt = (all[j].textContent || "").trim();
+      if (tt.indexOf(cards[0]) === 0 && tt.length < cards.join("").length + 60 && shown(all[j])) { strip = all[j]; }
     }
-
-    /* ٥) نسخ · مشاركة + سطور الشرح تحت القسم */
-    if (!document.getElementById("nur-cal-foot")) {
-      var anchor = slots[slots.length - 1].closest("section,div");
-      var foot = document.createElement("div");
-      foot.id = "nur-cal-foot";
-      foot.style.cssText = "margin:10px 0 4px;font-size:11.5px;color:#8a7f66;line-height:1.9";
-      foot.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:8px">' +
-        '<button type="button" class="nur-cal-copy" style="height:32px;padding:0 14px;border-radius:9px;border:1px solid #e6dcc4;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#6b5f47;cursor:pointer">نسخ</button>' +
-        '<button type="button" class="nur-cal-share" style="height:32px;padding:0 14px;border-radius:9px;border:1px solid #e6dcc4;background:#fff;font-family:inherit;font-size:12px;font-weight:600;color:#6b5f47;cursor:pointer">مشاركة</button>' +
-        "</div>" +
-        "<div>العرض اليومي يظهر الساعات المتاحة من ١٠ صباحًا حتى ١ صباحًا؛ انقر على الساعة لإضافة حصة فيها.</div>" +
-        "<div>انقر على «+» أو انقر نقرًا مزدوجًا على اليوم لإضافة حصة، وانقر على الحصة لتعديلها.</div>" +
-        "<div>يمكن تسجيل الحضور أو الغياب مباشرة من التقويم.</div>" +
-        "<div>بيانات الطلاب والمعلمين والأكاديميات تُحدَّث في التقويم تلقائيًا.</div>";
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(foot, anchor.nextSibling);
-    }
+    var host = strip ? (strip.parentElement || rc()) : rc();
+    var box = build(cards);
+    box.setAttribute("data-n", String(cards.length));
+    host.appendChild(box);
   }
 
   var t = null;
-  function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 400); }
+  function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 500); }
   function boot() {
     run();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     document.addEventListener("click", schedule, true);
-    setInterval(schedule, 1500);
+    setInterval(schedule, 2000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

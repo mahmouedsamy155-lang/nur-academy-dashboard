@@ -12,8 +12,13 @@
   function label(b) { return (b.textContent || "").trim(); }
 
   function onAcademies() {
+    /* التابات الأربعة دي بتاعة #/noor بس — القديم في #/academies عنده ٦ تابات.
+       بنشيل أي نسخة كانت مدسوسة هناك. */
     var h = location.hash || "";
     if (h.indexOf("#/academies") !== 0) return;
+    var junk = document.querySelectorAll(".nur-extra-tab");
+    for (var i = 0; i < junk.length; i++) if (junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]);
+    return;
     var strip = null, ts = tabs();
     for (var i = 0; i < ts.length; i++) { if (ts[i].parentElement && ts[i].parentElement.children.length >= 4) { strip = ts[i].parentElement; break; } }
     if (!strip) return;
