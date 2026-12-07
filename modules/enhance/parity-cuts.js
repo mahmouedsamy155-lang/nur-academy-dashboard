@@ -119,10 +119,7 @@
   function schedule() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 250); }
   function boot() {
     css(); run();
-    try {
-      new MutationObserver(function () { forceLatinCounts(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    } catch (e) { }
-    setInterval(forceLatinCounts, 250);
+    /* مشرف ثقيل اتشال: كان بيعمل حلقة مع digits-ar وبيجمّد الصفحة */
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     setInterval(schedule, 1800);
