@@ -16,7 +16,16 @@
   function css() {
     if (document.getElementById("nur-salf-css")) return;
     var st = document.createElement("style"); st.id = "nur-salf-css";
-    st.textContent = ".route-content input[type='date']{direction:ltr;text-align:right;font-family:inherit;font-size:13px}";
+    st.textContent = [
+      ".route-content input[type='date']{direction:ltr;text-align:right;font-family:inherit;font-size:13px}",
+      /* النافذة فوق الهيدر والتابات والشريط السفلي */
+      "div[role='dialog'],div[role='dialog'] *{z-index:auto}",
+      ".nur-dlg-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important}",
+      /* فلاتر متقدمة مضغوطة في عمودين */
+      ".nur-salf-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}",
+      ".nur-salf-grid label{font-size:11px!important}",
+      ".nur-salf-grid select,.nur-salf-grid input{height:34px!important;font-size:12.5px!important}"
+    ].join("");
     document.head.appendChild(st);
   }
 
@@ -57,6 +66,43 @@
     }
   }
 
+  function markOverlay() {
+    var d = document.querySelector("div[role='dialog']");
+    if (!d) return;
+    var ov = d.parentElement;
+    if (ov && ov !== document.body && !ov.classList.contains("nur-dlg-overlay")) ov.classList.add("nur-dlg-overlay");
+  }
+
+  function compactFilters(rc) {
+    var ds = rc.querySelectorAll("details");
+    for (var i = 0; i < ds.length; i++) {
+      var g = ds[i].querySelector(".grid");
+      if (g && !g.classList.contains("nur-salf-grid")) g.classList.add("nur-salf-grid");
+    }
+  }
+
+  /* أكاديمية نور الدين تتحدد افتراضيًا في نافذة الدورة زي القديم */
+  function prefillAcademy() {
+    var d = document.querySelector("div[role='dialog']");
+    if (!d) return;
+    var sels = d.querySelectorAll("select");
+    for (var i = 0; i < sels.length; i++) {
+      var sel = sels[i];
+      var lab = sel.closest("div");
+      var name = ((lab && lab.innerText) || "").trim();
+      if (name.indexOf("الأكاديمية") === -1) continue;
+      if (sel.value) return;
+      for (var o = 0; o < sel.options.length; o++) {
+        var t = (sel.options[o].textContent || "").trim();
+        if (/نور الدين/.test(t)) {
+          sel.value = sel.options[o].value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+      }
+    }
+  }
+
   function run() {
     if (!onSalaries()) return;
     var rc = document.querySelector(".route-content");
@@ -71,6 +117,9 @@
     }
     order(rc.children[0]);
     retitleDialog();
+    markOverlay();
+    compactFilters(rc);
+    prefillAcademy();
   }
 
   setInterval(run, 1200);
