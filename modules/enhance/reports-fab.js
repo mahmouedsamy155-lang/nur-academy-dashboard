@@ -7,10 +7,11 @@
 
   var CSS = [
     "@media(max-width:700px){",
-    ".nur-fab-rep{position:fixed;top:6px;right:8px;z-index:60;display:none;align-items:center;gap:6px;height:22px!important;min-height:22px!important;max-height:22px!important;padding:0 10px;",
-    "border:0;border-radius:999px;background:linear-gradient(135deg,#e3c158,#c9a13c);color:#3a2f16;font-size:11px;font-weight:800;line-height:1;",
+    ".nur-fab-rep{position:fixed;top:6px;right:8px;z-index:60;display:none;align-items:center;justify-content:center;gap:5px;width:88px!important;height:35px!important;min-height:35px!important;max-height:35px!important;padding:0 8px;",
+    "border:0;border-radius:999px;background:linear-gradient(135deg,#e8c968,#c9a13c);color:#3a2f16;font-size:12px;font-weight:800;line-height:1;",
     "box-shadow:0 4px 12px rgba(201,161,60,.32);cursor:pointer}",
     ".nur-fab-rep.on{display:inline-flex}",
+    ".nur-fab-rep svg{width:14px;height:14px;flex:0 0 auto}",
     "table.nur-price-tbl td{height:48px!important;padding:0 8px!important;vertical-align:middle!important}",
     "table.nur-price-tbl tbody tr{height:48px!important}",
     "}"
@@ -40,7 +41,7 @@
       btn = document.createElement("button");
       btn.type = "button";
       btn.className = "nur-fab-rep";
-      btn.textContent = "التقارير";
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12"/><path d="M12 20V6"/><path d="M19 20v-4"/></svg><span>التقارير</span>';
       btn.onclick = function () {
         var bs = [].slice.call(document.querySelectorAll('button,[role=tab],a'));
         for (var i = 0; i < bs.length; i++) {
