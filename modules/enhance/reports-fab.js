@@ -75,8 +75,8 @@
           if (r2.right < fr.left || r2.left > fr.right || r2.bottom < fr.top || r2.top > fr.bottom) continue;
           var need = Math.round(fr.bottom - r2.top) + 10;
           if (need <= 0) continue;
-          var prev = parseFloat(el2.style.paddingTop) || 0;
-          el2.style.setProperty("padding-top", (prev + need) + "px", "important");
+          var prev = parseFloat(el2.style.marginTop) || 0;
+          el2.style.setProperty("margin-top", (prev + need) + "px", "important");
           moved = true;
         }
         if (!moved) break;
