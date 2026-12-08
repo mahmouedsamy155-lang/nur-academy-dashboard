@@ -61,8 +61,8 @@
     wrap.appendChild(t);
     if (tab === "رواتب المعلمين") {
       var tb = t.querySelector("tbody");
-      if (DATA.loaded) fillTeachers(tb, cols.length);
-      else loadData(function () { try { fillTeachers(tb, cols.length); } catch (e) { } });
+      /* بنقرا من المخزن كل مرة — الاستيراد ممكن يكون حصل بعد التحميل */
+      loadData(function () { try { fillTeachers(tb, cols.length); } catch (e) { } });
     }
     var c = t.querySelectorAll("th,td");
     for (var k = 0; k < c.length; k++) {
@@ -182,6 +182,10 @@
     var cur = card.querySelector("#nur-salt-wrap");
     if (cur && cur.querySelector("#nur-salt").getAttribute("data-nur-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);
+    var strays = document.querySelectorAll("#nur-salt-wrap");
+    for (var si = 0; si < strays.length; si++) {
+      if (strays[si].parentNode && strays[si] !== cur) strays[si].parentNode.removeChild(strays[si]);
+    }
     card.appendChild(build(tab));
   }
 
