@@ -458,6 +458,17 @@
       }
     }
   }
+  /* تفعيل التاب من الشريط مبيغيّرش الهاش، فالموديول ممكن يفضل شايف النود القديم
+     ويرجع من غير رسم. الدالة دي بتمسح النود وتعيد البناء على النود الحالي. */
+  window.__nurForceSync = window.__nurForceSync || {};
+  window.__nurForceSync["nur-subs"] = function () {
+    try {
+      var old = document.getElementById("nur-subs");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      root = null;
+      sync();
+    } catch (e) { /* تجاهل */ }
+  };
   function start() {
     var t = null;
     setInterval(hideDup, 900);

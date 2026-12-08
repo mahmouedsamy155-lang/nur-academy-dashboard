@@ -82,6 +82,18 @@
     setStash(r.route, label);      /* الهاش مايتلمسش */
     /* من غير كتابة في الهاش مفيش hashchange، والموديولات بترسم على الحدث ده —
        فبنبعته إحنا عشان الجداول ترسم من جديد بعد ما التاب يفتح. */
+    /* ننادي دوال الرسم نفسها صريحة — الأحداث لوحدها مش كفاية */
+    [250, 800, 1600].forEach(function (d) {
+      setTimeout(function () {
+        try {
+          var fs = window.__nurForceSync || {};
+          if (fs["nur-students"]) fs["nur-students"]();
+          if (fs["nur-lessons"]) fs["nur-lessons"]();
+          if (fs["nur-subs"]) fs["nur-subs"]();
+          if (window.__nurRefreshHomeStudents) window.__nurRefreshHomeStudents();
+        } catch (e) { /* تجاهل */ }
+      }, d);
+    });
     [120, 500, 1200].forEach(function (d) {
       setTimeout(function () {
         try { window.dispatchEvent(new HashChangeEvent("hashchange")); }
