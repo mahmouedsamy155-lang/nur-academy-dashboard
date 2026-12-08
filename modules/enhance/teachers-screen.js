@@ -87,6 +87,12 @@
     ".ntf input[type=text],.ntf input[type=tel],.ntf input[type=date],.ntf select,.ntf textarea{width:100%;border:1px solid #e6dcc4;border-radius:12px;padding:11px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:#3d3527}",
     ".ntf input[type=file]{width:100%;font-size:12.5px;font-family:inherit;color:#6b5f47;background:#fff;border:1px solid #e6dcc4;border-radius:12px;padding:10px}",
     ".ntf .av-box{border:1px solid #efe6d2;border-radius:14px;padding:10px}",
+    ".ntf .photo-btn{height:40px;border:1px solid #e6dcc4;border-radius:12px;background:#fff;color:#6b5f47;font:inherit;font-size:13px;width:100%;cursor:pointer}",
+    ".ntf .photo-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}",
+    ".ntf .photo-prev{display:none;width:64px;height:64px;border-radius:12px;object-fit:cover;margin-top:8px}",
+    ".ntf .photo-prev.on{display:block}",
+    ".nur-avt{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #e2d7bd;overflow:hidden;flex:0 0 auto;font-size:12px;font-weight:700;line-height:1;box-sizing:border-box}",
+    ".nur-avt img{width:100%;height:100%;object-fit:cover;display:block}",
     ".ntf .av-lbl{font-size:12.5px;font-weight:700;color:#6b5f47;margin:8px 0 6px;text-align:right}",
     ".ntf .av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}",
     ".ntf .av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;overflow:hidden;border-radius:10px!important;border:0!important;display:block!important;cursor:pointer;padding:0!important;background:none!important;box-sizing:border-box}",
@@ -181,10 +187,10 @@
       var tr = ce("tr");
       var nmTd = ce("td");
       var nmWrap = ce("div", "tt-nm");
-      var av = ce("div", "tt-av"); av.style.background = x.color || "#c9a227";
-      av.textContent = ((x.name || "؟").trim().charAt(0)) || "؟";
-      nmWrap.appendChild(av);
-      nmWrap.appendChild(ce("span", "tt-nmtx", x.name || "بدون اسم"));
+      nmWrap.appendChild(avt(x, 26));
+      var nmTx = ce("span", "tt-nmtx", x.name || "بدون اسم");
+      if (x.color) nmTx.style.color = x.color;
+      nmWrap.appendChild(nmTx);
       nmTd.appendChild(nmWrap); tr.appendChild(nmTd);
       tr.appendChild(ce("td", null, x.phone ? num(String(x.phone)) : "—"));
       tr.appendChild(ce("td", null, aName(x.academy_id)));
@@ -242,6 +248,25 @@
     ["أكاديميات", avFiles("av-academies", 6)]
   ];
 
+  /* دائرة الاسم زي القديم: صورة الطالب/المعلم، وإلا الصورة الرمزية، وإلا أول حرف على لون الشخص. */
+  function avt(rec, size) {
+    var s = size || 26;
+    var sp = ce("span", "nur-avt");
+    sp.style.width = s + "px"; sp.style.height = s + "px";
+    var color = (rec && rec.color) || "";
+    sp.style.borderColor = color || "#e2d7bd";
+    var src = (rec && rec.photo) || (rec && rec.avatar) || "";
+    var isImg = src && (src.indexOf("data:") === 0 || src.indexOf("/") === 0 || src.indexOf("./") === 0 || src.indexOf("http") === 0);
+    if (isImg) {
+      var im = ce("img"); im.src = src; im.alt = ""; im.loading = "lazy"; sp.appendChild(im);
+    } else {
+      var ch = (rec && rec.avatar) ? rec.avatar : (((rec && rec.name) || "؟").trim().charAt(0) || "؟");
+      sp.textContent = ch;
+      if (!(rec && (rec.photo || rec.avatar))) { sp.style.background = color || "#c9a227"; sp.style.color = "#fffdf7"; }
+    }
+    return sp;
+  }
+
   function openForm(rec) {
     if (document.querySelector(".ntf-ov")) return;
     css();
@@ -252,7 +277,20 @@
     var state = { avatar: (rec && rec.avatar) || "", color: (rec && rec.color) || "" };
 
     f.appendChild(ce("label", null, "صورة المعلم"));
-    var photo = ce("input"); photo.type = "file"; photo.accept = "image/*"; f.appendChild(photo);
+    var photoBtn = ce("button", "photo-btn", "اختيار صورة"); photoBtn.type = "button";
+    var photo = ce("input"); photo.type = "file"; photo.accept = "image/*"; photo.className = "photo-in";
+    var photoPrev = ce("img"); photoPrev.className = "photo-prev";
+    var photoData = (rec && rec.photo) || "";
+    if (photoData) { photoPrev.src = photoData; photoPrev.classList.add("on"); }
+    photoBtn.onclick = function () { photo.click(); };
+    photo.onchange = function () {
+      var fl = photo.files && photo.files[0];
+      if (!fl) return;
+      var r = new FileReader();
+      r.onload = function () { photoData = String(r.result || ""); photoPrev.src = photoData; photoPrev.classList.add("on"); };
+      r.readAsDataURL(fl);
+    };
+    f.appendChild(photoBtn); f.appendChild(photo); f.appendChild(photoPrev);
 
     f.appendChild(ce("label", null, "الصورة الرمزية للمعلم"));
     var box = ce("div", "av-box");
@@ -338,7 +376,7 @@
         name: nm, phone: (phone.value || "").trim(),
         academy_id: ac.value || "", join_date: join.value || "",
         status: st.value || "active", notes: (notes.value || "").trim(),
-        avatar: state.avatar, color: state.color,
+        avatar: state.avatar, color: state.color, photo: photoData,
         salary: (rec && rec.salary) != null ? rec.salary : null,
         created_at: (rec && rec.created_at) || new Date().toISOString()
       };

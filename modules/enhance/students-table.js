@@ -58,9 +58,32 @@
   /* خانة اسم الطالب — كانت منادية على دالة مش موجودة، فكانت الصفوف بتفشل ومبتترسمش */
   function nameCell(s) {
     var td = ce("td", "st-name");
-    td.textContent = (s && s.name) || "—";
+    var nmWrap = ce("div", "st-nmwrap");
+    nmWrap.appendChild(avt(s, 26));
+    var nmTx = ce("span", "st-nmtx", (s && s.name) || "—");
+    if (s && s.color) nmTx.style.color = s.color;
+    nmWrap.appendChild(nmTx);
+    td.appendChild(nmWrap);
     return td;
   }
+  function avt(rec, size) {
+    var sz = size || 26;
+    var sp = ce("span", "nur-avt");
+    sp.style.width = sz + "px"; sp.style.height = sz + "px";
+    var color = (rec && rec.color) || "";
+    sp.style.borderColor = color || "#e2d7bd";
+    var src = (rec && rec.photo) || (rec && rec.avatar) || "";
+    var isImg = src && (src.indexOf("data:") === 0 || src.indexOf("/") === 0 || src.indexOf("./") === 0 || src.indexOf("http") === 0);
+    if (isImg) {
+      var im = ce("img"); im.src = src; im.alt = ""; im.loading = "lazy"; sp.appendChild(im);
+    } else {
+      var ch = (rec && rec.avatar) ? rec.avatar : (((rec && rec.name) || "؟").trim().charAt(0) || "؟");
+      sp.textContent = ch;
+      if (!(rec && (rec.photo || rec.avatar))) { sp.style.background = color || "#c9a227"; sp.style.color = "#fffdf7"; }
+    }
+    return sp;
+  }
+
   function matchQ(s, q) {
     if (!q) return true;
     var hay = [s.name, s.phone, s.guardian_name, s.guardian_phone, s.mother_name, s.mother_phone, s.nationality, s.memorized, aName(s.academy_id), tName(s.teacher_id)].join(" ").toLowerCase();
@@ -114,7 +137,12 @@
     var av = ce("div", "nsc-av");
     var numB = ce("i", "nsc-num", num(String(idx)));
     card.appendChild(av); card.appendChild(numB);
-    card.appendChild(ce("div", "nsc-name", s.name || "بدون اسم"));
+    var nmRow = ce("div", "nsc-name");
+    nmRow.appendChild(avt(s, 24));
+    var nmTx2 = ce("span", "nsc-nmtx", s.name || "بدون اسم");
+    if (s.color) nmTx2.style.color = s.color;
+    nmRow.appendChild(nmTx2);
+    card.appendChild(nmRow);
     var parts = [];
     parts.push("عدد الحصص " + num(String(lessonCount(s.id))));
     parts.push("المحفوظ: " + (s.memorized || "—"));
@@ -251,6 +279,11 @@
     ,"#nur-students .st-ico{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;font-size:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;flex:none}"
     ,"#nur-students .st-ico svg{width:17px;height:17px}","#nur-students .st-q{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:8px 10px;min-height:40px;width:180px}","#nur-students .st-btn:active{transform:scale(.97);transition:transform 160ms ease-out}","#nur-st-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#2b2419;color:#fff;font-family:Cairo,system-ui,sans-serif;font-size:12.5px;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity 160ms ease-out,transform 160ms ease-out;z-index:9999}","#nur-st-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}","#nur-students .st-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
     "#nur-students .st-hint{margin:6px 0 0;font-size:11.5px;color:#7a7059}",
+    ".nur-avt{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #e2d7bd;overflow:hidden;flex:0 0 auto;font-size:12px;font-weight:700;line-height:1;box-sizing:border-box}",
+    ".nur-avt img{width:100%;height:100%;object-fit:cover;display:block}",
+    "#nur-students .st-nmwrap{display:inline-flex;align-items:center;gap:8px;min-width:0}",
+    "#nur-students .st-nmtx{font-weight:700;color:#2b2419;white-space:nowrap}",
+    ".nsc-name .nur-avt{vertical-align:middle;margin-inline-end:6px}",
       "@media(max-width:639px){",
     ".st-scroll{display:block!important;overflow-x:auto!important;max-width:100%!important}",
     ".st-hint{display:none!important}",
