@@ -2719,7 +2719,12 @@
     var a = ce("a");
     a.href = URL.createObjectURL(blob);
     a.download = "سبورة-نور-الدين.noorboard.json";
+    /* الرابط لازم يبقى جوه الصفحة وقت الضغط، وإلا بعض المتصفحات (وموبايل
+       كروم) بتتجاهل التنزيل من غير أي رسالة. */
+    a.style.display = "none";
+    document.body.appendChild(a);
     a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     toast("تم حفظ ملف السبورة");
   }
