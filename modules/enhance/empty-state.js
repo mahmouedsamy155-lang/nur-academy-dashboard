@@ -13,13 +13,10 @@
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
-      /* أسعار الحصص بس (مش أي جدول شايل نفس الكلاس): الستة أعمدة يدخلوا شاشة الموبايل */
-      ".route-content table[data-nur-prices='1']{table-layout:fixed !important;width:100% !important}",
-      ".route-content table[data-nur-prices='1'] th,.route-content table[data-nur-prices='1'] td{padding:4px 2px !important;font-size:10px !important;line-height:1.3 !important;white-space:normal !important;overflow-wrap:anywhere;text-align:center !important}",
-      /* أزرار الإجراءات تبقى مضغوطة عشان تدخل العمود */
-      ".route-content table[data-nur-prices='1'] td:last-child{display:flex;gap:2px;justify-content:center;align-items:center;padding:2px 0 !important}",
-      ".route-content table[data-nur-prices='1'] td:last-child button{width:20px;height:20px;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}",
-      ".route-content table[data-nur-prices='1'] td:last-child button svg{width:12px;height:12px}",
+      /* أسعار الحصص: أعمدة بعرض مقروء (الأرقام كاملة) والجدول بيتسحب أفقيًا زي القديم */
+      ".route-content table[data-nur-prices='1']{table-layout:auto !important;width:auto !important;min-width:560px !important;max-width:none !important}",
+      ".route-content table[data-nur-prices='1'] th,.route-content table[data-nur-prices='1'] td{padding:8px 6px !important;font-size:11.5px !important;line-height:1.35 !important;white-space:nowrap !important;text-align:center !important;overflow:visible !important;text-overflow:clip !important}",
+      ".route-content table[data-nur-prices='1'] th{font-size:11px !important}",
       ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
       ".nur-mask>*{scroll-snap-align:center;font-size:11.5px!important;padding-inline:10px!important}",
       ".nur-mask::-webkit-scrollbar{display:none}"
@@ -43,28 +40,7 @@
      بنكتب الأنماط inline لأن كلاسات التطبيق بتغلب الستايل شيت. */
   function fitPrices(tb) {
     tb.setAttribute("data-nur-prices", "1");
-    tb.style.setProperty("table-layout", "fixed", "important");
-    tb.style.setProperty("width", "100%", "important");
-    tb.style.setProperty("max-width", "100%", "important");
-    tb.style.setProperty("min-width", "0", "important");
-    /* الهوامش الكبيرة على الجدول هي اللي كانت بتعمل الفراغ الأبيض تحت الصفوف */
-    tb.style.setProperty("margin", "0", "important");
-    /* الحاوية اللي حوالين الجدول بتاخد ارتفاع ثابت من التطبيق فبتسيب فراغ كبير تحته */
-    var wr = tb.parentElement;
-    if (wr && /overflow-x-auto/.test(wr.className || "")) {
-      wr.style.setProperty("height", "auto", "important");
-      wr.style.setProperty("max-height", "none", "important");
-      wr.style.setProperty("min-height", "0", "important");
-    }
-    var cells = tb.querySelectorAll("th,td");
-    for (var ci = 0; ci < cells.length; ci++) {
-      cells[ci].style.setProperty("padding", "4px 1px", "important");
-      cells[ci].style.setProperty("font-size", "9.5px", "important");
-      cells[ci].style.setProperty("line-height", "1.3", "important");
-      cells[ci].style.setProperty("white-space", "nowrap", "important");
-      cells[ci].style.setProperty("text-align", "center", "important");
-      cells[ci].style.setProperty("overflow-wrap", "anywhere", "important");
-    }
+    /* أسماء الباقات تبقى قصيرة عشان الهيدر يفضل سطر واحد */
     var heads = tb.querySelectorAll("thead th");
     for (var i = 0; i < heads.length; i++) {
       var h = heads[i], tx = (h.textContent || "").trim();
@@ -72,17 +48,40 @@
       if (m) h.textContent = m[1] + " (" + m[2] + ")";
       else if (/^الإجراءات$/.test(tx)) h.textContent = "إجراءات";
     }
-    var cols = tb.querySelectorAll("thead th").length;
-    if (!cols) return;
-    var cg = tb.querySelector("colgroup");
-    if (!cg) { cg = document.createElement("colgroup"); tb.insertBefore(cg, tb.firstChild); }
-    if (cg.children.length !== cols) {
-      cg.innerHTML = "";
-      for (var j = 0; j < cols; j++) {
-        var c = document.createElement("col");
-        var isFirst = j === 0, isLast = j === cols - 1;
-        c.style.width = isFirst ? "26%" : (isLast ? "16%" : (58 / (cols - 2)) + "%");
-        cg.appendChild(c);
+    /* عرض مقروء لكل عمود: الدولة أوسع، الباقات ~١١٠px، الإجراءات تكفي الزراير */
+    var n = heads.length;
+    for (var k = 0; k < n; k++) {
+      var w = (k === 0) ? 96 : (k === n - 1 ? 132 : 112);
+      heads[k].style.setProperty("min-width", w + "px", "important");
+    }
+    /* الهوامش الكبيرة على الجدول هي اللي كانت بتعمل الفراغ الأبيض تحت الصفوف */
+    tb.style.setProperty("margin", "0", "important");
+    var wr = tb.parentElement;
+    if (wr) {
+      wr.style.setProperty("overflow-x", "auto", "important");
+      wr.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+      wr.style.setProperty("touch-action", "pan-x pan-y", "important");
+      wr.style.setProperty("height", "auto", "important");
+      wr.style.setProperty("max-height", "none", "important");
+      wr.style.setProperty("min-height", "0", "important");
+      /* السحب بالإصبع: بنحرك الجدول بإيدينا لأن السكرول الأصلي مش بيستجيب هنا */
+      if (!wr.__nurDrag) {
+        wr.__nurDrag = true;
+        var sx = 0, sl = 0, dragging = false;
+        wr.addEventListener("touchstart", function (e) {
+          if (e.touches.length !== 1) return;
+          dragging = true; sx = e.touches[0].clientX; sl = wr.scrollLeft;
+        }, { passive: true });
+        wr.addEventListener("touchmove", function (e) {
+          if (!dragging || e.touches.length !== 1) return;
+          var dx = e.touches[0].clientX - sx;
+          if (Math.abs(dx) < 3) return;
+          /* RTL: السكرول من اليمين للشمال، فالإشارة معاكسة */
+          wr.scrollLeft = sl + dx;
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        wr.addEventListener("touchend", function () { dragging = false; }, { passive: true });
+        wr.addEventListener("touchcancel", function () { dragging = false; }, { passive: true });
       }
     }
   }
