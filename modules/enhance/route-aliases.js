@@ -38,6 +38,15 @@
     var r = h.slice(0, i), rest = h.slice(i + 1);
     if (!TABROUTES.hasOwnProperty(r) || !rest) return false;
     try { sessionStorage.setItem("nur-tab-" + r, rest); } catch (e) { /* محجوب */ }
+    /* نفس السبب: أول تحميل لازم الهاش يبقى #/noor قبل ما الموجّه يشتغل،
+       وإلا الراوت #/noor/الطلاب مش معروف عند الموجّه فيرمي المستخدم على #/home. */
+    /* أول تحميل: replaceState بتحدّد الهاش فورًا قبل ما الموجّه يشتغل (وإلا
+       #/noor/الطلاب مش معروف عنده فيرمي المستخدم على #/home). بعد كده
+       (تاب اتضغط أو hash اتغير والتطبيق شغال) نسيب location.replace
+       تطلق hashchange زي الأصل. */
+    if (document.readyState === "loading") {
+      try { history.replaceState(null, "", "#/" + r); return true; } catch (e) { /* محجوب */ }
+    }
     location.replace("#/" + r);
     return true;
   }
@@ -50,7 +59,12 @@
   function academyNow() {
     var h = (location.hash || "").replace(/^#\/?/, "");
     if (h !== "academy" && h.indexOf("academy/") !== 0 && h.indexOf("academy?") !== 0) return false;
-    location.replace("#/noor" + h.slice(7));
+    var target = "#/noor" + h.slice(7);
+    /* أول تحميل (قبل ما الموجّه يتنفّذ): replaceState بتحطّ الهاش فورًا وبشكل
+       متزامن، فـ tabNow اللي بعدها بيشوفه. location.replace كانت بتتأجّل،
+       فالهاش كان يوصل للموجّه لسه #/academy/الطلاب → راوت مش معروف → #/home. */
+    try { history.replaceState(null, "", target); }
+    catch (e) { location.replace(target); }
     return true;
   }
 
