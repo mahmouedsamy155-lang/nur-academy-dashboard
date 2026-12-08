@@ -429,7 +429,8 @@
         r.appendChild(ce("td", null, aName(s.academy_id)));
         r.appendChild(ce("td", null, tName(s.teacher_id)));
         r.appendChild(ce("td", null, s.nationality || "—"));
-        r.appendChild(ce("td", null, num(lessonCount(s.id))));
+        var lcN = lessonCount(s.id);
+        r.appendChild(ce("td", null, lcN > 0 ? num(String(lcN)) : "—"));
         r.appendChild(ce("td", null, s.memorized || "—"));
         r.appendChild(ce("td", null, fmtDate(s.joined_at || s.created_at)));
         var tdA = ce("td");

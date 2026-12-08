@@ -29,6 +29,8 @@
     "#nur-stm .nst-grid b{display:block;color:#8a7a55;font-weight:600;font-size:10px;margin-bottom:2px}",
     "#nur-stm .nst-wa{color:#1d6b2c;font-weight:700;text-decoration:none}",
     "@media(min-width:768px){#nur-students #nur-stm,#nur-stm{display:none!important}}",
+    "@media(min-width:768px){#nur-students th:last-child,#nur-students td:last-child{min-width:104px!important}}",
+    "@media(max-width:767px){#nur-students{padding-bottom:96px!important}}",
     "@media(max-width:767px){body.nur-stm-on .st-scroll{display:none!important}body.nur-stm-on #nur-stm{display:table!important}body.nur-stm-on #nur-acad-tbl,body.nur-stm-on .nur-acad-wrap,body.nur-stm-on .nur-tscroll:has(#nur-acad-tbl){display:none!important}}"
   ].join("");
 
