@@ -1253,7 +1253,7 @@
           el(
             'span',
             null,
-            'الوضع التجريبي: لا يوجد Client ID في google-config.js بعد. الدخول هنا تجريبي والمزامنة تجري على الجهاز نفسه — الشكل والخطوات تعمل للمراجعة، وبمجرد إضافة Client ID يعمل الدخول الحقيقي.'
+            'المزامنة بين الأجهزة لسه مش مفعّلة — بياناتك على الجهاز ده. اعمل نسخة احتياطية لو هتفتح على جهاز تاني.'
           )
         );
         c.appendChild(note);
@@ -1268,7 +1268,7 @@
         btn.appendChild(document.createTextNode('الدخول بجوجل — غير مفعّل بعد'));
         btn.disabled = true;
         btn.setAttribute('aria-disabled', 'true');
-        btn.title = 'المزامنة بين الأجهزة محتاجة Client ID من Google، ولسه ما اتحطش.';
+        btn.title = 'المزامنة بين الأجهزة لسه مش مفعّلة — بياناتك على الجهاز ده.';
       } else {
         btn.appendChild(document.createTextNode('الدخول بجوجل'));
       }
