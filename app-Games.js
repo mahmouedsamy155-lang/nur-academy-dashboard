@@ -1899,6 +1899,7 @@ function Play({ game, cfg, quran, onExit, onHome }) {
   const [round, setRound] = useState(0);
   const [showText, setShowText] = useState(!cfg.hideText);
   const [teacherText, setTeacherText] = useState(false);
+  const pinRef = useRef({});
   const [muted, setMuted] = useState(MUTED);
   const [wonSurah, setWonSurah] = useState(null);
   const [score, setScore] = useState(0);
@@ -1914,7 +1915,9 @@ function Play({ game, cfg, quran, onExit, onHome }) {
     timeEl = useRef(null), timePill = useRef(null), progEl = useRef(null), subEl = useRef(null),
     panelRef = useRef(null);
 
-  const stage = stages[Math.min(idx, total - 1)] || { name: "", ayahs: [] };
+  const baseStage = stages[Math.min(idx, total - 1)] || { name: "", ayahs: [] };
+  const pinned = pinRef.current[idx];
+  const stage = pinned ? Object.assign({}, baseStage, { name: pinned }) : baseStage;
   const students = (data && data.students) || [];
   const isCanvas = !!IMPL[game.id];
   const soloNoGrade = (game.kind === "solo" && game.id !== "wheel");
@@ -1957,7 +1960,7 @@ function Play({ game, cfg, quran, onExit, onHome }) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = GW * dpr; canvas.height = GH * dpr;
     const items = (stage && stage.wheelItems) || (cfg.stages[0] && cfg.stages[0].wheelItems) || [];
-    const names = cfg.stages.map((st) => st.name).filter(Boolean);
+    const names = pinned ? [pinned] : cfg.stages.map((st) => st.name).filter(Boolean);
     const obj = IMPL[game.id](apiRef.current, { items, surahs: names, tasmi: !cfg.free });
     objRef.current = obj;
     if (obj.spin && game.id === "wheel") { /* يبدأ بالسكون */ }
@@ -1997,6 +2000,11 @@ function Play({ game, cfg, quran, onExit, onHome }) {
 
   function grade(g) {
     setGrades((gs) => { const n = gs.slice(); n[idx] = g; return n; });
+    if (g === "يعاد") {
+      pinRef.current[idx] = wonSurah || (stage && stage.name) || "";
+    } else {
+      delete pinRef.current[idx];
+    }
     if (g === "يعاد") {
       setWonSurah(null); setScore(0);
       setPhase("play"); setRound((r) => r + 1);

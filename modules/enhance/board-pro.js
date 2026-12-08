@@ -126,7 +126,7 @@
     ".bp-toggle.on{background:#B78A2E}",
     ".bp-toggle.on::after{inset-inline-start:21px}",
     ".bp-preview{margin:8px 0;border:1px solid rgba(0,0,0,.16);border-radius:12px;overflow:auto;max-height:50dvh;background:#fff;flex:0 0 auto}",
-    ".bp-book{position:fixed;top:56px;inset-inline-start:8px;width:min(240px,62vw);height:min(465px,60vh);z-index:190;background:#fffdf7;border:1px solid #e3d9c4;border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;direction:rtl}",
+    ".bp-book{position:fixed;top:56px;inset-inline-start:8px;width:min(50vw,210px);height:min(58vh,520px);z-index:190;background:#fffdf7;border:1px solid #e3d9c4;border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;direction:rtl}",
     ".bp-book-frame{flex:1;width:100%;border:0;background:#fff;-webkit-overflow-scrolling:touch}",
     ".bp-book-head{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #eee2c8;font:700 13px/1.2 Cairo,system-ui,sans-serif;color:#3b2e12}",
     ".bp-book-page{margin-inline-start:auto;color:#8a7550;font-weight:600;font-size:11px}",
@@ -612,6 +612,8 @@
     el.pageSel.setAttribute("data-keep-latin", "1");
     el.pageSel.title = "الانتقال إلى صفحة";
     el.pageSel.setAttribute("aria-label", "الانتقال إلى صفحة");
+    el.pageSel.style.direction = "ltr";
+    el.pageSel.style.unicodeBidi = "isolate";
     el.pageSel.addEventListener("change", function () { goTo(Number(el.pageSel.value)); });
     pgGroup.appendChild(el.pageSel);
     pgGroup.appendChild(ib("prev", "الصفحة التالية", function () { go(1); }));
@@ -2675,6 +2677,18 @@
     var fr = ce("iframe", "bp-book-frame");
     fr.setAttribute("title", "الكتاب");
     fr.setAttribute("loading", "eager");
+    fr.addEventListener("load", function () {
+      try {
+        var d = fr.contentDocument;
+        if (!d || d.getElementById("bp-embed-css")) return;
+        var st = d.createElement("style");
+        st.id = "bp-embed-css";
+        st.textContent = "a[href$=\"/home\"],header,nav,footer,[class*=app-header],[class*=bottom-nav],[class*=bottomnav],[class*=tabbar],[class*=appbar],[class*=app-bar]{display:none!important}"
+          + "main.app-main{padding:0!important;margin:0!important;max-width:100%!important}"
+          + "body{padding:0!important;margin:0!important;background:#fffdf7}";
+        d.head.appendChild(st);
+      } catch (e) {}
+    });
     fr.src = location.pathname + "#/tools/book";
     pan.appendChild(fr);
     document.body.appendChild(pan);
