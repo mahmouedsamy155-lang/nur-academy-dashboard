@@ -126,7 +126,8 @@
     ".bp-toggle.on{background:#B78A2E}",
     ".bp-toggle.on::after{inset-inline-start:21px}",
     ".bp-preview{margin:8px 0;border:1px solid rgba(0,0,0,.16);border-radius:12px;overflow:auto;max-height:50dvh;background:#fff;flex:0 0 auto}",
-    ".bp-book{position:fixed;inset-block-start:56px;inset-block-end:64px;inset-inline-start:8px;width:min(46%,210px);z-index:190;background:#fffdf7;border:1px solid #e3d9c4;border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;direction:rtl}",
+    ".bp-book{position:fixed;top:56px;inset-inline-start:8px;width:min(240px,62vw);height:min(465px,60vh);z-index:190;background:#fffdf7;border:1px solid #e3d9c4;border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;direction:rtl}",
+    ".bp-book-frame{flex:1;width:100%;border:0;background:#fff;-webkit-overflow-scrolling:touch}",
     ".bp-book-head{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #eee2c8;font:700 13px/1.2 Cairo,system-ui,sans-serif;color:#3b2e12}",
     ".bp-book-page{margin-inline-start:auto;color:#8a7550;font-weight:600;font-size:11px}",
     ".bp-book-body{flex:1;overflow:auto;padding:8px;font:15px/1.9 Amiri,serif;text-align:justify;text-align-last:start;color:#111}",
@@ -2653,11 +2654,11 @@
     return cv;
   }
 
-  /* ---------- فتح الكتاب بجانب السبورة ---------- */
-  var bookEl = null, bookPage = 1, bookRender = null, bookList = [];
+  /* ---------- فتح الكتاب بجانب السبورة (iframe على أداة الكتاب) ---------- */
+  var bookEl = null;
   function bookClose() {
     if (bookEl && bookEl.parentNode) bookEl.parentNode.removeChild(bookEl);
-    bookEl = null; bookRender = null;
+    bookEl = null;
   }
   function openBookBeside() {
     if (bookEl) { bookClose(); toast("اتقفل الكتاب"); return; }
@@ -2665,49 +2666,19 @@
     pan.id = "bp-book";
     var head = ce("div", "bp-book-head");
     head.appendChild(ce("b", "", "الكتاب"));
-    var lab = ce("span", "bp-book-page", "");
-    head.appendChild(lab);
     var x = ce("button", "bp-btn", "✕");
     x.type = "button"; x.title = "إغلاق الكتاب"; x.setAttribute("aria-label", "إغلاق الكتاب");
     x.style.cssText = "margin:0;padding:4px 8px;font-size:12px";
     x.onclick = function () { bookClose(); };
     head.appendChild(x);
     pan.appendChild(head);
-    var body = ce("div", "bp-book-body");
-    body.setAttribute("dir", "rtl");
-    pan.appendChild(body);
-    var bar = ce("div", "bp-book-bar");
-    var bPrev = ce("button", "bp-btn", "‹");
-    bPrev.type = "button"; bPrev.title = "الصفحة السابقة";
-    bPrev.onclick = function () { if (bookPage > 1) { bookPage--; draw(); } };
-    var bIns = ce("button", "bp-btn", "إدراج");
-    bIns.type = "button"; bIns.title = "إدراج الصفحة في السبورة";
-    bIns.onclick = function () {
-      if (!bookList.length) return;
-      insertHtmlBlock(mushafHtml(bookList, bookPage), PAGE_W, 1500, PAGE_FS, 1.9, 32, function () {
-        toast("تم إدراج صفحة " + toAr(bookPage));
-      });
-    };
-    var bNext = ce("button", "bp-btn", "›");
-    bNext.type = "button"; bNext.title = "الصفحة التالية";
-    bNext.onclick = function () { if (bookPage < 604) { bookPage++; draw(); } };
-    bar.appendChild(bNext); bar.appendChild(bIns); bar.appendChild(bPrev);
-    pan.appendChild(bar);
+    var fr = ce("iframe", "bp-book-frame");
+    fr.setAttribute("title", "الكتاب");
+    fr.setAttribute("loading", "eager");
+    fr.src = location.pathname + "#/tools/book";
+    pan.appendChild(fr);
     document.body.appendChild(pan);
     bookEl = pan;
-    function draw() {
-      lab.textContent = "صفحة " + toAr(bookPage);
-      bPrev.disabled = bookPage <= 1;
-      bNext.disabled = bookPage >= 604;
-      body.innerHTML = '<p style="text-align:center;color:#8a7550">جارٍ التحميل…</p>';
-      pageAyahs(bookPage, function (list) {
-        bookList = list || [];
-        body.innerHTML = bookList.length ? mushafHtml(bookList, bookPage) : '<p style="text-align:center">لا توجد آيات</p>';
-        body.scrollTop = 0;
-      });
-    }
-    bookRender = draw;
-    draw();
     toast("الكتاب اتفتح جانب السبورة");
   }
 
@@ -2758,7 +2729,6 @@
     var page = 1;
     function render() {
       inP.value = page;
-      if (bookEl && bookRender) { bookPage = page; bookRender(); }
       bPrev.disabled = page <= 1;
       bNext.disabled = page >= 604;
       pageAyahs(page, function (list) {
