@@ -15,9 +15,12 @@
           var st = (q.result || []).filter(function (r) { return r.table === "students"; }).map(function (r) { return r.value || {}; });
           var active = 0, paused = 0;
           st.forEach(function (s) {
-            var v = String(s.status || "").toLowerCase();
-            if (v === "paused" || v === "inactive" || v === "stopped" || v === "archived") paused++;
-            else if (v === "" || v === "active" || v === "pending") active++;
+            var v = String(s.status == null ? "" : s.status).trim().toLowerCase();
+            /* الحالة بتيجي عربي من الاستيراد («نشط» / «متوقف») وبالإنجليزي من غير كده،
+               وبعض الصفوف معاها active بوليان — بنقبل التلاتة */
+            var stopped = /متوقف|منتهي|موقوف|منسحب|paused|inactive|stopped|archived|ended|cancel/.test(v);
+            if (s.active === false) stopped = true;
+            if (stopped) paused++; else active++;
           });
           res({ total: st.length, active: active, paused: paused });
         };

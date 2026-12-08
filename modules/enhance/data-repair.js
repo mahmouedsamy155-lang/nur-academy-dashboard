@@ -2,20 +2,23 @@
    - المعرّفات كلها تبقى نص (كانت أرقام عند بعض السجلات، فالمقارنة بـ === كانت بتفشل
      واسم الطالب/المعلم يظهر «—» في جدول الحصص).
    - أي قيمة مكتوبة نصًّا «undefined» أو «null» أو «NaN» في التاريخ/الوقت تبقى فاضية.
+   - العدّادات (الرئيسية + نظرة عامة) بتعدّ السجلات بحقل active، والسجلات المستوردة
+     جاية بحقل status بس — فبنشتق active من status.
 
    الأمان (بياناته موجودة على تليفونه بس):
    1) قبل أي تعديل، بنكتب نسخة كاملة من المخزن في قاعدة بيانات مستقلة
       «nur-pre-repair-backup» ومعاها وقت النسخة — وبتفضل موجودة للأبد، مش بتتمسح.
    2) لو أي خطوة فشلت، بنرجّع المخزن بالكامل من النسخة ونسيبه زي ما كان.
-   3) العلم «nur.repair.v2» بيمنع إنه يشتغل تاني أو يتعارض مع استيراد جديد. */
+   3) كل صف بنصلّحه بياخد علامة __nr، فالصف مش بيتصلّح مرتين أبدًا، والصفوف
+      الجديدة (استيراد جديد) بتتصلّح هي بس من غير ما نلمس اللي اتصلّح قبل كده. */
 (function () {
   "use strict";
-  var FLAG = "nur.repair.v3";
+  var MARK = "__nr";
   var BACKUP_DB = "nur-pre-repair-backup";
-  var DONE = "done";
+  var RELOAD_KEY = "nur.repair.reloads";
 
-  function setFlag(v) { try { localStorage.setItem(FLAG, v); } catch (e) { } }
-  function getFlag() { try { return localStorage.getItem(FLAG); } catch (e) { return DONE; } }
+  function reloads() { try { return +(sessionStorage.getItem(RELOAD_KEY) || 0); } catch (e) { return 9; } }
+  function bumpReload() { try { sessionStorage.setItem(RELOAD_KEY, String(reloads() + 1)); } catch (e) { } }
 
   function openDB() {
     return new Promise(function (res, rej) {
@@ -65,6 +68,7 @@
 
   function needsFix(v) {
     if (!v || typeof v !== "object") return false;
+    if (v[MARK]) return false;
     if (typeof v.id === "number") return true;
     var idKeys = ["student_id", "teacher_id", "academy_id", "subscription_id", "lesson_id", "series_id"];
     for (var i = 0; i < idKeys.length; i++) if (typeof v[idKeys[i]] === "number") return true;
@@ -84,15 +88,15 @@
     ["date", "start_time", "end_time", "time", "joined_at", "created_at"].forEach(function (k) {
       if (v[k] === "undefined" || v[k] === "null" || v[k] === "NaN") v[k] = null;
     });
-    /* عدادات الرئيسية بتعدّ السجلات بـ active — سجلات مستوردة كتير جاية من غير الحقل ده */
+    /* العدادات بتعدّ السجلات بـ active — سجلات مستوردة كتير جاية من غير الحقل ده */
     if (v.active === undefined && v.status !== undefined && v.status !== null && v.status !== "") {
       v.active = !/متوقف|منتهي|موقوف|paused|ended|inactive/i.test(String(v.status));
     }
+    v[MARK] = 1;
     return row;
   }
 
   function run() {
-    if (getFlag() === DONE) return;
     var db = null, snapshot = null, changed = false;
     openDB()
       .then(function (d) {
@@ -101,27 +105,22 @@
       })
       .then(function (rows) {
         var targets = rows.filter(function (r) { return r && needsFix(r.value); });
-        if (!targets.length) { setFlag(DONE); return null; }
-        // نسخة كاملة قبل أي تعديل — وبتفضل محفوظة
+        if (!targets.length) return null;
+        /* نسخة كاملة قبل أي تعديل — وبتفضل محفوظة للأبد */
         return writeBackup(JSON.parse(JSON.stringify(rows))).then(function () {
           snapshot = rows;
-          var fixed = rows.map(function (r) { return needsFix(r.value) ? fixRow(JSON.parse(JSON.stringify(r))) : r; });
+          var fixed = rows.map(function (r) { return (r && needsFix(r.value)) ? fixRow(JSON.parse(JSON.stringify(r))) : r; });
           return writeAll(db, fixed).then(function () { changed = true; });
         });
       })
       .then(function () {
-        setFlag(DONE);
-        if (changed) location.reload();
+        if (changed && reloads() < 2) { bumpReload(); location.reload(); }
       })
       .catch(function () {
-        // فشل في أي خطوة: نرجّع المخزن زي ما كان ونسيبه
-        if (snapshot) {
-          writeAll(db, snapshot).catch(function () { }).then(function () { setFlag(DONE); });
-        } else {
-          setFlag(DONE);
-        }
+        /* فشل في أي خطوة: نرجّع المخزن زي ما كان ونسيبه */
+        if (snapshot && db) writeAll(db, snapshot).catch(function () { });
       });
   }
 
-  try { run(); } catch (e) { setFlag(DONE); }
+  try { run(); } catch (e) { }
 })();
