@@ -24,8 +24,8 @@
     vids: {},
     z: 1, px: 0, py: 0,
     i: 0,
-    color: "#2B2B2B",
-    width: 3,
+    color: "#111111",
+    width: 4,
     eraser: false,
     tool: "pen",
     selVid: null,
@@ -676,7 +676,13 @@
       var st = el.stage || el.canvas.parentNode;
       var w = st ? st.clientWidth : 0;
       var dpr = window.devicePixelRatio || 1;
-      if (w && el.canvas.width !== Math.round(w * dpr)) {
+      /* عرض الورقة هو w-16 مش w — الفرق ده كان بيخلّي الشرط يتحقق كل ٨٠٠ms،
+         وكل مرة بيعيد ضبط الكانفس ويمسح الخط اللي تحت الإيد */
+      /* بنقارن مقاس المسرح اللي اتضبط عليه الكانفس آخر مرة — أي مقارنة تانية
+         (زي عرض الورقة أو w*dpr) بتفضل غلط فتعيد الضبط كل ٨٠٠ms وتمسح الخط */
+      var sh2 = st ? st.clientHeight : 0;
+      var changed = (Math.abs(w - (el._stageW || 0)) > 1) || (Math.abs(sh2 - (el._stageH || 0)) > 1);
+      if (w && !S.drawing && changed) {
         el._lastW = w;
         try { resizeCanvas(); } catch (e) { if (window.console) console.error("bp-sync-resize", e); }
       }
@@ -725,6 +731,9 @@
     applyZoom();
   }
   function resizeCanvas() {
+    /* إعادة الضبط بتعمل canvas.width = … وده بيمسح اللوحة كلها.
+       ممنوع يحصل وإحنا بنرسم. */
+    if (S.drawing) return;
     var stage = el.stage || el.canvas.parentNode;
     var pad = 0;
     if (el.stage) {
@@ -750,6 +759,8 @@
       if (el.stage) padL = parseFloat(window.getComputedStyle(el.stage).paddingLeft) || 0;
       el.paper.style.left = Math.round(padL + Math.max(0, (sw - w) / 2)) + "px";
     }
+    el._stageW = stage.clientWidth;
+    el._stageH = stage.clientHeight;
     redraw();
     renderVideos();
     applyZoom();
@@ -796,6 +807,22 @@
     if (!imgCache[src]) { var im = new Image(); im.src = src; imgCache[src] = im; }
     return imgCache[src];
   }
+  function paintGridRect(ctx, x0, y0, x1, y1) {
+    if (!S.grid) return;
+    var dpr = window.devicePixelRatio || 1;
+    var step = Math.max(8, Math.round(18 * dpr));
+    var r = Math.max(0.8, 1.1 * dpr);
+    ctx.save();
+    ctx.fillStyle = "rgba(36,48,36,.16)";
+    var gx = Math.max(step / 2, Math.floor(x0 / step) * step + step / 2);
+    var gy = Math.max(step / 2, Math.floor(y0 / step) * step + step / 2);
+    for (var x = gx; x <= x1; x += step) {
+      for (var y = gy; y <= y1; y += step) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function paintGrid(ctx, W, H) {
     if (!S.grid) return;
     var dpr = window.devicePixelRatio || 1;
@@ -811,6 +838,8 @@
     ctx.restore();
   }
   function redraw() {
+    /* ممنوع نمسح اللوحة وإحنا بنرسم — ده كان بيقطع الخط في نص السحبة */
+    if (S.drawing) return;
     var ctx = el.canvas.getContext("2d");
     var W = el.canvas.width, H = el.canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -942,12 +971,18 @@
     });
     c.addEventListener("pointermove", function (ev) {
       if (!S.drawing) return;
-      var p = pos(ev);
       if (S.tool === "pen" || S.eraser) {
-        drawSeg(last, p); last = p;
-        if (stroke) stroke.pts.push(pagePt(p));
+        /* النقط الوسيطة اللي المتصفح بيجمّعها — من غيرها الخط بيطلع متقطع */
+        var evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : null;
+        if (!evs || !evs.length) evs = [ev];
+        for (var i = 0; i < evs.length; i++) {
+          var pp = pos(evs[i]);
+          drawSeg(last, pp); last = pp;
+          if (stroke) stroke.pts.push(pagePt(pp));
+        }
         return;
       }
+      var p = pos(ev);
       if (shape) { shape.b = p; drawShapePreview(); }
     });
     function drawShapePreview() {
@@ -961,7 +996,7 @@
       drawShape(g, shape.a, shape.b);
     }
     function drawShape(g, a, b) {
-      var scale = c.width / 1200;
+      var scale = c.width / Math.max(1, c.clientWidth || 1);
       g.save();
       g.lineCap = "round"; g.lineJoin = "round";
       g.lineWidth = S.width * scale;
@@ -1047,16 +1082,29 @@
     function drawSeg(a, b) {
       S.v++;
       var ctx2 = c.getContext("2d");
-      var scale = c.width / 1200;
+      /* سمك الخط بوحدات الشاشة: c.width بيكسل جهاز، clientWidth بيكسل CSS */
+      var scale = c.width / Math.max(1, c.clientWidth || 1);
       ctx2.save();
       ctx2.lineCap = "round";
       ctx2.lineJoin = "round";
       ctx2.lineWidth = (S.eraser ? S.width * 4 : S.width) * scale;
-      ctx2.strokeStyle = S.eraser ? "#ffffff" : S.color;
+      if (S.eraser) {
+        /* الممحاة بتمسح باللون الورق نفسه (مش أبيض) وبعدها بترجّع نقط
+           الشبكة اللي عدّت عليها، فمافيش شريط أبيض ولا شبكة ممسوحة */
+        ctx2.strokeStyle = PAPER;
+      } else {
+        ctx2.strokeStyle = S.color;
+      }
       ctx2.beginPath();
       ctx2.moveTo(a.x, a.y);
       ctx2.lineTo(b.x + 0.01, b.y + 0.01);
       ctx2.stroke();
+      if (S.eraser) {
+        var m = ctx2.lineWidth / 2 + 2;
+        paintGridRect(ctx2,
+          Math.min(a.x, b.x) - m, Math.min(a.y, b.y) - m,
+          Math.max(a.x, b.x) + m, Math.max(a.y, b.y) + m);
+      }
       ctx2.restore();
     }
   }
