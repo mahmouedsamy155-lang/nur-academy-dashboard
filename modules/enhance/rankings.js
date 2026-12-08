@@ -61,7 +61,7 @@
   function list(title, sub, rows, unit) {
     var card = ce("div", "rk-card");
     card.appendChild(ce("h3", null, title));
-    card.appendChild(ce("p", "rk-sub", sub));
+    if (sub) card.appendChild(ce("p", "rk-sub", sub));
     if (!rows.length) { card.appendChild(ce("p", "rk-empty", "لا توجد بيانات هذا الشهر بعد.")); return card; }
     var max = rows[0].v || 1;
     rows.slice(0, 5).forEach(function (r, i) {
@@ -89,7 +89,7 @@
       if (l.student_id) {
         var o = sMap[l.student_id] || { total: 0, ok: 0 };
         o.total++;
-        if (l.attendance === "present" || l.attendance === "paid_absent") o.ok++;
+        if (l.attendance === "present") o.ok++;
         sMap[l.student_id] = o;
       }
     });
@@ -97,14 +97,15 @@
       var t = S.teachers.filter(function (x) { return x.id === id; })[0];
       return { name: t ? t.name : "—", v: tMap[id] };
     }).sort(function (a, b) { return b.v - a.v; });
-    var sRows = Object.keys(sMap).filter(function (id) { return sMap[id].total > 0; }).map(function (id) {
-      var s = S.students.filter(function (x) { return x.id === id; })[0];
-      return { name: s ? s.name : "—", v: Math.round((sMap[id].ok / sMap[id].total) * 100) };
+    /* زي القديم بالحرف: كل الطلاب، والرقم = عدد الحصص الحاضرة، والترتيب تنازلي، أول ٥ */
+    var sRows = S.students.map(function (s) {
+      var o = sMap[s.id];
+      return { name: s.name || "بدون اسم", v: o ? o.ok : 0 };
     }).sort(function (a, b) { return b.v - a.v; });
 
     var grid = ce("div", "rk-grid");
     grid.appendChild(list("أكثر المعلمين نشاطًا (هذا الشهر)", "عدد الحصص المسجلة", tRows, "حصة"));
-    grid.appendChild(list("أكثر الطلاب التزامًا (هذا الشهر)", "نسبة الحضور", sRows, "%"));
+    grid.appendChild(list("أكثر الطلاب التزامًا (هذا الشهر)", "", sRows, "حصة"));
     root.appendChild(grid);
     writing = false;
   }
