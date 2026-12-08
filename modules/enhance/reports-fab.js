@@ -95,8 +95,16 @@
       if (getComputedStyle(el).backgroundColor === "rgb(240, 229, 192)") el.style.setProperty("background-color", "#F3EBCF", "important");
     }
 
-    var t = document.querySelector(".route-content table");
-    if (t && s.prices) t.classList.add("nur-price-tbl");
+    /* الكلاس ده لجدول أسعار الحصص بس — مش لأول جدول في الصفحة */
+    if (s.prices) {
+      var tbs = document.querySelectorAll(".route-content table");
+      for (var ti = 0; ti < tbs.length; ti++) {
+        var ths = tbs[ti].querySelectorAll("thead th");
+        if (ths.length !== 6) continue;
+        if ((ths[0].textContent || "").trim() !== "الدولة") continue;
+        tbs[ti].classList.add("nur-price-tbl");
+      }
+    }
   }
 
   var pending = null;

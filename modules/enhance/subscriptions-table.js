@@ -72,8 +72,10 @@
     "#nur-subs .sb-search{display:flex;align-items:center;gap:6px;border:1px solid #e2d7bd;background:#fff;border-radius:10px;padding:0 8px;min-height:40px;flex:1 1 160px;max-width:240px}",
     "#nur-subs .sb-search input{border:0;outline:0;background:transparent;font-family:inherit;font-size:13px;color:#2b2419;width:100%;min-height:38px}",
     "#nur-subs .sb-search svg{width:16px;height:16px;color:#7a7059;flex:0 0 auto}",
-    "#nur-subs .sb-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;font-family:inherit;font-size:12.5px;padding:0!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}",
+    "#nur-subs .sb-btn{border:1px solid #e2d7bd!important;background:#fff!important;color:#2b2419!important;border-radius:10px;font-family:inherit;font-size:12.5px;padding:0!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}",
     "#nur-subs .sb-btn svg{width:18px;height:18px}",
+    "#nur-subs .sb-new{width:auto!important;min-width:0!important;padding:0 12px!important;gap:6px;font-size:12.5px;font-weight:700;background:#c9a227!important;border-color:#c9a227!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center}",
+    "#nur-subs .sb-new svg{width:16px;height:16px}",
     "#nur-subs .sb-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
     "#nur-subs .sb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b48a #f4efe2}",
     "#nur-subs .sb-scroll::-webkit-scrollbar{height:8px}",
@@ -159,6 +161,17 @@
     search.appendChild(inp);
     bar.appendChild(search);
 
+    var add = ce("button", "sb-btn sb-new");
+    add.type = "button";
+    add.title = "اشتراك جديد"; add.setAttribute("aria-label", "اشتراك جديد");
+    add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>اشتراك جديد</span>';
+    add.onclick = function () {
+      if (typeof window.__nurOpenStudentAdd === "function") { try { window.__nurOpenStudentAdd(); return; } catch (e) { } }
+      if (typeof window.__nurAddStudent === "function") { try { window.__nurAddStudent(); return; } catch (e) { } }
+      toast("افتح تبويب الطلاب وأضف الطالب من هناك");
+    };
+    bar.appendChild(add);
+
     var shot = ce("button", "sb-btn");
     shot.type = "button";
     shot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>';
@@ -233,7 +246,7 @@
         tbody.appendChild(r);
       });
       if (!list.length) {
-        var er2 = ce("tr"), ed = ce("td", "sb-empty-cell", S.q ? "لا يوجد طالب بهذا الاسم" : "لا توجد بيانات بعد");
+        var er2 = ce("tr"), ed = ce("td", "sb-empty-cell", S.q ? "لا يوجد طالب بهذا الاسم" : "لا توجد اشتراكات بعد");
         ed.colSpan = 6;
         er2.appendChild(ed); tbody.appendChild(er2);
       }

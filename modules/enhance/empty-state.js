@@ -111,7 +111,10 @@
     var tables = rc.querySelectorAll("table:not(.nur-hs-table)");
     for (var t = 0; t < tables.length; t++) {
       var tb = tables[t];
-      if (tb.hasAttribute("data-nur-keep")) { tb.removeAttribute("data-nur-empty"); tb.removeAttribute("data-nur-nohead"); continue; }
+      /* جداول من عندنا (الاشتراكات) لازم هيدرها يفضل ظاهر حتى وهي فاضية */
+      if (tb.hasAttribute("data-nur-keep") || /nur-subs-tbl/.test(tb.className || "")) {
+        tb.removeAttribute("data-nur-empty"); tb.removeAttribute("data-nur-nohead"); continue;
+      }
       var keepHead = isPrices(tb);
       if (!keepHead) tb.removeAttribute("data-nur-prices");
       var rows = tb.querySelectorAll("tbody tr");
