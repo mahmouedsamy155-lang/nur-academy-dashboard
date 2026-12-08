@@ -1047,7 +1047,9 @@
         idle: { cls: 'as__pill--ok', label: 'متصل' },
         offline: { cls: 'as__pill--off', label: 'بدون نت — البيانات محفوظة' },
         syncing: { cls: 'as__pill--sync', label: 'جاري المزامنة…' },
-        synced: { cls: 'as__pill--ok', label: 'متزامن ' + agoLabel(state.lastSync) },
+        synced: useMock
+          ? { cls: 'as__pill--warn', label: 'البيانات على الجهاز ده بس' }
+          : { cls: 'as__pill--ok', label: 'متزامن ' + agoLabel(state.lastSync) },
         error: { cls: 'as__pill--err', label: 'خطأ في المزامنة' }
       };
       return map[s] || map.idle;
@@ -1089,6 +1091,9 @@
       var info = statusInfo();
       pills.forEach(function (pill) {
         pill.className = 'as__pill ' + info.cls;
+        pill.title = useMock
+          ? 'المزامنة بين الأجهزة مش مفعّلة — البيانات على الجهاز ده بس. استخدم «نسخة احتياطية» في الإعدادات لتنزيل ملف وترجيعه على جهاز تاني.'
+          : '';
         pill.innerHTML = '';
         pill.appendChild(el('span', 'as__dot'));
         pill.appendChild(document.createTextNode(info.label));

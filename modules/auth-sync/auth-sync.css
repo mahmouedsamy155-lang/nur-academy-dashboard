@@ -405,3 +405,6 @@
   .as__card { padding: 14px; border-radius: 16px; }
   .as__account { gap: 10px; }
 }
+
+.as__pill--warn{background:#fdf3e0;color:#8a5514;border:1px solid #eeddb6}
+.as__pill--warn .as__dot{background:#c98a1f}

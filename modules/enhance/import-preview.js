@@ -479,6 +479,32 @@
     }
   }
 
+
+  /* نسخة احتياطية حقيقية: ملف JSON فيه كل الجداول، ينفع يترجع بالاستيراد
+     (نفس شكل نسخة التطبيق: {tables:{...}}). مفيش سحابة ولا مزامنة هنا. */
+  function exportAll() {
+    window.__nurDB().then(function (db) {
+      var q = db.transaction("rows", "readonly").objectStore("rows").getAll();
+      q.onsuccess = function () {
+        var tables = {};
+        (q.result || []).forEach(function (r) {
+          if (!r || !r.value) return;
+          var t = r.table || "records";
+          if (!tables[t]) tables[t] = [];
+          tables[t].push(r.value);
+        });
+        var payload = { app: "nur-dash", version: 2, exported_at: new Date().toISOString(), tables: tables };
+        var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "nur-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) { } }, 5000);
+      };
+    }).catch(function () { });
+  }
+
   function run() {
     var anchor = byText("استعادة نسخة");
     if (!anchor || !anchor.parentElement) return;
@@ -501,6 +527,16 @@
       f.value = "";
     };
     b.onclick = function () { f.click(); };
+    if (!anchor.parentElement.querySelector(".nur-bk-btn")) {
+      var bk = document.createElement("button");
+      bk.type = "button";
+      bk.className = "nur-bk-btn";
+      bk.textContent = "نسخة احتياطية";
+      bk.title = "تنزيل ملف فيه كل البيانات على الجهاز ده";
+      bk.style.cssText = "height:36px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid #c9a227!important;background:#f7f1e3!important;color:#6b5a24!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;cursor:pointer!important;margin-inline-start:6px";
+      bk.onclick = exportAll;
+      b.parentNode.insertBefore(bk, b.nextSibling);
+    }
     anchor.parentElement.insertBefore(b, anchor.nextSibling);
     anchor.parentElement.appendChild(f);
   }
