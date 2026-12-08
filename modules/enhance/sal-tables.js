@@ -70,7 +70,7 @@
     if (tab === "رواتب المعلمين") {
       var tb = t.querySelector("tbody");
       /* بنقرا من المخزن كل مرة — الاستيراد ممكن يكون حصل بعد التحميل */
-      loadData(function () { try { fillTeachers(tb, cols.length); } catch (e) { } });
+      loadData(function () { try { fillTeachers(tb, cols.length); publishTotals(); } catch (e) { } });
     }
     var c = t.querySelectorAll("th,td");
     for (var k = 0; k < c.length; k++) {
@@ -154,6 +154,23 @@
     });
     return total;
   }
+  /* مصدر واحد للأرقام: نفس دالة عمود الجدول بتغذّي كروت الإجمالي كمان */
+  function publishTotals() {
+    try {
+      if (!DATA.loaded) return;
+      var ids = {}, sal = 0, paidSum = 0;
+      DATA.salary.forEach(function (r) {
+        var id = String(g(r, "teacher_id", "teacherId"));
+        ids[id] = 1;
+        paidSum += Number(g(r, "paid")) || 0;
+      });
+      Object.keys(ids).forEach(function (id) { sal += salaryOf(id); });
+      window.__nurSalTotals = { sal: sal, disb: paidSum, due: Math.max(0, sal - paidSum) };
+    } catch (e) { }
+  }
+  setInterval(publishTotals, 2000);
+  document.addEventListener("nur:sal-filter", publishTotals);
+
   function fillTeachers(tbody, cols) {
     tbody.innerHTML = "";
     var list = DATA.teachers.slice();

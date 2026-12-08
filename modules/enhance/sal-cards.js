@@ -117,6 +117,34 @@
     return y === f.y && m === f.m;
   }
 
+  /* أرقام الكروت من نفس جدول الرواتب الظاهر: مجموع «إجمالي المستحق» و«المصروف» و«المتبقي» */
+  function toNum(t) {
+    var s = String(t == null ? "" : t).replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+    s = s.replace(/[^\d.]/g, "");
+    return s ? Number(s) : 0;
+  }
+  function tableSums() {
+    var tables = [].slice.call(document.querySelectorAll(".route-content table"));
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.id === "nur-salt" || !t.offsetParent) continue;
+      var heads = [].slice.call(t.querySelectorAll("thead th")).map(function (h) { return (h.textContent || "").trim(); });
+      var iDue = heads.indexOf("إجمالي المستحق"), iPaid = heads.indexOf("المصروف"), iLeft = heads.indexOf("المتبقي");
+      if (iDue < 0 || iPaid < 0 || iLeft < 0) continue;
+      var rows = t.querySelectorAll("tbody tr"), due = 0, paid = 0, left = 0, n = 0;
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].children;
+        if (!cells[iDue] || !cells[iPaid] || !cells[iLeft]) continue;
+        due += toNum(cells[iDue].textContent);
+        paid += toNum(cells[iPaid].textContent);
+        left += toNum(cells[iLeft].textContent);
+        n++;
+      }
+      if (n) return { due: due, paid: paid, left: left };
+    }
+    return null;
+  }
+
   function totals() {
     var F = monthFilter();
     var sub = 0, collected = 0, studentDue = 0;
@@ -133,6 +161,12 @@
       var paid = Number(g(r, "paid")) || 0;
       sal += total; disb += paid; teacherDue += Math.max(0, total - paid);
     });
+    /* مصدر واحد للرقم في الشاشة: بنجمع أعمدة جدول الرواتب الظاهر نفسه */
+    var fromTable = tableSums();
+    if (fromTable) { sal = fromTable.due; disb = fromTable.paid; teacherDue = fromTable.left; }
+    /* الأرقام دي لازم تطابق جدول الرواتب بالحرف — بنقراها من نفس المصدر لو موجود */
+    var shared = window.__nurSalTotals;
+    if (!fromTable && shared) { sal = Number(shared.sal) || 0; disb = Number(shared.disb) || 0; teacherDue = Number(shared.due) || 0; }
     return {
       "إجمالي اشتراكات الطلاب": sub,
       "المحصّل من الطلاب": collected,
