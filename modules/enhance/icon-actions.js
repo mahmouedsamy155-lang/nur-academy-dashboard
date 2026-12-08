@@ -35,6 +35,7 @@
       if (b.closest("#nur-lessons")) continue;
       if (b.closest("#nur-teachers")) continue;
       var t = (b.textContent || "").trim();
+      if (/^(حصة جديدة|تقارير الحصص|معلم جديد|طالب جديد|أكاديمية جديدة)$/.test(t)) { b.classList.remove("nur-act-ico"); continue; }
       if (!RE.test(t)) continue;
 
       b.setAttribute("aria-label", t);
