@@ -320,6 +320,80 @@
     } catch (e) { }
   }
 
+
+  /* ====================== حماية الملفات التالفة ======================
+     ملف غلط أو ناقص مايكسرش التطبيق: بنتحقق من الحجم والشكل قبل أي معالجة،
+     وبأي حال بنطلع برسالة وقفل — صفر كتابة وصفر إعادة تحميل. */
+  var MAX_BYTES = 8 * 1024 * 1024;
+  var MAX_NODES = 200000;
+  var MAX_DEPTH = 40;
+
+  function shapeProblem(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return "الملف مش كائن بيانات صالح.";
+    var keys = Object.keys(data);
+    if (!keys.length) return "الملف فاضي.";
+    if (keys.length > 200) return "الملف كبير أو تالف (مفاتيح أكتر من الحد).";
+    var known = keys.filter(function (k) {
+      return KNOWN.indexOf(k) > -1 || k === "data" || k === "tables";
+    });
+    if (!known.length) return "مفيش بيانات معروفة في الملف.";
+    /* مسح محدود: سقف لعدد العُقد وعمق الشجرة، عشان ملف ملولب مايعلّقش الصفحة */
+    var nodes = 0, stack = [[data, 1]];
+    while (stack.length) {
+      var it = stack.pop(), v = it[0], d = it[1];
+      nodes++;
+      if (nodes > MAX_NODES) return "الملف كبير أو تالف (سجلات أكتر من الحد).";
+      if (d > MAX_DEPTH) return "الملف كبير أو تالف (تداخل أعمق من الحد).";
+      if (Array.isArray(v)) {
+        for (var i = 0; i < v.length; i++) {
+          if (v[i] && typeof v[i] === "object") stack.push([v[i], d + 1]);
+        }
+      } else if (v && typeof v === "object") {
+        for (var k in v) {
+          if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+          var c = v[k];
+          if (c && typeof c === "object") stack.push([c, d + 1]);
+        }
+      }
+    }
+    return "";
+  }
+
+  /* رسالة واحدة + إغلاق. مفيش alert، ومفيش أي كتابة. */
+  function badFile(msg) {
+    try {
+      var old = document.querySelector(".nur-imp-ov");
+      if (old) old.remove();
+      var ov = document.createElement("div");
+      ov.className = "nur-imp-ov";
+      var pan = document.createElement("div");
+      pan.className = "nur-imp-pan";
+      pan.innerHTML = "<h3>الملف غير صالح أو ناقص</h3><div class='nur-imp-warn'>" +
+        msg + "</div><div class='nur-imp-btns'><button class='nur-imp-no'>إغلاق</button></div>";
+      ov.appendChild(pan);
+      document.body.appendChild(ov);
+      pan.querySelector(".nur-imp-no").onclick = function () { ov.remove(); };
+      ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    } catch (e) { }
+  }
+
+  /* قراءة الملف + فحصه، وبعدها بس المعاينة */
+  function readAndCheck(file, onOk) {
+    if (!file) return;
+    if (file.size > MAX_BYTES) { badFile("الملف كبير أكتر من " + Math.round(MAX_BYTES / 1048576) + " ميجا."); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { badFile("مش قادر أقرا الملف."); };
+    fr.onload = function () {
+      var data;
+      try { data = JSON.parse(String(fr.result)); }
+      catch (e) { badFile("الملف مش JSON سليم."); return; }
+      var bad = shapeProblem(data);
+      if (bad) { badFile(bad); return; }
+      onOk(data);
+    };
+    try { fr.readAsText(file); } catch (e) { badFile("مش قادر أقرا الملف."); }
+  }
+
   function panel(file, data, ex) {
     var ov = document.createElement("div");
     ov.className = "nur-imp-ov";
@@ -420,14 +494,10 @@
     f.onchange = function () {
       var file = f.files && f.files[0];
       if (!file) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        var data;
-        try { data = JSON.parse(String(fr.result)); } catch (e) { alert("الملف غير صالح — مش JSON."); return; }
-        if (!data || typeof data !== "object") { alert("الملف غير صالح."); return; }
-        existing().then(function (ex) { panel(file, data, ex); });
-      };
-      fr.readAsText(file);
+      readAndCheck(file, function (data) {
+        existing().then(function (ex) { panel(file, data, ex); })
+          .catch(function () { badFile("مش قادر أقرا البيانات الموجودة."); });
+      });
       f.value = "";
     };
     b.onclick = function () { f.click(); };
@@ -446,15 +516,10 @@
       if (!file) return;
       e.stopImmediatePropagation();
       e.preventDefault();
-      var fr = new FileReader();
-      fr.onload = function () {
-        var data;
-        try { data = JSON.parse(String(fr.result)); }
-        catch (err) { alert("الملف غير صالح — مش JSON سليم."); return; }
-        if (!data || typeof data !== "object") { alert("الملف غير صالح."); return; }
-        existing().then(function (ex) { panel(file, data, ex); });
-      };
-      fr.readAsText(file);
+      readAndCheck(file, function (data) {
+        existing().then(function (ex) { panel(file, data, ex); })
+          .catch(function () { badFile("مش قادر أقرا البيانات الموجودة."); });
+      });
     }, true);
   }
 
