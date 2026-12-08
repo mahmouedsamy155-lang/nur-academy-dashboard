@@ -258,6 +258,27 @@
       var payRows = [];
       var fin = (m.finance && typeof m.finance === "object" && !Array.isArray(m.finance)) ? m.finance : null;
       if (fin && Array.isArray(fin.payments)) {
+        /* اسم الجهة محفوظ وقت الاستيراد (مش lookup وقت العرض) */
+        function nameOf(list, id, keys) {
+          for (var q = 0; q < (list || []).length; q++) {
+            var it = list[q];
+            if (!it || String(it.id) !== String(id)) continue;
+            for (var w = 0; w < keys.length; w++) { var v = it[keys[w]]; if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim(); }
+          }
+          return "";
+        }
+        function partyName(pm) {
+          var rid = pm.recordId || pm.party_id || "";
+          if (!rid) return "";
+          if (pm.target === "salary") return nameOf(m.teachers, rid, ["name", "full_name", "teacher_name"]);
+          if (pm.target === "subscription") {
+            var sub = (m.subscriptions || []).filter(function (x) { return x && String(x.id) === String(rid); })[0];
+            if (!sub) return "";
+            var sid = sub.student_id || sub.studentId || sub.student || "";
+            return nameOf(m.students, sid, ["name", "full_name", "student_name"]);
+          }
+          return "";
+        }
         fin.payments.forEach(function (pm, i) {
           if (!pm || typeof pm !== "object") return;
           var id = pm.id || ("pay" + i);
@@ -275,6 +296,7 @@
               actor: pm.actor || "",
               created_at: pm.createdAt || pm.created_at || "",
               party_id: pm.party_id || pm.recordId || "",
+              party_name: pm.party_name || partyName(pm),
               target: pm.target || "",
               record_id: pm.recordId || "",
               cycle_id: pm.cycleId || ""
