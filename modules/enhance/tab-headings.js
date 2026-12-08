@@ -47,14 +47,29 @@
     var tbl = main().querySelector("table");
     var host = tbl ? (tbl.closest("div.rounded-xl") || tbl.parentNode) : null;
     if (!host || !host.parentNode) return;
+    var card = host.parentNode;
     var h = document.createElement("h3");
     h.textContent = "إدارة الأكاديميات";
     h.className = "nur-tab-head";
-    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0 0 8px;color:#2b2419";
-    host.parentNode.insertBefore(h, host);
+    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#2b2419;text-align:right";
+    card.insertBefore(h, card.firstChild);
   }
 
-  function run() { try { rename(); ensureAcadHead(); } catch (e) {} }
+  function teachersCleanup() {
+    if (!/noor/.test(location.hash)) return;
+    var mine = document.querySelectorAll("input.nur-search");
+    for (var i = 0; i < mine.length; i++) {
+      var w = mine[i].closest("div.relative") || mine[i].parentNode;
+      if (w && w.style.display !== "none") w.style.display = "none";
+    }
+    var tbl = main().querySelector("table");
+    if (!tbl) return;
+    var ths = tbl.querySelectorAll("thead th");
+    for (var j = 0; j < ths.length; j++) {
+      if ((ths[j].textContent || "").trim() === "تواصل") ths[j].style.width = "34px", ths[j].style.fontSize = "0px";
+    }
+  }
+  function run() { try { rename(); ensureAcadHead(); teachersCleanup(); } catch (e) {} }
   var pend = false;
   function soon() {
     if (pend) return;
