@@ -16,6 +16,10 @@
       /* أسعار الحصص: الستة أعمدة يدخلوا شاشة الموبايل زي التطبيق القديم */
       ".route-content table.nur-price-tbl{table-layout:fixed !important;width:100% !important}",
       ".route-content table.nur-price-tbl th,.route-content table.nur-price-tbl td{padding:4px 2px !important;font-size:10px !important;line-height:1.3 !important;white-space:normal !important;overflow-wrap:anywhere;text-align:center !important}",
+      /* أزرار الإجراءات تبقى مضغوطة عشان تدخل العمود */
+      ".route-content table.nur-price-tbl td:last-child{display:flex;gap:2px;justify-content:center;align-items:center;padding:2px 0 !important}",
+      ".route-content table.nur-price-tbl td:last-child button{width:20px;height:20px;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}",
+      ".route-content table.nur-price-tbl td:last-child button svg{width:12px;height:12px}",
       ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
       ".nur-mask>*{scroll-snap-align:center;font-size:11.5px!important;padding-inline:10px!important}",
       ".nur-mask::-webkit-scrollbar{display:none}"
@@ -32,18 +36,19 @@
     tb.style.setProperty("min-width", "0", "important");
     var cells = tb.querySelectorAll("th,td");
     for (var ci = 0; ci < cells.length; ci++) {
-      cells[ci].style.setProperty("padding", "4px 2px", "important");
-      cells[ci].style.setProperty("font-size", "10px", "important");
+      cells[ci].style.setProperty("padding", "4px 1px", "important");
+      cells[ci].style.setProperty("font-size", "9.5px", "important");
       cells[ci].style.setProperty("line-height", "1.3", "important");
-      cells[ci].style.setProperty("white-space", "normal", "important");
+      cells[ci].style.setProperty("white-space", "nowrap", "important");
       cells[ci].style.setProperty("text-align", "center", "important");
       cells[ci].style.setProperty("overflow-wrap", "anywhere", "important");
     }
     var heads = tb.querySelectorAll("thead th");
     for (var i = 0; i < heads.length; i++) {
       var h = heads[i], tx = (h.textContent || "").trim();
-      var m = tx.match(/^(باقة\s*\S+)\s*\((\d+)\s*حصص?\)$/);
+      var m = tx.match(/^(باقة\s*[٠-٩0-9]+)\s*\(([٠-٩0-9]+)\s*حصص?\)$/);
       if (m) h.textContent = m[1] + " (" + m[2] + ")";
+      else if (/^الإجراءات$/.test(tx)) h.textContent = "إجراءات";
     }
     var cols = tb.querySelectorAll("thead th").length;
     if (!cols) return;
@@ -54,7 +59,7 @@
       for (var j = 0; j < cols; j++) {
         var c = document.createElement("col");
         var isFirst = j === 0, isLast = j === cols - 1;
-        c.style.width = isFirst ? "32%" : (isLast ? "11%" : (43 / (cols - 2)) + "%");
+        c.style.width = isFirst ? "26%" : (isLast ? "16%" : (58 / (cols - 2)) + "%");
         cg.appendChild(c);
       }
     }
