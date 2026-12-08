@@ -124,7 +124,7 @@
     /* على اللمس: أهداف ≥٤٤px (القلم والممحاة والأحجام والألوان) */
     "@media (pointer:coarse),(max-width:767px){.bp-overlay .bp-tools .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important;border-radius:10px!important}.bp-overlay .bp-tools .bp-dot{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important}.bp-overlay .bp-tools .bp-sw{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important}.bp-head .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}",
     /* على اللمس: أعمدة الشبكة بعرض الهدف ٤٤px حتى لا تتراكب الأزرار داخل أعمدة ٣٠px */
-    "@media (pointer:coarse),(max-width:767px){.bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:44px!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab{min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:1px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab span{font-size:9px!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{order:-2!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-dot{order:-1!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sep{order:0!important}}",
+    "@media (pointer:coarse),(max-width:767px){.bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:44px!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab{min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:1px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab span{font-size:9px!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-primary{order:-3!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{order:-2!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-dot{order:-1!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sep{order:0!important}}",
     ".bp-dot i{display:block;border-radius:999px;background:currentColor}",
     ".bp-dot.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E;color:#243024}",
     ".bp-overlay.dark .bp-dot.on{color:#e8efe8}",
@@ -556,13 +556,17 @@
     });
     tools.appendChild(addM);
 
-    tools.appendChild(ib("save", "حفظ ملف السبورة (Ctrl+S)", saveFile));
-    tools.appendChild(ib("folder", "فتح ملف سبورة", openFile));
+    /* الأزرار الأساسية: مثبّتة أول الشريط على اللمس (حفظ · فتح · مسح) */
+    var bSave = ib("save", "حفظ ملف السبورة (Ctrl+S)", saveFile); bSave.classList.add("bp-primary");
+    tools.appendChild(bSave);
+    var bOpen = ib("folder", "فتح ملف سبورة", openFile); bOpen.classList.add("bp-primary");
+    tools.appendChild(bOpen);
     tools.appendChild(menu("download", "تصدير", [
       ["صورة الصفحة الحالية", exportPage],
       ["صور كل الصفحات", exportAll]
     ]));
-    tools.appendChild(ib("trash", "مسح الصفحة", clearPage, "danger"));
+    var bClear = ib("trash", "مسح الصفحة", clearPage, "danger"); bClear.classList.add("bp-primary");
+    tools.appendChild(bClear);
     tools.appendChild(ce("span", "bp-sep"));
 
     /* الأحجام: نقاط مثل القديم، العنوان «حجم N» */
