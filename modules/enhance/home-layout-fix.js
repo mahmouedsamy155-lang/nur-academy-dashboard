@@ -157,16 +157,20 @@
       }
     }
     if (sc) {
-      if (!sc.classList.contains("nur-corecols")) sc.classList.add("nur-corecols");
-      markTable(sc, CORE_STUD, sc.classList.contains("nur-corecols"));
+      if (window.__nurCoreOn === undefined) window.__nurCoreOn = true;
+      if (window.__nurCoreOn) sc.classList.add("nur-corecols"); else sc.classList.remove("nur-corecols");
+      markTable(sc, CORE_STUD, !!window.__nurCoreOn);
     }
     if (tw) markTable(tw, CORE_TEACH, true);
     if (!sc || !sc.parentElement || document.getElementById("nur-cols-btn")) return;
     var b = document.createElement("button");
     b.id = "nur-cols-btn"; b.type = "button"; b.className = "nur-cols-btn";
     b.textContent = "كل الأعمدة";
+    b.textContent = window.__nurCoreOn ? "كل الأعمدة" : "الأعمدة الأساسية";
     b.onclick = function () {
-      var on = sc.classList.toggle("nur-corecols");
+      window.__nurCoreOn = !window.__nurCoreOn;
+      var on = window.__nurCoreOn;
+      if (on) sc.classList.add("nur-corecols"); else sc.classList.remove("nur-corecols");
       markTable(sc, CORE_STUD, on);
       b.textContent = on ? "كل الأعمدة" : "الأعمدة الأساسية";
     };
