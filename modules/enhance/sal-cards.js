@@ -72,8 +72,19 @@
 
   /* فلتر الشهر/السنة اللي في الشاشة — بيأثر على الكروت زي القديم */
   function monthFilter() {
+    /* التولبار بتاعنا بيحط الشهر والسنة في window.__nurSalFilter */
+    var F = window.__nurSalFilter;
+    if (F && F.month && F.year) return { m: Number(F.month), y: Number(F.year) };
     try {
       var sels = [].slice.call(document.querySelectorAll(".route-content select"));
+      /* قوائم الشهر/السنة في التطبيق مش <select> — أزرار combobox */
+      [].slice.call(document.querySelectorAll(".route-content [role=combobox], .route-content button")).forEach(function (b) {
+        var t = (b.textContent || "").trim();
+        if (/^(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)$/.test(t) || /^٢٠\d\d$/.test(t)) {
+          var fake = { options: [{ textContent: t }], selectedIndex: 0 };
+          sels.push(fake);
+        }
+      });
       var mi = -1, yi = -1;
       var months = { "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "مايو": 5, "يونيو": 6, "يوليو": 7, "أغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12 };
       sels.forEach(function (s) {
@@ -188,6 +199,8 @@
     var row = anchor ? (anchor.parentElement && anchor.parentElement.parentElement) : null;
     if (!row) return;
     ["إجمالي مستحقات المعلمين", "الرواتب المسددة", "المتبقي للمعلمين"].forEach(function (lb) {
+      /* لو التطبيق بيرسم الكارت بنفسه بنكتب قيمته — ممنوع نكرره */
+      if (setValue(lb, T[lb])) return;
       if (row.querySelector('[data-nur-card="' + lb + '"]')) return;
       addCard(row, lb, T[lb]);
     });
@@ -201,6 +214,7 @@
     setTimeout(run, 1500);
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
+    window.addEventListener("nur:sal-filter", schedule);
     setInterval(function () { load(run); }, 9000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
