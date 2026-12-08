@@ -54,6 +54,20 @@
   }
   function aName(id) { var a = S.academies.filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
   function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
+  /* «عدد الحصص» زي القديم = الحصص اللي اتعملت فعلًا (حاضر أو غياب بأجر)،
+     مش كل حصة متسجلة. نفس تصنيف lessons-pro.js بالظبط. */
+  function lessonsDone(id) {
+    var n = 0;
+    for (var i = 0; i < S.lessons.length; i++) {
+      var l = S.lessons[i];
+      if (String(l.teacher_id) !== String(id)) continue;
+      if (String(l.status || "") === "cancelled") continue;
+      var a = String(l.attendance || "none");
+      var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
+      if (v === "present" || v === "absent_paid") n++;
+    }
+    return n;
+  }
 
   var CSS = [
     ".nur-tt-on:has(#nur-teachers)>*:not(#nur-teachers):not(.nur-tabs-sticky){display:none!important}",
@@ -69,10 +83,11 @@
     "#nur-teachers .tt-btn svg{width:17px;height:17px}",
     "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
-    "#nur-teachers table{display:table!important;width:auto!important;min-width:660px!important;table-layout:auto!important;border-collapse:collapse;font-size:12.5px}",
+    "#nur-teachers table{display:table!important;width:auto!important;min-width:820px!important;table-layout:auto!important;border-collapse:collapse;font-size:12.5px}",
     "#nur-teachers thead{display:table-header-group!important}","#nur-teachers tbody{display:table-row-group!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers th,#nur-teachers td{display:table-cell!important}","#nur-teachers colgroup{display:table-column-group!important}","#nur-teachers col{display:table-column!important}",
     "#nur-teachers th{background:#f7f1e3;color:#6b6152;font-weight:500;font-size:14px;line-height:1.3;padding:0 8px!important;height:46px!important;text-align:right!important;white-space:nowrap!important;border-bottom:1px solid #e9e0c9!important}",
-    "#nur-teachers td{padding:0 8px!important;height:46px!important;border-bottom:1px solid #f0e8d4!important;color:#3d3527;white-space:nowrap!important;text-align:right!important}","#nur-teachers th,#nur-teachers td{border-right:1px solid rgb(239,230,210)!important}","#nur-teachers th:last-child,#nur-teachers td:last-child{border-right:0!important}","#nur-teachers .tt-acts{height:46px;display:flex;align-items:center;gap:10px}","#nur-teachers .tt-nm{height:46px;display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-cnt{display:inline-flex;align-items:center;justify-content:center;color:#c9a13c}","#nur-teachers .tt-cnt svg{width:17px;height:17px}",
+    "#nur-teachers td{padding:0 8px!important;height:46px!important;border-bottom:1px solid #f0e8d4!important;color:#3d3527;white-space:nowrap!important;text-align:right!important}","#nur-teachers th,#nur-teachers td{border-right:1px solid rgb(239,230,210)!important}","#nur-teachers th:last-child,#nur-teachers td:last-child{border-right:0!important}","#nur-teachers .tt-acts{height:46px;display:flex;align-items:center;gap:10px}","#nur-teachers .tt-nm{height:46px;display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-st{display:inline-block;padding:2px 8px;border-radius:999px;background:#f4efe2;color:#6b5f47;font-size:11.5px;font-weight:700;white-space:nowrap}",
+    "#nur-teachers .tt-cnt{display:inline-flex;align-items:center;justify-content:center;color:#c9a13c}","#nur-teachers .tt-cnt svg{width:17px;height:17px}",
     "#nur-teachers .tt-nm{display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fffdf7;font-size:12px;font-weight:700;flex:0 0 auto}","#nur-teachers .tt-nmtx{color:#a8841a;font-weight:700}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
@@ -176,7 +191,7 @@
       return (t.name || "").indexOf(q) >= 0 || String(t.phone || "").indexOf(q) >= 0;
     });
 
-    var COLS = ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "تواصل", "الإجراءات"];
+    var COLS = ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "الحالة", "عدد الحصص", "تواصل", "الإجراءات"];
     var sc = ce("div", "tt-scroll");
     var t = ce("table");
     var thead = ce("thead"), hr = ce("tr");
@@ -196,6 +211,10 @@
       tr.appendChild(ce("td", null, aName(x.academy_id)));
       tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
       tr.appendChild(ce("td", null, fmtDate(x.join_date || x.created_at)));
+      var stTd = ce("td");
+      stTd.appendChild(ce("span", "tt-st", NSTATUS[x.status] || "نشط"));
+      tr.appendChild(stTd);
+      tr.appendChild(ce("td", null, num(lessonsDone(x.id))));
       var ct = ce("td");
       var wa = ce("button", "tt-cnt"); wa.type = "button"; wa.setAttribute("aria-label", "تواصل");
       wa.appendChild(ico("wa")); ct.appendChild(wa); tr.appendChild(ct);
