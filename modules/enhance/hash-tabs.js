@@ -46,17 +46,26 @@
   function clearStash(route) {
     try { sessionStorage.removeItem("nur-tab-" + route); } catch (e) { /* محجوب */ }
   }
+  /* التاب المطلوب بيتأكد مش مرة واحدة: التطبيق بيرسم تاني بعد أول كليك
+     ويرجّع التاب الافتراضي، فالمرة الواحدة كانت بتخلّي الريفريش/الفتح
+     البارد يرجع لـ«نظرة عامة». بنعيد التأكيد لحد ما التاب يفضل مفتوح
+     ٣ مرات ورا بعض، وبعدها بس بنمسح التاب المحفوظ. */
   function tryApply() {
     var r = routeOf();
     if (ROUTES[r.route] && !r.tab) { var st = takeStash(r.route); if (st) r.tab = st; }
     if (!ROUTES[r.route] || !r.tab) return;
-    var tries = 0;
+    var want = r.tab;
+    var tries = 0, good = 0;
     (function loop() {
       var cur = routeOf();
-      if (ROUTES[cur.route] && !cur.tab) { var st2 = takeStash(cur.route); if (st2) cur.tab = st2; }
-      if (!ROUTES[cur.route] || !cur.tab) return;
-      if (applyTab(cur.tab)) { clearStash(cur.route); return; }
-      if (++tries < 40) setTimeout(loop, 400);
+      if (!ROUTES[cur.route]) return;
+      var name = cur.tab || want;
+      if (applyTab(name)) {
+        if (++good >= 3) { clearStash(cur.route); return; }
+      } else {
+        good = 0;
+      }
+      if (++tries < 34) setTimeout(loop, 320);
     })();
   }
   function setHash(route, label) {
