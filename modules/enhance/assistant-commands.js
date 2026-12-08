@@ -6,8 +6,14 @@
   /* على مسار السبورة الزرار العائم بيغطي ٤ ألوان من البالتة — بنرفعه ونصغّره */
   function boardShift() {
     try {
-      var on = (location.hash || "").indexOf("#/tools/whiteboard") === 0;
-      if (document.body) document.body.classList.toggle("nur-on-board", on);
+      var h = location.hash || "";
+      var onBoard = h.indexOf("#/tools/whiteboard") === 0;
+      var onGames = h.indexOf("#/tools/games") === 0;
+      if (document.body) {
+        document.body.classList.toggle("nur-on-board", onBoard);
+        /* مسار الألعاب: الشبكة مالية الشاشة، فأي زرار عائم بيغطي كارت — بنخفي الزرار هنا */
+        document.body.classList.toggle("nur-on-games", onGames);
+      }
     } catch (e) { }
   }
   window.addEventListener("hashchange", boardShift);
@@ -43,6 +49,7 @@
     "display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:#3a2f16;",
     "background:linear-gradient(135deg,#e8c968,#c9a13c);box-shadow:0 6px 18px rgba(201,161,60,.42)}",
     ".nur-ac-btn svg{width:20px;height:20px}",
+    ".nur-on-games .nur-ac-btn{display:none!important}",
     ".nur-ac-pan{position:fixed;left:16px;bottom:140px;width:min(92vw,340px);z-index:2147482001;display:none;",
     "background:#fff;border:1px solid #ecdfc0;border-radius:16px;box-shadow:0 18px 44px rgba(40,32,12,.22);overflow:hidden;direction:rtl}",
     ".nur-ac-pan.on{display:block}",

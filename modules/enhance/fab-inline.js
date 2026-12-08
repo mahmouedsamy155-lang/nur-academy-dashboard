@@ -20,12 +20,36 @@
     return b;
   }
   function run() {
+    try { pills(); } catch (e) { }
     var fabs = document.querySelectorAll(SEL);
     if (!fabs.length) return;
     var b = bar();
     if (!b) return;
     for (var i = 0; i < fabs.length; i++) if (fabs[i].parentNode !== b) b.appendChild(fabs[i]);
   }
+  /* أي زرار عائم نصّه «جلسة تسميع» (زي مسار الألعاب) بيتحوّل لصف أدوات فوق المحتوى
+     بدل ما يقف فوق الكروت. */
+  function pills() {
+    var all = document.querySelectorAll("body *");
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (e.children.length > 3) continue;
+      var txt = (e.textContent || "").trim();
+      if (txt.indexOf("جلسة تسميع") < 0 || txt.length > 24) continue;
+      var node = e, hops = 0;
+      while (node && hops++ < 5) { if (getComputedStyle(node).position === "fixed") break; node = node.parentElement; }
+      if (!node || node === document.body || !node.parentNode) continue;
+      var b = bar();
+      if (!b || node.parentNode === b) continue;
+      node.style.setProperty("position", "static", "important");
+      node.style.setProperty("inset", "auto", "important");
+      node.style.setProperty("bottom", "auto", "important");
+      node.style.setProperty("z-index", "auto", "important");
+      node.style.setProperty("margin", "0 0 .5rem", "important");
+      b.appendChild(node);
+    }
+  }
+
   var t = null;
   function sched() { clearTimeout(t); t = setTimeout(run, 80); }
   function start() {
