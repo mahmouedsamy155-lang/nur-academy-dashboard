@@ -9,7 +9,7 @@
   var LABELS = {
     academies: "الأكاديميات", teachers: "المعلمون", students: "الطلاب", lessons: "الحصص",
     subscriptions: "الاشتراكات", salaryRecords: "اتفاقيات/رواتب المعلمين", followUps: "تقارير المتابعة",
-    prices: "أسعار الحصص", tasks: "المهام", messages: "الرسائل", activity: "سجل النشاط",
+    prices: "أسعار الحصص", payments: "الدفعات", tasks: "المهام", messages: "الرسائل", activity: "سجل النشاط",
     links: "الروابط", agreements: "اتفاقيات المعلمين", reports: "تقارير المتابعة",
     taskTypes: "أنواع المهام", gallery: "الصور", galleryCategories: "أقسام الصور", docs: "المستندات",
     settings: "الإعدادات", dailyExpectations: "التوقعات اليومية", certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات"
@@ -65,7 +65,17 @@
       if (k === "docs" && v && typeof v === "object") return Object.keys(v).length;
       return -1; /* مش سجل */
     }
+    var fin = (m.finance && typeof m.finance === "object" && !Array.isArray(m.finance)) ? m.finance : null;
+    var finParked = [];
     Object.keys(m).forEach(function (k) {
+      if (k === "finance") {
+        if (!fin) return;
+        if (Array.isArray(fin.payments) && fin.payments.length) { counts.payments = fin.payments.length; total += fin.payments.length; }
+        ["charges", "adjustments", "audit"].forEach(function (f) {
+          if (Array.isArray(fin[f]) && fin[f].length) finParked.push(f + " (" + fin[f].length + ")");
+        });
+        return;
+      }
       var n = countOf(k);
       if (NOT_IMPORTED[k]) { parked.push(NOT_IMPORTED[k]); return; }
       if (KNOWN.indexOf(k) > -1) {
@@ -74,7 +84,37 @@
       }
       parked.push((LABELS[k] || k) + " (" + k + ")");
     });
-    return { counts: counts, total: total, parked: parked, isApp: !!(obj && obj.tables) };
+    return { counts: counts, total: total, parked: parked, finParked: finParked, isApp: !!(obj && obj.tables) };
+  }
+
+  /* تقرير النقص قبل الكتابة: كل سجل ناقص حقول أساسية بيتعدّ هنا */
+  function missing(obj) {
+    var m = (obj && obj.data && typeof obj.data === "object") ? obj.data : obj;
+    function has(o) { for (var i = 1; i < arguments.length; i++) { var v = o && o[arguments[i]]; if (v !== undefined && v !== null && String(v).trim() !== "") return true; } return false; }
+    function count(list, fn) { var n = 0; (list || []).forEach(function (x) { if (x && typeof x === "object" && fn(x)) n++; }); return n; }
+    var out = [];
+    var st = Array.isArray(m.students) ? m.students : [];
+    var noG = count(st, function (x) { return !has(x, "guardian_name", "father", "father_name", "parent_name", "mother_name", "mother"); });
+    var noD = count(st, function (x) { return !has(x, "start_date", "startDate", "start"); });
+    var noP = count(st, function (x) { return !has(x, "phone", "student_phone", "mobile"); });
+    var noA = count(st, function (x) { return !has(x, "academy_id", "academyId"); });
+    if (noG) out.push(noG + " طالب بلا ولي أمر");
+    if (noD) out.push(noD + " بلا تاريخ بداية");
+    if (noP) out.push(noP + " بلا هاتف");
+    if (noA) out.push(noA + " بلا أكاديمية");
+    var te = Array.isArray(m.teachers) ? m.teachers : [];
+    var tP = count(te, function (x) { return !has(x, "phone", "teacher_phone", "mobile"); });
+    var tA = count(te, function (x) { return !has(x, "academy_id", "academyId"); });
+    if (tP) out.push(tP + " معلم بلا هاتف");
+    if (tA) out.push(tA + " معلم بلا أكاديمية");
+    var le = Array.isArray(m.lessons) ? m.lessons : [];
+    var lT = count(le, function (x) { return !has(x, "teacher_id", "teacherId"); });
+    var lS = count(le, function (x) { return !has(x, "student_id", "studentId"); });
+    var lD = count(le, function (x) { return !has(x, "date", "lesson_date", "lessonDate"); });
+    if (lT) out.push(lT + " حصة بلا معلم");
+    if (lS) out.push(lS + " حصة بلا طالب");
+    if (lD) out.push(lD + " حصة بلا تاريخ");
+    return out;
   }
 
   function existing() {
@@ -214,6 +254,36 @@
       }
       if (docRows.length) putRows(docRows);
 
+      /* finance.payments → جدول payments (سجل الدفعات) */
+      var payRows = [];
+      var fin = (m.finance && typeof m.finance === "object" && !Array.isArray(m.finance)) ? m.finance : null;
+      if (fin && Array.isArray(fin.payments)) {
+        fin.payments.forEach(function (pm, i) {
+          if (!pm || typeof pm !== "object") return;
+          var id = pm.id || ("pay" + i);
+          var kind = pm.kind || (pm.target === "salary" ? "صرف" : (pm.target === "subscription" ? "تحصيل" : ""));
+          payRows.push({
+            key: "payments:" + id,
+            table: "payments",
+            value: {
+              id: id,
+              kind: kind,
+              amount: Number(pm.amount) || 0,
+              date: pm.date || pm.createdAt || "",
+              method: pm.method || "",
+              notes: pm.notes || "",
+              actor: pm.actor || "",
+              created_at: pm.createdAt || pm.created_at || "",
+              party_id: pm.party_id || pm.recordId || "",
+              target: pm.target || "",
+              record_id: pm.recordId || "",
+              cycle_id: pm.cycleId || ""
+            }
+          });
+        });
+      }
+      if (payRows.length) putRows(payRows);
+
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
       });
@@ -243,10 +313,20 @@
     if (!a.isApp && a.total) {
       h += "<div class='nur-imp-okline'>اتحوّل: " + a.total + " سجل</div>";
     }
+    /* تقرير النقص قبل الكتابة */
+    if (!a.isApp) {
+      var miss = missing(data);
+      if (miss.length) {
+        h += "<div class='nur-imp-note'>نقص في بعض السجلات: " + miss.join(" · ") + "</div>";
+      }
+    }
     /* سطر أصفر واحد لكل حاجة هتتحفظ كما هي — مفيش حقل بيضيع */
     if (!a.isApp && a.parked.length) {
       h += "<div class='nur-imp-note'>مش هتتحوّل لشاشة جوه التطبيق (هتتحفظ كما هي): " +
         a.parked.join(" · ") + "</div>";
+    }
+    if (!a.isApp && a.finParked && a.finParked.length) {
+      h += "<div class='nur-imp-note'>قيود مالية هتتحفظ كما هي ومش هتتحوّل لشاشة: " + a.finParked.join(" · ") + "</div>";
     }
     if (ex) {
       var have = [];
@@ -256,16 +336,32 @@
       if (have.length) h += "<div class='nur-imp-warn'>عندك بيانات موجودة: " + have.join(" · ") +
         ". السجلات اللي ليها نفس الـid هتتحدّث، والباقي هيتضاف.</div>";
     }
-    if (!a.isApp && !a.total && !a.parked.length) h += "<div class='nur-imp-warn'>الملف مفيهوش أي بيانات معروفة — يمكن يكون ملف مختلف أو فاضي.</div>";
-    h += "<div class='nur-imp-btns'><button class='nur-imp-no'>إلغاء</button><button class='nur-imp-ok'>تأكيد الاستيراد</button></div>";
+    var reject = !a.isApp && !a.total;
+    if (reject) h += "<div class='nur-imp-warn'>مفيش بيانات معروفة في الملف — مش هيتكتب أي حاجة.</div>";
+    h += reject
+      ? "<div class='nur-imp-btns'><button class='nur-imp-no'>إغلاق</button></div>"
+      : "<div class='nur-imp-btns'><button class='nur-imp-no'>إلغاء</button><button class='nur-imp-ok'>تأكيد الاستيراد</button></div>";
     pan.innerHTML = h;
     ov.appendChild(pan);
     document.body.appendChild(ov);
     pan.querySelector(".nur-imp-no").onclick = function () { ov.remove(); };
-    pan.querySelector(".nur-imp-ok").onclick = function () { ov.remove(); handToApp(file); keepAll(file, data); };
+    var ok = pan.querySelector(".nur-imp-ok");
+    if (ok) ok.onclick = function () {
+      pan.querySelectorAll("button").forEach(function (b) { b.disabled = true; b.style.opacity = ".6"; });
+      var p2 = document.createElement("div");
+      p2.className = "nur-imp-okline";
+      p2.textContent = "جاري الاستيراد…";
+      pan.appendChild(p2);
+      setTimeout(function () {
+        ov.remove();
+        handToApp(file);
+        keepAll(file, data);
+      }, 60);
+    };
     ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
   }
 
+  var BYPASS = false;
   function handToApp(file) {
     var inp = main().querySelector("input[type=file][accept*='json']");
     if (!inp) { alert("مش لاقي زر استعادة نسخة في التطبيق."); return; }
@@ -273,7 +369,9 @@
       var dt = new DataTransfer();
       dt.items.add(file);
       inp.files = dt.files;
+      BYPASS = true;
       inp.dispatchEvent(new Event("change", { bubbles: true }));
+      setTimeout(function () { BYPASS = false; }, 1500);
     } catch (e) {
       alert("تعذّر تمرير الملف للتطبيق: " + e.message);
     }
@@ -290,6 +388,7 @@
     b.style.cssText = "height:36px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid #c9a227!important;background:#fff!important;color:#8a6d1f!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;cursor:pointer!important";
     var f = document.createElement("input");
     f.type = "file"; f.accept = "application/json,.json"; f.style.display = "none";
+    f.setAttribute("data-nur-imp", "1");
     f.onchange = function () {
       var file = f.files && f.files[0];
       if (!file) return;
@@ -308,10 +407,33 @@
     anchor.parentElement.appendChild(f);
   }
 
+  /* كل مسار استيراد يمر من المعاينة — حتى input التطبيق الأصلي */
+  function guard() {
+    document.addEventListener("change", function (e) {
+      var inp = e.target;
+      if (!inp || inp.tagName !== "INPUT" || inp.type !== "file") return;
+      if (inp.getAttribute("data-nur-imp") === "1") return;
+      if (BYPASS) return;
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      var fr = new FileReader();
+      fr.onload = function () {
+        var data;
+        try { data = JSON.parse(String(fr.result)); }
+        catch (err) { alert("الملف غير صالح — مش JSON سليم."); return; }
+        if (!data || typeof data !== "object") { alert("الملف غير صالح."); return; }
+        existing().then(function (ex) { panel(file, data, ex); });
+      };
+      fr.readAsText(file);
+    }, true);
+  }
+
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) {} }, 400); }
   function boot() {
-    css(); run();
+    css(); run(); guard();
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     setInterval(run, 1800);
     window.addEventListener("hashchange", function () { setTimeout(run, 400); });
