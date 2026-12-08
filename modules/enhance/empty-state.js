@@ -13,13 +13,13 @@
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
-      /* أسعار الحصص: الستة أعمدة يدخلوا شاشة الموبايل زي التطبيق القديم */
-      ".route-content table.nur-price-tbl{table-layout:fixed !important;width:100% !important}",
-      ".route-content table.nur-price-tbl th,.route-content table.nur-price-tbl td{padding:4px 2px !important;font-size:10px !important;line-height:1.3 !important;white-space:normal !important;overflow-wrap:anywhere;text-align:center !important}",
+      /* أسعار الحصص بس (مش أي جدول شايل نفس الكلاس): الستة أعمدة يدخلوا شاشة الموبايل */
+      ".route-content table[data-nur-prices='1']{table-layout:fixed !important;width:100% !important}",
+      ".route-content table[data-nur-prices='1'] th,.route-content table[data-nur-prices='1'] td{padding:4px 2px !important;font-size:10px !important;line-height:1.3 !important;white-space:normal !important;overflow-wrap:anywhere;text-align:center !important}",
       /* أزرار الإجراءات تبقى مضغوطة عشان تدخل العمود */
-      ".route-content table.nur-price-tbl td:last-child{display:flex;gap:2px;justify-content:center;align-items:center;padding:2px 0 !important}",
-      ".route-content table.nur-price-tbl td:last-child button{width:20px;height:20px;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}",
-      ".route-content table.nur-price-tbl td:last-child button svg{width:12px;height:12px}",
+      ".route-content table[data-nur-prices='1'] td:last-child{display:flex;gap:2px;justify-content:center;align-items:center;padding:2px 0 !important}",
+      ".route-content table[data-nur-prices='1'] td:last-child button{width:20px;height:20px;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}",
+      ".route-content table[data-nur-prices='1'] td:last-child button svg{width:12px;height:12px}",
       ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
       ".nur-mask>*{scroll-snap-align:center;font-size:11.5px!important;padding-inline:10px!important}",
       ".nur-mask::-webkit-scrollbar{display:none}"
@@ -27,13 +27,35 @@
     document.head.appendChild(st);
   }
 
+  /* كلاس nur-price-tbl مستخدم في التطبيق على جداول تانية (جدول الطلاب ١٣ عمود!)،
+     فبنعرف جدول أسعار الحصص من رؤوسه نفسها */
+  function isPrices(tb) {
+    var ths = tb.querySelectorAll("thead th");
+    if (ths.length !== 6) return false;
+    if ((ths[0].textContent || "").trim() !== "الدولة") return false;
+    for (var i = 1; i < ths.length - 1; i++) {
+      if (!/^باقة/.test((ths[i].textContent || "").trim())) return false;
+    }
+    return true;
+  }
+
   /* أسماء الباقات تبقى قصيرة عشان الستة أعمدة يدخلوا ٣٩٠px.
      بنكتب الأنماط inline لأن كلاسات التطبيق بتغلب الستايل شيت. */
   function fitPrices(tb) {
+    tb.setAttribute("data-nur-prices", "1");
     tb.style.setProperty("table-layout", "fixed", "important");
     tb.style.setProperty("width", "100%", "important");
     tb.style.setProperty("max-width", "100%", "important");
     tb.style.setProperty("min-width", "0", "important");
+    /* الهوامش الكبيرة على الجدول هي اللي كانت بتعمل الفراغ الأبيض تحت الصفوف */
+    tb.style.setProperty("margin", "0", "important");
+    /* الحاوية اللي حوالين الجدول بتاخد ارتفاع ثابت من التطبيق فبتسيب فراغ كبير تحته */
+    var wr = tb.parentElement;
+    if (wr && /overflow-x-auto/.test(wr.className || "")) {
+      wr.style.setProperty("height", "auto", "important");
+      wr.style.setProperty("max-height", "none", "important");
+      wr.style.setProperty("min-height", "0", "important");
+    }
     var cells = tb.querySelectorAll("th,td");
     for (var ci = 0; ci < cells.length; ci++) {
       cells[ci].style.setProperty("padding", "4px 1px", "important");
@@ -91,7 +113,8 @@
     for (var t = 0; t < tables.length; t++) {
       var tb = tables[t];
       if (tb.hasAttribute("data-nur-keep")) { tb.removeAttribute("data-nur-empty"); tb.removeAttribute("data-nur-nohead"); continue; }
-      var keepHead = /nur-price-tbl/.test(tb.className || "");
+      var keepHead = isPrices(tb);
+      if (!keepHead) tb.removeAttribute("data-nur-prices");
       var rows = tb.querySelectorAll("tbody tr");
       var dataRows = 0;
       for (var r = 0; r < rows.length; r++) {
