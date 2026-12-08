@@ -17,8 +17,8 @@
     var st = ce("style"); st.id = "nur-salx-css";
     st.textContent = [
       ".nur-salx-new{height:36px;min-height:36px;white-space:nowrap;border-radius:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;padding:0 12px;cursor:pointer}",
-      ".nur-salx-count{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 0;font-size:13px;color:#3d3527;font-weight:600}",
-      ".nur-salx-count b{font-weight:800;color:#8a6d1f}"
+      ".nur-salx-attn{margin:6px 0 0;padding:6px 2px 0;border-top:1px dashed #e6dcc4;font-size:13px;font-weight:700;color:#3d3527;width:100%;box-sizing:border-box}",
+      ".nur-salx-attn b{font-weight:800;color:#8a6d1f}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -45,30 +45,28 @@
   }
 
   function addCountLine() {
-    if (document.querySelector(".nur-salx-count")) return;
-    var tbl = document.querySelector(".route-content table");
-    if (!tbl) return;
-    var rows = 0, trs = tbl.querySelectorAll("tbody tr");
-    for (var r = 0; r < trs.length; r++) {
-      var t = (trs[r].textContent || "").trim();
-      if (t && t.indexOf("لا توجد") !== 0 && trs[r].querySelectorAll("td").length > 1) rows++;
-    }
-    var box = ce("div", "nur-salx-count");
-    var lab = ce("span", null, "الحصص المحتسبة");
-    var val = ce("b", null, num(rows));
-    box.appendChild(lab); box.appendChild(val);
-    /* جوه كارت «إجمالي أرباح الحصص» نفسه — مفيش قص */
+    if (document.getElementById("nur-attn-line")) return;
     var tot = null, els = document.querySelectorAll(".route-content *");
     for (var i = 0; i < els.length; i++) {
       if (els[i].children.length) continue;
       if ((els[i].textContent || "").trim() === "إجمالي أرباح الحصص") { tot = els[i]; break; }
     }
-    var host = tot ? (tot.closest("div.rounded-xl") || tot.parentNode) : null;
-    if (host) host.appendChild(box);
-    else {
-      var card = tbl.closest("div.rounded-xl") || tbl;
-      if (card && card.parentNode) card.parentNode.insertBefore(box, card.nextSibling);
+    if (!tot) return;
+    var tbl = document.querySelector(".route-content table");
+    var rows = 0;
+    if (tbl) {
+      var trs = tbl.querySelectorAll("tbody tr");
+      for (var r = 0; r < trs.length; r++) {
+        var t = (trs[r].textContent || "").trim();
+        if (t && t.indexOf("لا توجد") !== 0 && trs[r].querySelectorAll("td").length > 1) rows++;
+      }
     }
+    var card = tot.closest("div.rounded-xl") || tot.parentNode;
+    var line = ce("div", "nur-salx-attn");
+    line.id = "nur-attn-line";
+    line.textContent = "الحصص المحتسبة " + num(rows);
+    card.appendChild(line);
+    card.style.setProperty("padding-bottom", "10px", "important");
   }
 
   function run() {
@@ -77,7 +75,7 @@
     css();
     var txt = (document.querySelector(".route-content") || {}).innerText || "";
     if (/دورات اشتراكات الطلاب/.test(txt)) addCycleButton();
-    /* سطر «الحصص المحتسبة» لسه مش مظبوط (بيتقص/بيتداخل مع إعادة رسم التطبيق) — متشال لحد ما يتظبط */
+    if (/إجمالي أرباح الحصص/.test(txt)) addCountLine();
   }
 
   setInterval(run, 1200);
