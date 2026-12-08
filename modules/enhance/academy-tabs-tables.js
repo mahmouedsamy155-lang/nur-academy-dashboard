@@ -263,6 +263,18 @@
     }
     pruneEmptyRows();
     var tab = selTab();
+    /* جدول التاب اللي سبناه يفضل في الصفحة بعد ما نغيّر التاب (كان جدول
+       «تسجيل الحصص» الفاضي بيقعد فوق تاب الرواتب) — نشيل أي واحد مش بتاع
+       التاب النشط، ونسيب واحد بس لو اتبنى مرتين. */
+    var wraps = document.querySelectorAll("#nur-acad-wrap");
+    var kept = false;
+    for (var wi = 0; wi < wraps.length; wi++) {
+      var wt = wraps[wi].getAttribute("data-tab");
+      /* لو التاب لسه مش معروف (الـReact بيعيد الرسم) منلمسش حاجة */
+      var drop = !!tab && (wt !== tab || kept);
+      if (drop) { if (wraps[wi].parentNode) wraps[wi].parentNode.removeChild(wraps[wi]); }
+      else if (wt === tab) kept = true;
+    }
     var spec = SPEC[tab];
     if (!spec) return;
     style();
@@ -279,7 +291,12 @@
     var natives = document.querySelectorAll(".route-content table:not(#nur-acad-tbl)");
     for (var k = 0; k < natives.length; k++) {
       if (!shown(natives[k])) continue;
-      if (natives[k].querySelectorAll("thead th").length === spec.cols.length) {
+      /* جدولنا إحنا اللي بدّل جدول التطبيق (.st-scroll/.tt-scroll/…): ممكن
+         يكون فيه عمود زيادة علينا (زي «الحالة») — لسه بيغطي التاب، فمش
+         نضيف جدول تاني فاضي تحته. */
+      var mineT = natives[k].closest ? natives[k].closest(".st-scroll,.tt-scroll,.lt-scroll,.ac-scroll") : null;
+      var nth = natives[k].querySelectorAll("thead th").length;
+      if (nth === spec.cols.length || (mineT && nth >= spec.cols.length)) {
         var cur0 = document.querySelectorAll("#nur-acad-wrap");
         for (var q0 = 0; q0 < cur0.length; q0++) if (cur0[q0].parentNode) cur0[q0].parentNode.removeChild(cur0[q0]);
         ensureHead(card, spec);
