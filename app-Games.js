@@ -34,7 +34,7 @@ const GAMES = [
   { id: "tree", emoji: "🌳", name: "زراعة الشجرة", desc: "كل سورة تنمّي الشجرة", c: ["#f7fee7", "#d1fae5"], kind: "stage", hint: "دوس لما المؤشر يبقى في النص الذهبي" },
   { id: "boxes", emoji: "📦", name: "صناديق السور", desc: "كل سورة تفتح صندوقًا جديدًا", c: ["#fef3c7", "#fef08a"], kind: "stage", hint: "تابع الصندوق اللي فيه الجايزة وهو بيتحرك" },
   { id: "apples", emoji: "🧺", name: "جمع التفاح", desc: "كل سورة متقنة تجمع تفاحة في السلة", c: ["#dcfce7", "#bbf7d0"], kind: "stage", hint: "اسحب السلة تحت التفاح" },
-  { id: "treasure", emoji: "🗺️", name: "خريطة الكنز", desc: "كل سورة تقرّبك من الكنز", c: ["#fffbeb", "#ffedd5"], kind: "stage", hint: "اسحب أو استخدم الأسهم — اجمع الجواهر وابعد عن الفخاخ" },
+  { id: "treasure", emoji: "🗺️", name: "خريطة الكنز", desc: "كل سورة تقرّبك من الكنز", c: ["#fffbeb", "#ffedd5"], kind: "stage", hint: "دوس على أي خانة تمشي ناحيتها، أو اسحب — اجمع الجواهر وابعد عن الفخاخ" },
   { id: "memory", emoji: "🃏", name: "ذاكرة الحروف", desc: "اقلب البطاقات ووافق بين الحروف", c: ["#f5f3ff", "#e0f2fe"], kind: "solo" },
 ];
 const BY_ID = {};
@@ -1138,7 +1138,6 @@ IMPL.treasure = function (api) {
       for (const t of traps) if (!t.hit) em(ctx, "🕳️", OX + t.x * CELL + CELL / 2, OY + t.y * CELL + CELL / 2, 22);
       em(ctx, "🧭", OX + px * CELL + CELL / 2, OY + py * CELL + CELL / 2, 30);
       txt(ctx, "جواهر: " + N(got) + " / ٣", 180, 60, 16, "#6b4a1a");
-      txt(ctx, "دوس على أي خانة تمشي ناحيتها، أو اسحب", 180, GH - 18, 12, "#8a7550");
       if (msgT > 0) { ctx.fillStyle = "rgba(80,60,20,.88)"; rr(ctx, 84, GH - 55, 192, 24, 8); ctx.fill(); txt(ctx, msg, 180, GH - 39, 13, "#fff"); }
     },
     down(x, y) {
@@ -2119,8 +2118,9 @@ function Play({ game, cfg, quran, onExit, onHome }) {
             )
           )
       ),
-      C("div", { className: "ng-hud", style: { paddingTop: 8, paddingBottom: 10 } },
-        C("span", { ref: subEl, style: { fontWeight: 600, color: "#8a7550" } }, game.hint || "")
+      C("div", { className: "ng-hud", style: { paddingTop: 8, paddingBottom: 10, flexWrap: "wrap", gap: 6, paddingLeft: 62 } },
+        C("span", { className: "ng-hint", style: { fontWeight: 600, color: "#8a7550" } }, game.hint || ""),
+        C("span", { ref: subEl, style: { fontWeight: 700, color: "#8a6a1f" } }, "")
       )
     )
   );
