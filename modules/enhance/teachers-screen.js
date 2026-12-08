@@ -76,10 +76,10 @@
     "#nur-teachers .tt-search{position:relative;width:100%;margin:0 14px 14px;width:calc(100% - 28px)}",
     "#nur-teachers .tt-search input{width:100%;height:46px;border:1px solid #e6dcc4;border-radius:12px;padding:0 40px 0 14px;font-size:13.5px;font-family:inherit;background:#fff;color:#5c5341}",
     "#nur-teachers .tt-search svg{position:absolute;top:50%;transform:translateY(-50%);right:14px;width:17px;height:17px;color:#a89a7c}",
-    "#nur-teachers .tt-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 14px 6px}",
+    "#nur-teachers .tt-hd{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 14px 6px}",
     "#nur-teachers .tt-ttl{font-size:17px;font-weight:800;color:#3d3527;padding-top:6px}",
-    "#nur-teachers .tt-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}",
-    "#nur-teachers .tt-btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:12px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;min-width:186px;justify-content:center}",
+    "#nur-teachers .tt-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}",
+    "#nur-teachers .tt-btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 8px;border-radius:11px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;min-width:0;flex:1 1 0;justify-content:center;white-space:nowrap}",
     "#nur-teachers .tt-btn svg{width:17px;height:17px}",
     "#nur-teachers .tt-add{background:linear-gradient(135deg,#c9a227,#b08d1d);border:1px solid #a8841a;color:#fffdf7}",
     "#nur-teachers .tt-scroll{overflow-x:auto;margin-top:12px}",
@@ -90,6 +90,8 @@
     "#nur-teachers .tt-cnt{display:inline-flex;align-items:center;justify-content:center;color:#c9a13c}","#nur-teachers .tt-cnt svg{width:17px;height:17px}",
     "#nur-teachers .tt-nm{display:inline-flex;align-items:center;gap:8px}","#nur-teachers .tt-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fffdf7;font-size:12px;font-weight:700;flex:0 0 auto}","#nur-teachers .tt-nmtx{color:#a8841a;font-weight:700}","#nur-teachers td::before,#nur-teachers th::before{content:none!important;display:none!important}","#nur-teachers.nur-mtable-on table,#nur-teachers table.nur-mtable{display:table!important}","#nur-teachers td{display:table-cell!important}","#nur-teachers tr{display:table-row!important}","#nur-teachers tbody td{display:table-cell!important}",
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
+    "#nur-teachers table{margin:0!important}",
+    "#nur-teachers .tt-empty-row td{padding:14px 12px!important;text-align:center!important;color:#8a7f6a!important;font-size:12.5px}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
     "#nur-teachers .tt-acts button{background:none;border:0;padding:0;cursor:pointer;color:#c9a13c}",
     "#nur-teachers .tt-acts .tt-del{color:#d9534f}",
@@ -234,8 +236,15 @@
       box.appendChild(ed); box.appendChild(dl); td.appendChild(box); tr.appendChild(td);
       tb.appendChild(tr);
     });
+    /* الحالة الفاضية: صف واحد جوه الجسم بدل بلوك منفصل، عشان الجدول
+       مايفضلش جسم مفتوح بفراغ طويل تحت الهيدر. */
+    if (!list.length) {
+      var er = ce("tr", "tt-empty-row"), etd = ce("td");
+      etd.colSpan = COLS.length;
+      etd.textContent = "لا توجد بيانات بعد";
+      er.appendChild(etd); tb.appendChild(er);
+    }
     t.appendChild(tb); sc.appendChild(t); card.appendChild(sc);
-    if (!list.length) card.appendChild(ce("div", "tt-empty", "لا توجد بيانات بعد"));
     root.appendChild(card);
     writing = false;
   }
