@@ -59,6 +59,11 @@
     var tbody = ce("tbody"), er = ce("tr"), td = ce("td", "nst-empty", "لا توجد بيانات بعد");
     td.colSpan = cols.length; er.appendChild(td); tbody.appendChild(er); t.appendChild(tbody);
     wrap.appendChild(t);
+    if (tab === "رواتب المعلمين") {
+      var tb = t.querySelector("tbody");
+      if (DATA.loaded) fillTeachers(tb, cols.length);
+      else loadData(function () { try { fillTeachers(tb, cols.length); } catch (e) { } });
+    }
     var c = t.querySelectorAll("th,td");
     for (var k = 0; k < c.length; k++) {
       c[k].style.setProperty("padding-left", "6px", "important");
@@ -67,6 +72,104 @@
     return wrap;
   }
 
+  /* صفوف حقيقية لتاب «رواتب المعلمين» من نفس دالة عمود المعلمين (__nurSalaryOf) */
+  var DATA = { teachers: [], salary: [], students: [], lessons: [], loaded: false };
+  function num(v) { return window.__nurAr ? window.__nurAr(String(v)) : String(v); }
+  function cur() { return window.__nurCur ? window.__nurCur() : "$"; }
+  function money(v) { return num(Math.round(Number(v) || 0)) + " " + cur(); }
+  function g(o) {
+    for (var i = 1; i < arguments.length; i++) {
+      var k = arguments[i];
+      if (o && o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
+    }
+    return "";
+  }
+  function loadData(cb) {
+    try {
+      window.__nurDB().then(function (db) {
+        var tx = db.transaction("rows", "readonly"), st = tx.objectStore("rows");
+        var q = st.getAll();
+        q.onsuccess = function () {
+          var rows = q.result || [];
+          DATA.teachers = []; DATA.salary = []; DATA.students = []; DATA.lessons = [];
+          rows.forEach(function (r) {
+            if (!r || !r.value) return;
+            if (r.table === "teachers") DATA.teachers.push(r.value);
+            else if (r.table === "salaryRecords") DATA.salary.push(r.value);
+            else if (r.table === "students") DATA.students.push(r.value);
+            else if (r.table === "lessons") DATA.lessons.push(r.value);
+          });
+          DATA.loaded = true;
+          if (cb) cb();
+        };
+      }).catch(function () { });
+    } catch (e) { /* تجاهل */ }
+  }
+  function sName(id) {
+    var s = DATA.students.filter(function (x) { return String(x.id) === String(id); })[0];
+    return s ? (s.name || "") : "";
+  }
+  function d10(v) { return String(v == null ? "" : v).slice(0, 10); }
+  function isTrue(v) { return v === true || v === "true" || v === 1 || v === "1"; }
+  /* نفس معادلة عمود «الراتب المستحق» في جدول المعلمين بالحرف */
+  function salaryOf(id) {
+    var recs = DATA.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(id); });
+    if (!recs.length) return 0;
+    var seen = {}, total = 0;
+    recs.forEach(function (rec) {
+      var ded = Number(g(rec, "deductions")) || 0;
+      var rate = Number(g(rec, "per_lesson_rate", "perLessonRate", "rate")) || 0;
+      if (!isTrue(g(rec, "finance_agreement", "financeAgreement"))) {
+        total += Math.max(0, rate - ded);
+        return;
+      }
+      var sum = 0;
+      DATA.lessons.forEach(function (l) {
+        if (String(g(l, "teacher_id", "teacherId")) !== String(id)) return;
+        if (isTrue(g(l, "is_trial", "isTrial"))) return;
+        if (String(g(l, "status")) === "cancelled") return;
+        var a = String(g(l, "attendance") || "none");
+        var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
+        if (v !== "present" && v !== "absent_paid") return;
+        if (String(g(l, "student_id", "studentId")) !== String(g(rec, "student_id", "studentId"))) return;
+        if (String(g(l, "academy_id", "academyId")) !== String(g(rec, "academy_id", "academyId"))) return;
+        var date = d10(g(l, "date", "lesson_date", "lessonDate"));
+        var f = d10(g(rec, "from_date", "fromDate")), t2 = d10(g(rec, "to_date", "toDate"));
+        if (f && date < f) return;
+        if (t2 && date > t2) return;
+        var key = [g(l, "series_id", "seriesId") || l.id, g(l, "student_id", "studentId"), date].join("|");
+        if (seen[key]) return;
+        seen[key] = 1;
+        sum += rate;
+      });
+      total += Math.max(0, sum - ded);
+    });
+    return total;
+  }
+  function fillTeachers(tbody, cols) {
+    tbody.innerHTML = "";
+    var list = DATA.teachers.slice();
+    if (!list.length) {
+      var er = ce("tr"), td = ce("td", "nst-empty", "لا توجد بيانات بعد");
+      td.colSpan = cols; er.appendChild(td); tbody.appendChild(er);
+      return;
+    }
+    list.forEach(function (t) {
+      var rec = DATA.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(t.id); })[0] || null;
+      var due = salaryOf(t.id);
+      var tr = ce("tr");
+      tr.appendChild(ce("td", null, t.name || "بدون اسم"));
+      tr.appendChild(ce("td", null, rec ? (sName(g(rec, "student_id", "studentId")) || "—") : "—"));
+      tr.appendChild(ce("td", null, rec ? "—" : "—"));
+      tr.appendChild(ce("td", null, rec ? money(g(rec, "per_lesson_rate", "perLessonRate", "rate")) : "—"));
+      tr.appendChild(ce("td", "nst-due", money(due)));
+      tr.appendChild(ce("td", null, money(0)));
+      tr.appendChild(ce("td", "nst-left", money(due)));
+      tr.appendChild(ce("td", null, "غير مدفوع"));
+      tr.appendChild(ce("td", null, "—"));
+      tbody.appendChild(tr);
+    });
+  }
   function run() {
     var tab = selTab();
     if (!tab || !COLS[tab]) return;

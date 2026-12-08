@@ -114,6 +114,10 @@
     return total;
   }
   function money(v) { return num(String(Math.round(v))) + " " + S.currency; }
+  /* مصدر واحد للحساب: تاب الرواتب بياخد نفس دالة عمود «الراتب المستحق». */
+  window.__nurSalaryOf = function (id) { try { return salaryOf({ id: id }); } catch (e) { return 0; } };
+  window.__nurSalaryMoney = function (v) { try { return money(v); } catch (e) { return String(v); } };
+  window.__nurSalaryReady = function () { return S.teachers.length > 0 || S.salary.length > 0; };
   function lessonsDone(id) {
     var n = 0;
     for (var i = 0; i < S.lessons.length; i++) {
