@@ -80,6 +80,14 @@
     cancelled = true;              /* المستخدم اختار بنفسه — بلاش نعارضه */
     clearTimeout(timer);
     setStash(r.route, label);      /* الهاش مايتلمسش */
+    /* من غير كتابة في الهاش مفيش hashchange، والموديولات بترسم على الحدث ده —
+       فبنبعته إحنا عشان الجداول ترسم من جديد بعد ما التاب يفتح. */
+    [120, 500, 1200].forEach(function (d) {
+      setTimeout(function () {
+        try { window.dispatchEvent(new HashChangeEvent("hashchange")); }
+        catch (e) { try { window.dispatchEvent(new Event("hashchange")); } catch (e2) { /* تجاهل */ } }
+      }, d);
+    });
   }, true);
 
   window.addEventListener("hashchange", function () { setTimeout(boot, 300); });
