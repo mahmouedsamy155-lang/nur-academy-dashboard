@@ -5,10 +5,20 @@
   if (window.__nurFabInline) return;
   window.__nurFabInline = true;
   var SEL = ".cf-fab,.ipx-fab,.lpx-fab,.wa-fab";
+  /* زر المساعد ✨: على الموبايل بيتنقل لصف الأدوات فوق المحتوى بدل ما يقف
+     فوق كروت الرئيسية (كان بيغطي كارت الإيرادات/الرواتب على ٣٦٠). */
+  function dockAssistant() {
+    if (window.innerWidth >= 768) return;
+    var b = bar();
+    if (!b) return;
+    var btn = document.querySelector("button.nur-ac-btn");
+    if (btn && btn.parentNode !== b) b.appendChild(btn);
+  }
   var css = document.createElement("style");
   css.textContent =
     SEL.split(",").map(function (s) { return "#nur-fabbar " + s; }).join(",") +
     "{position:static!important;inset:auto!important;z-index:auto!important;margin:0 0 .5rem!important;box-shadow:var(--shadow-soft)!important}" +
+    "#nur-fabbar button.nur-ac-btn{position:static!important;inset:auto!important;left:auto!important;bottom:auto!important;width:44px!important;height:44px!important;margin:0!important;z-index:auto!important}" +
     "#nur-fabbar{display:flex;flex-wrap:wrap;gap:.5rem}";
   document.head.appendChild(css);
   function bar() {
@@ -21,6 +31,7 @@
   }
   function run() {
     try { pills(); } catch (e) { }
+    try { dockAssistant(); } catch (e) { }
     var fabs = document.querySelectorAll(SEL);
     if (!fabs.length) return;
     var b = bar();
