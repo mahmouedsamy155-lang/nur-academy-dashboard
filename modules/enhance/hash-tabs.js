@@ -1,12 +1,13 @@
-/* hash-tabs.js — التاب في الهاش زي القديم: #/noor/الطلاب
-   عشان الـreload والـback يفضلوا على نفس التاب. */
+/* hash-tabs.js — التاب حالة داخلية. بنقرا الهاش عند التحميل بس، ومبنكتبش فيه أبدًا.
+   (الكتابة في الهاش كانت بتخلّي الموجّه يشوف مسار مش معروف فيفضّي الشاشة،
+   والباك يرجع لهاش فاضي.) */
 (function () {
   "use strict";
   if (window.__nurHashTabs) return;
   window.__nurHashTabs = true;
 
   var ROUTES = { noor: 1, academies: 1, salaries: 1, calendar: 1 };
-  var busy = false;
+  var busy = false, cancelled = false, timer = null;
 
   function routeOf() {
     var h = (location.hash || "").replace(/^#\/?/, "");
@@ -18,59 +19,54 @@
       return b.offsetParent;
     });
   }
+  function decode(name) {
+    try { return decodeURIComponent(name).trim(); } catch (e) { return String(name || "").trim(); }
+  }
   function applyTab(name) {
     if (!name) return false;
-    var want;
-    try { want = decodeURIComponent(name).trim(); } catch (e) { want = name.trim(); }
-    var ts = liveTabs();
+    var want = decode(name), ts = liveTabs();
     for (var i = 0; i < ts.length; i++) {
-      var t = (ts[i].textContent || "").trim();
-      if (t === want) {
+      if ((ts[i].textContent || "").trim() === want) {
         if (ts[i].getAttribute("aria-selected") === "true") return true;
-        /* الكليك لوحده مش دليل إن التاب فتح: التطبيق بيرسم تاني وممكن يرجّع
-           التاب الافتراضي — عشان كده بنرجّع false ونعيد المحاولة لحد ما
-           aria-selected يتأكد، وبعدها بس بنمسح التاب المحفوظ. */
         if (!busy) {
           busy = true;
           try { ts[i].click(); } catch (e) { /* تجاهل */ }
-          setTimeout(function () { busy = false; }, 600);
+          setTimeout(function () { busy = false; }, 500);
         }
         return false;
       }
     }
     return false;
   }
-  function takeStash(route) {   /* peek: بنمسحه بس بعد ما التاب يفتح فعلاً */
+  function stashName(route) {
     try { return sessionStorage.getItem("nur-tab-" + route); } catch (e) { return null; }
   }
-  function clearStash(route) {
-    try { sessionStorage.removeItem("nur-tab-" + route); } catch (e) { /* محجوب */ }
+  function setStash(route, label) {
+    try { sessionStorage.setItem("nur-tab-" + route, label); } catch (e) { /* محجوب */ }
   }
-  /* محاولة محدودة: ٣ محاولات على ٣٥٠ms وبعدها بنسيب الشأن.
-     (الحلقة الطويلة كانت بتدوس تابات كل ٢٠٠ms وتكسر الريلود وزرار الباك.) */
-  function tryApply() {
-    var r = routeOf();
-    if (ROUTES[r.route] && !r.tab) { var st = takeStash(r.route); if (st) r.tab = st; }
-    if (!ROUTES[r.route] || !r.tab) return;
-    var want = r.tab;
-    var tries = 0, good = 0;
-    (function loop() {
-      var cur = routeOf();
-      if (!ROUTES[cur.route]) return;
-      var name = cur.tab || want;
-      if (applyTab(name)) {
-        if (++good >= 2) { clearStash(cur.route); return; }
-      } else {
-        good = 0;
-      }
-      if (++tries < 4) setTimeout(loop, 350);
-      else clearStash(cur.route);
+  /* استرجاع محدود بالوقت (٨ ثواني كحد أقصى)، وبيقف فورًا لو المستخدم دوس
+     أي تاب بنفسه أو التاب اتأكد مفتوح. */
+  function restore(name) {
+    if (!name) return;
+    var start = Date.now(), good = 0;
+    clearTimeout(timer);
+    cancelled = false;
+    (function step() {
+      if (cancelled) return;
+      if (applyTab(name)) { if (++good >= 2) return; }
+      else good = 0;
+      if (Date.now() - start > 8000) return;
+      timer = setTimeout(step, 250);
     })();
   }
-  function setHash(route, label) {
-    var want = "#/" + route + "/" + encodeURIComponent(label);
-    if (location.hash === want) return;
-    try { history.replaceState(null, "", want); } catch (e) { /* تجاهل */ }
+  function wanted() {
+    var r = routeOf();
+    if (!ROUTES[r.route]) return null;
+    return { route: r.route, tab: r.tab ? decode(r.tab) : stashName(r.route) };
+  }
+  function boot() {
+    var w = wanted();
+    if (w && w.tab) restore(w.tab);
   }
 
   document.addEventListener("click", function (ev) {
@@ -81,13 +77,14 @@
     if (!ROUTES[r.route]) return;
     var label = (b.textContent || "").trim();
     if (!label || label.length > 40) return;
-    setTimeout(function () { setHash(r.route, label); }, 80);
+    cancelled = true;              /* المستخدم اختار بنفسه — بلاش نعارضه */
+    clearTimeout(timer);
+    setStash(r.route, label);      /* الهاش مايتلمسش */
   }, true);
 
-  window.addEventListener("hashchange", function () { setTimeout(tryApply, 500); });
-  document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(tryApply, 700);
-    setTimeout(tryApply, 2000);
-  });
-  setTimeout(tryApply, 900);
+  window.addEventListener("hashchange", function () { setTimeout(boot, 300); });
+  window.addEventListener("popstate", function () { setTimeout(boot, 300); });
+  document.addEventListener("DOMContentLoaded", boot);
+  boot();
+  setTimeout(boot, 1500);
 })();
