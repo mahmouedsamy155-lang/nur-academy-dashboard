@@ -2140,7 +2140,7 @@ function Play({ game, cfg, quran, onExit, onHome }) {
             )
           )
       ),
-      C("div", { className: "ng-hud", style: { paddingTop: 8, paddingBottom: 10, flexWrap: "wrap", gap: 6, paddingLeft: 62 } },
+      C("div", { className: "ng-hud", style: { paddingTop: 8, paddingBottom: 10, flexWrap: "wrap", gap: 6, paddingLeft: 62, paddingRight: 136 } },
         C("span", { className: "ng-hint", style: { fontWeight: 600, color: "#8a7550" } }, game.hint || ""),
         C("span", { ref: subEl, style: { fontWeight: 700, color: "#8a6a1f" } }, "")
       )

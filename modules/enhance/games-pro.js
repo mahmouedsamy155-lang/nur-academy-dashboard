@@ -34,7 +34,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   var CSS = [
-    ".gpx-fab{position:fixed;bottom:78px;inset-inline-start:16px;z-index:66;display:none;align-items:center;gap:6px;",
+    ".gpx-fab{position:fixed;bottom:78px;inset-inline-start:16px;z-index:70;display:none;align-items:center;gap:6px;",
     "padding:10px 16px;border-radius:999px;background:#B78A2E;color:#fff;border:0;font-family:Cairo,system-ui,sans-serif;",
     "font-size:13px;box-shadow:0 10px 26px -10px rgba(119,94,59,.6);cursor:pointer}",
     ".gpx-fab.on{display:inline-flex}",

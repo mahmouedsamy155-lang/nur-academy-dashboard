@@ -4,7 +4,7 @@
   "use strict";
   if (window.__nurFabInline) return;
   window.__nurFabInline = true;
-  var SEL = ".gpx-fab,.cf-fab,.ipx-fab,.lpx-fab,.wa-fab";
+  var SEL = ".cf-fab,.ipx-fab,.lpx-fab,.wa-fab";
   var css = document.createElement("style");
   css.textContent =
     SEL.split(",").map(function (s) { return "#nur-fabbar " + s; }).join(",") +
