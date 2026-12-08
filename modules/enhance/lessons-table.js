@@ -45,9 +45,10 @@
     if (t && t.academy_id) { var n2 = aName(t.academy_id); if (n2) return n2; }
     return "—";
   }
-  function tName(id) { var t = S.teachers.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
-  function aName(id) { var a = (S.academies || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
-  function sName(id) { var t = S.students.filter(function (x) { return x.id === id; })[0]; return t ? t.name : "—"; }
+  /* حصة مستوردة بحقول ناقصة: «غير محدد» أوضح من شرطة فاضية */
+  function tName(id) { var t = S.teachers.filter(function (x) { return x.id === id; })[0]; return t ? (t.name || "غير محدد") : "غير محدد"; }
+  function aName(id) { var a = (S.academies || []).filter(function (x) { return x.id === id; })[0]; return a ? (a.name || "غير محدد") : "غير محدد"; }
+  function sName(id) { var t = S.students.filter(function (x) { return x.id === id; })[0]; return t ? (t.name || "غير محدد") : "غير محدد"; }
 
   function endTime(start, mins) {
     if (!start) return "—";
@@ -593,7 +594,7 @@
         r.appendChild(ce("td", null, acName(l.academy_id, l.teacher_id)));
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
-        r.appendChild(ce("td", null, num(Number(l.duration_min) || 0) + " د"));
+        r.appendChild(ce("td", null, Number(l.duration_min) ? num(Number(l.duration_min)) + " د" : "غير محدد"));
         r.appendChild(ce("td", null, calcLabel(l.calc_method)));
         var tdA = ce("td");
         var wrapA = ce("div", "lt-att");

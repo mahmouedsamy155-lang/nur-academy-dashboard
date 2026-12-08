@@ -1113,12 +1113,12 @@ IMPL.treasure = function (api) {
     const tr = traps.find((t) => t.x === px && t.y === py && !t.hit);
     if (tr) {
       tr.hit = true; lives--; api.sound("bad"); api.hud({ lives });
-      msg = "فخ! 💥"; msgT = 1;
+      msg = "فخ! 💥"; msgT = 1.6;
       if (lives <= 0) { over = true; api.lose(); return; }
     }
     if (px === chest.x && py === chest.y) {
       if (got >= 3) { over = true; api.sound("win"); api.win({ score: 3 }); }
-      else { msg = "لسه فاضل جواهر! 💎"; msgT = 1; }
+      else { msg = "لسه فاضل جواهر! 💎"; msgT = 1.6; }
     }
   }
   return {
@@ -1138,16 +1138,25 @@ IMPL.treasure = function (api) {
       for (const t of traps) if (!t.hit) em(ctx, "🕳️", OX + t.x * CELL + CELL / 2, OY + t.y * CELL + CELL / 2, 22);
       em(ctx, "🧭", OX + px * CELL + CELL / 2, OY + py * CELL + CELL / 2, 30);
       txt(ctx, "جواهر: " + N(got) + " / ٣", 180, 60, 16, "#6b4a1a");
-      txt(ctx, "اسحب أو استخدم الأسهم", 180, GH - 18, 13, "#8a7550");
-      if (msgT > 0) { ctx.fillStyle = "rgba(80,60,20,.7)"; rr(ctx, 96, 22, 168, 34, 12); ctx.fill(); txt(ctx, msg, 180, 39, 15, "#fff"); }
+      txt(ctx, "دوس على أي خانة تمشي ناحيتها، أو اسحب", 180, GH - 18, 12, "#8a7550");
+      if (msgT > 0) { ctx.fillStyle = "rgba(80,60,20,.88)"; rr(ctx, 84, GH - 55, 192, 24, 8); ctx.fill(); txt(ctx, msg, 180, GH - 39, 13, "#fff"); }
     },
     down(x, y) {
       if (over) return;
       const gx = Math.floor((x - OX) / CELL), gy = Math.floor((y - OY) / CELL);
       if (gx < 0 || gy < 0 || gx >= N5 || gy >= N5) return;
       const dx = gx - px, dy = gy - py;
-      if (Math.abs(dx) + Math.abs(dy) !== 1) return;
-      move(dx, dy);
+      if (!dx && !dy) return;
+      if (Math.abs(dx) + Math.abs(dy) === 1) { move(dx, dy); return; }
+      if (Math.abs(dx) >= Math.abs(dy)) move(dx > 0 ? 1 : -1, 0);
+      else move(0, dy > 0 ? 1 : -1);
+    },
+    move(x, y) {
+      if (over) return;
+      const gx = Math.floor((x - OX) / CELL), gy = Math.floor((y - OY) / CELL);
+      if (gx < 0 || gy < 0 || gx >= N5 || gy >= N5) return;
+      const dx = gx - px, dy = gy - py;
+      if (Math.abs(dx) + Math.abs(dy) === 1) move(dx, dy);
     },
     key(k) {
       if (k === "arrowup") move(0, -1);

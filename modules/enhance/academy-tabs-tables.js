@@ -71,6 +71,49 @@
   }
 
   /* صف فاضي جوه الجدول نفسه، وإخفاء كارت «لا يوجد ... بعد» اللي حواليه */
+  /* عدد الحصص المعروضة فعلاً في جدول التاب (بدون صف «لا توجد …») */
+  function lessonRowsCount() {
+    var best = 0;
+    var ts = [].slice.call(document.querySelectorAll(".route-content table")).filter(shown);
+    for (var i = 0; i < ts.length; i++) {
+      var trs = ts[i].querySelectorAll("tbody tr"), n = 0;
+      for (var j = 0; j < trs.length; j++) if (!trs[j].querySelector(".nat-empty")) n++;
+      if (n > best) best = n;
+    }
+    return best;
+  }
+  /* عنوان التاب: «تسجيل الحصص (N حصة معروضة)» — الرقم بيتحسب من الجدول نفسه،
+     مش ثابت على ٠ (كان بيفضل ٠ حتى بعد الاستيراد) */
+  function arNum(n) {
+    /* أرقام عربية-هندية دايمًا — __nurAr بيرجّع لاتيني حسب إعداد العرض */
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(Number(d)); });
+  }
+  function titleFor(spec) {
+    if (!spec || !spec.title) return "";
+    if (spec.title.indexOf("تسجيل الحصص") === 0) {
+      var n = lessonRowsCount();
+      return "تسجيل الحصص (" + arNum(n) + " حصة معروضة)";
+    }
+    return spec.title;
+  }
+  /* صف «لا توجد …» اللي إحنا حطيناه والجدول كان لسه فاضي — بيتشال أول ما
+     البيانات تظهر، وإلا بيفضل تحت صفوف موجودة */
+  function pruneEmptyRows() {
+    var es = document.querySelectorAll("td.nat-empty");
+    for (var i = 0; i < es.length; i++) {
+      var tr = es[i].parentNode;
+      var tb = tr && tr.parentNode;
+      var table = tb && tb.closest ? tb.closest("table") : null;
+      if (!tb) continue;
+      /* العدد على مستوى الجدول: التطبيق ساعات بيرسم صفوفه في tbody تاني
+         غير اللي إحنا حطينا فيه صف «لا توجد» */
+      var scope = table || tb;
+      var trs = scope.querySelectorAll("tr"), data = 0;
+      for (var j = 0; j < trs.length; j++) if (!trs[j].querySelector(".nat-empty")) data++;
+      if (data > 0 && tr.parentNode) tr.parentNode.removeChild(tr);
+    }
+  }
+
   function fillEmpty(t, spec) {
     var tb = t.querySelector("tbody");
     if (!tb) { tb = ce("tbody"); t.appendChild(tb); }
@@ -153,14 +196,19 @@
     /* العنوان ده بتاع تابات /noor بس — الرئيسية عندها «منوعات» وعناوين أقسامها،
        وكان بينط عليها ويسمّيها «إدارة الطلاب» */
     if ((location.hash || "").indexOf("#/noor") !== 0) return;
-    if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات", "تسجيل الحصص (٠ حصة معروضة)"].indexOf(spec.title) === -1) return;
-    var hs = document.querySelectorAll(".route-content h2,.route-content h3");
+    var base = String(spec.title || "").replace(/\s*\(.*$/, "");
+    if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات", "تسجيل الحصص"].indexOf(base) === -1) return;
+    var want = titleFor(spec);
+    /* العنوان مش دايمًا جوه .route-content — بنلف على كل العناوين الظاهرة
+       اللي بتبدأ باسم التاب */
+    var hs = document.querySelectorAll("h2,h3");
     for (var i = 0; i < hs.length; i++) {
       if (!shown(hs[i])) continue;
       var t = (hs[i].textContent || "").trim();
-      if (!t || t === spec.title) continue;
+      if (!t || t === want) continue;
       if (hs[i].id === "nur-acad-h") continue;
-      hs[i].textContent = spec.title;
+      if (t.indexOf(base) !== 0 && t.indexOf(String(spec.title || "")) !== 0) continue;
+      hs[i].textContent = want;
       hs[i].setAttribute("data-keep-latin", "1");
       /* بعد ما التطبيق نفسه بقى عنده نفس العنوان، عنواننا الزايد بيتشال —
          كان بيظهر مرتين لما الـReact يرسم بعد ما إحنا أضفنا عنواننا. */
@@ -213,6 +261,7 @@
       for (var si = 0; si < stale.length; si++) if (stale[si].parentNode) stale[si].parentNode.removeChild(stale[si]);
       return;
     }
+    pruneEmptyRows();
     var tab = selTab();
     var spec = SPEC[tab];
     if (!spec) return;
