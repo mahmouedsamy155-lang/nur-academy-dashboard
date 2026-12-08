@@ -96,5 +96,6 @@
   }
   setTimeout(loadCurrency, 1200);
   setTimeout(loadCurrency, 4000);
+  setInterval(loadCurrency, 8000);
 
 })();
