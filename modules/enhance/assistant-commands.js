@@ -3,6 +3,16 @@
    القديم: fixed bottom-20 left-4, 48px, دائري، ولوحة w=min(92vw,340px) فوقه. */
 (function () {
   "use strict";
+  /* على مسار السبورة الزرار العائم بيغطي ٤ ألوان من البالتة — بنرفعه ونصغّره */
+  function boardShift() {
+    try {
+      var on = (location.hash || "").indexOf("#/tools/whiteboard") === 0;
+      if (document.body) document.body.classList.toggle("nur-on-board", on);
+    } catch (e) { }
+  }
+  window.addEventListener("hashchange", boardShift);
+  setTimeout(boardShift, 600); setTimeout(boardShift, 2500); setInterval(boardShift, 1200);
+
   if (window.__nurAssistantCommands) return;
   window.__nurAssistantCommands = true;
 
@@ -28,6 +38,7 @@
   ];
 
   var CSS = [
+    ".nur-on-board .nur-ac-btn{bottom:96px!important;left:10px!important;width:42px!important;height:42px!important}",
     ".nur-ac-btn{position:fixed;left:16px;bottom:80px;width:48px;height:48px;border-radius:999px;z-index:2147482000;",
     "display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:#3a2f16;",
     "background:linear-gradient(135deg,#e8c968,#c9a13c);box-shadow:0 6px 18px rgba(201,161,60,.42)}",
