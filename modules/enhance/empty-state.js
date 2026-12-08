@@ -46,6 +46,7 @@
     for (var t = 0; t < tables.length; t++) {
       var tb = tables[t];
       if (tb.hasAttribute("data-nur-keep")) { tb.removeAttribute("data-nur-empty"); tb.removeAttribute("data-nur-nohead"); continue; }
+      var keepHead = /nur-price-tbl/.test(tb.className || "");
       var rows = tb.querySelectorAll("tbody tr");
       var dataRows = 0;
       for (var r = 0; r < rows.length; r++) {
@@ -56,6 +57,13 @@
           if (tds[0].hasAttribute("colspan") || tx.indexOf("لا توجد") > -1 || tx === "") continue;
         }
         dataRows++;
+      }
+      if (keepHead) {
+        /* أسعار الحصص: الهيدر جزء من الشاشة في التطبيق القديم، فمينفعش يتخفي —
+           بيسيب صف «لا توجد بيانات بعد» اللي جوه الجدول زي ما هو */
+        tb.removeAttribute("data-nur-empty");
+        tb.removeAttribute("data-nur-nohead");
+        continue;
       }
       if (dataRows === 0 && outsideMsg) {
         tb.setAttribute("data-nur-empty", "1");
