@@ -80,6 +80,7 @@
   }
 
   function detect(d) {
+    if (d.classList && (d.classList.contains("nrd-ov") || d.querySelector(".nrd-card"))) return null;
     var labs = Array.prototype.slice.call(d.querySelectorAll("label")).map(function (l) { return (l.textContent || "").trim(); });
     var title = (d.getAttribute("aria-label") || (d.querySelector("h2,[role=heading]") || {}).textContent || "") + " " + labs.join(" ");
     if (/طالب/.test(title) || labs.some(function (t) { return /اسم الطالب|هاتف الوالدة|مقدار المحفوظ/.test(t); })) return { kind: "students", field: "avatar", name: "الاسم", av: "الصورة الرمزية للطالب", col: "لون الطالب" };
