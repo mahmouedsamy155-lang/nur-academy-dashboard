@@ -5,7 +5,7 @@
   "use strict";
   if (window.__nurSalaryEngine) return;
 
-  var D = { teachers: [], salary: [], lessons: [], loaded: false, waiters: [] };
+  var D = { teachers: [], salary: [], agreements: [], lessons: [], loaded: false, waiters: [] };
 
   function g(o) {
     for (var i = 1; i < arguments.length; i++) {
@@ -26,11 +26,12 @@
         var q = st.getAll();
         q.onsuccess = function () {
           var rows = q.result || [];
-          D.teachers = []; D.salary = []; D.lessons = [];
+          D.teachers = []; D.salary = []; D.agreements = []; D.lessons = [];
           rows.forEach(function (r) {
             if (!r || !r.value) return;
             if (r.table === "teachers") D.teachers.push(r.value);
             else if (r.table === "salaryRecords") D.salary.push(r.value);
+            else if (r.table === "agreements") D.agreements.push(r.value);
             else if (r.table === "lessons") D.lessons.push(r.value);
           });
           D.loaded = true;
@@ -46,8 +47,31 @@
   function reload() { D.loaded = false; load(); }
 
   /* نفس معادلة القديم: اتفاق حصص → مجموع استحقاق الحصص − الخصم · غير اتفاق → الأجر − الخصم · مفيش سجل → ٠ */
+  /* اتفاق الراتب (جدول agreements) ليه نفس معنى سجل الراتب في القديم:
+     مبلغ ثابت للمعلم. بنستخدمه بس لما المعلم مالوش سجلات في salaryRecords،
+     عشان مايتحسبش مرتين. */
+  function agrToRec(a) {
+    var rate = Number(g(a, "rate", "amount", "salary", "monthlySalary", "monthly_salary", "total", "value", "per_lesson_rate", "perLessonRate")) || 0;
+    return {
+      teacher_id: g(a, "teacher_id", "teacherId") || (a && a.teacher && a.teacher.id) || "",
+      student_id: g(a, "student_id", "studentId") || "",
+      academy_id: g(a, "academy_id", "academyId") || "",
+      per_lesson_rate: rate,
+      paid: g(a, "paid", "paidAmount", "paid_amount") || 0,
+      deductions: g(a, "deductions", "discount") || 0,
+      finance_agreement: false,
+      from_date: g(a, "from_date", "fromDate", "start_date", "startDate"),
+      to_date: g(a, "to_date", "toDate", "end_date", "endDate")
+    };
+  }
+
   function salaryOf(id) {
     var recs = D.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(id); });
+    if (!recs.length) {
+      recs = D.agreements
+        .filter(function (a) { return String(g(a, "teacher_id", "teacherId") || (a && a.teacher && a.teacher.id) || "") === String(id); })
+        .map(agrToRec);
+    }
     if (!recs.length) return 0;
     var seen = {}, total = 0;
     recs.forEach(function (rec) {
@@ -85,7 +109,13 @@
     load: load, reload: reload, salaryOf: salaryOf,
     ready: function () { return D.loaded; },
     teachers: function () { return D.teachers; },
-    recordsOf: function (id) { return D.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(id); }); },
+    recordsOf: function (id) {
+      var recs = D.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(id); });
+      if (recs.length) return recs;
+      return D.agreements
+        .filter(function (a) { return String(g(a, "teacher_id", "teacherId") || (a && a.teacher && a.teacher.id) || "") === String(id); })
+        .map(agrToRec);
+    },
     field: g
   };
 })();

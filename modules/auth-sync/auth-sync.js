@@ -199,7 +199,21 @@
      ====================================================================== */
 
   function createStore(namespace) {
-    var DB_NAME = namespace + '-db';
+    /* ====================================================================
+       المخزن الواحد — قاعدة التطبيق نفسها (nur-dash / rows + meta)
+       --------------------------------------------------------------------
+       قبل كده كان فيه قاعدة تانية موازية اسمها nur-academy-db فيها نسخة من
+       نفس السجلات، فبقى عندنا مصدرين للحقيقة والفرق بينهم صف. دلوقتي كل
+       القراءة والكتابة (بما فيها المزامنة والنسخ الاحتياطي) بتحصل في قاعدة
+       التطبيق، والسجلات المحذوفة بتتحفظ كـ tombstones في meta عشان المزامنة
+       تفضل تعرف تنقل الحذف بين الأجهزة.
+       ==================================================================== */
+    var DB_NAME = 'nur-dash';
+    var DB_VER = 2;
+    var ROWS = 'rows';
+    var META = 'meta';
+    var TOMB_KEY = 'nur-sync:tombstones';
+    var BK_PREFIX = 'nur-sync:backup:';
     var LS_KEY = namespace + ':records';
     var LS_BACKUPS = namespace + ':backups';
     var mode = 'idb';
@@ -212,14 +226,17 @@
           reject(new Error('no-indexeddb'));
           return;
         }
-        var req = indexedDB.open(DB_NAME, 1);
+        var req = indexedDB.open(DB_NAME, DB_VER);
         req.onupgradeneeded = function () {
           var db = req.result;
-          if (!db.objectStoreNames.contains('records')) {
-            db.createObjectStore('records', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains(ROWS)) {
+            var s = db.createObjectStore(ROWS, { keyPath: 'key' });
+            try {
+              s.createIndex('table', 'table', { unique: false });
+            } catch (e) { }
           }
-          if (!db.objectStoreNames.contains('backups')) {
-            db.createObjectStore('backups', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(META)) {
+            db.createObjectStore(META, { keyPath: 'key' });
           }
         };
         req.onsuccess = function () {
@@ -283,6 +300,45 @@
       return out;
     }
 
+    /* صف التطبيق {key,table,value} ⟷ سجل المزامنة {key,kind,id,data,updatedAt} */
+    function rowToRec(row) {
+      var v = row && row.value != null ? row.value : {};
+      var k = String((row && row.key) || '');
+      var cut = k.indexOf(':');
+      var stamp = 0;
+      if (v && typeof v === 'object') {
+        var raw = v.updated_at || v.updatedAt || '';
+        stamp = raw ? Date.parse(raw) || 0 : 0;
+      }
+      return {
+        key: k,
+        kind: (row && row.table) || (cut > 0 ? k.slice(0, cut) : 'records'),
+        id: v && typeof v === 'object' && v.id != null ? v.id : cut > 0 ? k.slice(cut + 1) : k,
+        data: v,
+        updatedAt: stamp,
+        deleted: false,
+        device: v && typeof v === 'object' ? v.device || null : null
+      };
+    }
+
+    function recToRow(rec) {
+      return { key: rec.key, table: rec.kind, value: rec.data };
+    }
+
+    function readTombs() {
+      return run(META, 'readonly', function (s) {
+        return s.get(TOMB_KEY);
+      }).then(function (r) {
+        return (r && r.value) || {};
+      });
+    }
+
+    function writeTombs(map) {
+      return run(META, 'readwrite', function (s) {
+        return s.put({ key: TOMB_KEY, value: map });
+      });
+    }
+
     function putRecord(rec) {
       var record = normalize(rec);
       return ready().then(function (m) {
@@ -292,10 +348,22 @@
           writeLS(LS_KEY, all);
           return record;
         }
-        return run('records', 'readwrite', function (s) {
-          return s.put(record);
+        return run(ROWS, 'readwrite', function (s) {
+          if (record.deleted) {
+            s.delete(record.key);
+            return null;
+          }
+          return s.put(recToRow(record));
         }).then(function () {
-          return record;
+          if (!record.deleted) return record;
+          return readTombs()
+            .then(function (map) {
+              map[record.key] = record;
+              return writeTombs(map);
+            })
+            .then(function () {
+              return record;
+            });
         });
       });
     }
@@ -311,53 +379,74 @@
           writeLS(LS_KEY, all);
           return list.length;
         }
-        return run('records', 'readwrite', function (s) {
+        var tombs = list.filter(function (r) {
+          return r.deleted;
+        });
+        return run(ROWS, 'readwrite', function (s) {
           list.forEach(function (r) {
-            s.put(r);
+            if (r.deleted) s.delete(r.key);
+            else s.put(recToRow(r));
           });
           return null;
-        }).then(function () {
-          return list.length;
-        });
+        })
+          .then(function () {
+            if (!tombs.length) return null;
+            return readTombs().then(function (map) {
+              tombs.forEach(function (r) {
+                map[r.key] = r;
+              });
+              return writeTombs(map);
+            });
+          })
+          .then(function () {
+            return list.length;
+          });
       });
     }
 
     function getRecord(key) {
       return ready().then(function (m) {
         if (m === 'ls') return lsAll()[key] || null;
-        return run('records', 'readonly', function (s) {
+        return run(ROWS, 'readonly', function (s) {
           return s.get(key);
         }).then(function (r) {
-          return r || null;
+          if (r) return rowToRec(r);
+          return readTombs().then(function (map) {
+            return map[key] || null;
+          });
         });
       });
     }
 
     function listRecords(kind) {
       return ready().then(function (m) {
-        var out;
         if (m === 'ls') {
           var all = lsAll();
-          out = Object.keys(all).map(function (k) {
+          var out = Object.keys(all).map(function (k) {
             return all[k];
           });
-        } else {
-          return run('records', 'readonly', function (s) {
-            return s.getAll();
-          }).then(function (rows) {
-            rows = rows || [];
-            return kind
-              ? rows.filter(function (r) {
-                  return r.kind === kind;
-                })
-              : rows;
-          });
+          return kind
+            ? out.filter(function (r) {
+                return r.kind === kind;
+              })
+            : out;
         }
-        return kind
-          ? out.filter(function (r) {
-              return r.kind === kind;
-            })
-          : out;
+        return run(ROWS, 'readonly', function (s) {
+          return s.getAll();
+        })
+          .then(function (rows) {
+            var list = (rows || []).map(rowToRec);
+            return readTombs().then(function (map) {
+              Object.keys(map).forEach(function (k) {
+                list.push(map[k]);
+              });
+              return kind
+                ? list.filter(function (r) {
+                    return r.kind === kind;
+                  })
+                : list;
+            });
+          });
       });
     }
 
@@ -406,12 +495,15 @@
       });
     }
 
+    /* استيراد نسخة كاملة (دمج المزامنة أو استرجاع باكاب): نفس محتوى النسخة
+       بيبقى هو محتوى قاعدة التطبيق بالظبط — صف واحد لكل سجل، والمحذوفين
+       بيتحفظوا كـ tombstones. */
     function importSnapshot(snapshot) {
       var records = (snapshot && snapshot.records) || {};
       var list = Object.keys(records).map(function (k) {
         var r = records[k];
         r.key = r.key || k;
-        return r;
+        return normalize(r);
       });
       return ready().then(function (m) {
         if (m === 'ls') {
@@ -424,12 +516,16 @@
         }
         return openDb().then(function (db) {
           return new Promise(function (resolve, reject) {
-            var t = db.transaction('records', 'readwrite');
-            var s = t.objectStore('records');
-            s.clear();
+            var t = db.transaction([ROWS, META], 'readwrite');
+            var rs = t.objectStore(ROWS);
+            var ms = t.objectStore(META);
+            rs.clear();
+            var tombs = {};
             list.forEach(function (r) {
-              s.put(r);
+              if (r.deleted) tombs[r.key] = r;
+              else rs.put(recToRow(r));
             });
+            ms.put({ key: TOMB_KEY, value: tombs });
             t.oncomplete = function () {
               resolve(list.length);
             };
@@ -442,8 +538,11 @@
     }
 
     function count() {
-      return listRecords().then(function (rows) {
-        return rows.length;
+      return ready().then(function (m) {
+        if (m === 'ls') return Object.keys(lsAll()).length;
+        return run(ROWS, 'readonly', function (s) {
+          return s.count();
+        });
       });
     }
 
@@ -452,6 +551,7 @@
     function backup(label) {
       return exportSnapshot().then(function (snap) {
         var bk = {
+          key: BK_PREFIX + now(),
           id: 'bk-' + now(),
           label: label || 'نسخة يدوية',
           at: now(),
@@ -465,18 +565,10 @@
             writeLS(LS_BACKUPS, list);
             return { id: bk.id, at: bk.at, label: bk.label };
           }
-          return openDb().then(function (db) {
-            return new Promise(function (resolve, reject) {
-              var t = db.transaction('backups', 'readwrite');
-              var s = t.objectStore('backups');
-              s.put(bk);
-              t.oncomplete = function () {
-                resolve({ id: bk.id, at: bk.at, label: bk.label });
-              };
-              t.onerror = function () {
-                reject(t.error);
-              };
-            });
+          return run(META, 'readwrite', function (s) {
+            return s.put(bk);
+          }).then(function () {
+            return { id: bk.id, at: bk.at, label: bk.label };
           });
         });
       });
@@ -489,10 +581,13 @@
             return { id: b.id, at: b.at, label: b.label, count: b.snapshot ? b.snapshot.count : 0 };
           });
         }
-        return run('backups', 'readonly', function (s) {
+        return run(META, 'readonly', function (s) {
           return s.getAll();
         }).then(function (rows) {
           return (rows || [])
+            .filter(function (b) {
+              return String(b.key || '').indexOf(BK_PREFIX) === 0;
+            })
             .map(function (b) {
               return { id: b.id, at: b.at, label: b.label, count: b.snapshot ? b.snapshot.count : 0 };
             })
@@ -513,14 +608,100 @@
           if (!hit) throw new Error('backup-not-found');
           return importSnapshot(hit.snapshot);
         }
-        return run('backups', 'readonly', function (s) {
-          return s.get(id);
-        }).then(function (bk) {
+        return run(META, 'readonly', function (s) {
+          return s.getAll();
+        }).then(function (rows) {
+          var bk = (rows || []).filter(function (b) {
+            return b.id === id;
+          })[0];
           if (!bk) throw new Error('backup-not-found');
           return importSnapshot(bk.snapshot);
         });
       });
     }
+
+    /* ترحيل لمرة واحدة: أي نسخة قديمة في nur-academy-db بتتنقل لقاعدة
+       التطبيق (الصفوف الناقصة بس) وبعدها القاعدة القديمة بتتشال — عشان
+       يفضل مصدر واحد للحقيقة من غير ما تضيع داتا موجودة على جهاز. */
+    function migrateLegacy() {
+      if (!global.indexedDB || !global.indexedDB.databases) return Promise.resolve(0);
+      return global.indexedDB
+        .databases()
+        .then(function (list) {
+          var has = (list || []).some(function (d) {
+            return d && d.name === 'nur-academy-db';
+          });
+          if (!has) return 0;
+          return new Promise(function (resolve) {
+            var req = indexedDB.open('nur-academy-db');
+            req.onerror = function () {
+              resolve(0);
+            };
+            req.onblocked = function () {
+              resolve(0);
+            };
+            req.onsuccess = function () {
+              var old = req.result;
+              if (!old.objectStoreNames.contains('records')) {
+                try {
+                  old.close();
+                } catch (e) { }
+                resolve(0);
+                return;
+              }
+              var tx = old.transaction('records', 'readonly');
+              var q = tx.objectStore('records').getAll();
+              q.onsuccess = function () {
+                var recs = q.result || [];
+                try {
+                  old.close();
+                } catch (e) { }
+                var moved = 0;
+                var chain = Promise.resolve();
+                recs.forEach(function (r) {
+                  chain = chain.then(function () {
+                    return getRecord(r.key).then(function (exists) {
+                      if (exists) return null;
+                      return putRecord(r).then(function () {
+                        moved++;
+                      });
+                    });
+                  });
+                });
+                chain
+                  .then(function () {
+                    return new Promise(function (done) {
+                      try {
+                        var del = indexedDB.deleteDatabase('nur-academy-db');
+                        del.onsuccess = del.onerror = del.onblocked = function () {
+                          done();
+                        };
+                      } catch (e) {
+                        done();
+                      }
+                    });
+                  })
+                  .then(function () {
+                    resolve(moved);
+                  });
+              };
+              q.onerror = function () {
+                try {
+                  old.close();
+                } catch (e) { }
+                resolve(0);
+              };
+            };
+          });
+        })
+        .catch(function () {
+          return 0;
+        });
+    }
+
+    try {
+      migrateLegacy();
+    } catch (e) { }
 
     return {
       ready: ready,
