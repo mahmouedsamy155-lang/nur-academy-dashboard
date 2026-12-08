@@ -400,7 +400,8 @@
         }
         var key = (s.academy_id || "") + "|" + (s.teacher_id || "");
         if (key !== lastKey) {
-          arr.push(["st-grp", aName(s.academy_id) + (s.teacher_id ? " · " + tName(s.teacher_id) : "") + " (" + num(String(counts[key])) + ")"]);
+          var acLbl = s.academy_id ? aName(s.academy_id) : "بدون أكاديمية";
+          arr.push(["st-grp", acLbl + (s.teacher_id ? " · " + tName(s.teacher_id) : "") + " (" + num(String(counts[key])) + ")"]);
           lastKey = key;
         }
         heads[s.id] = arr;
