@@ -21,7 +21,11 @@
     "#nur-salt th{background:#faf6ec;color:#6b6355;font-weight:700;text-align:right;padding:8px;white-space:normal;border-bottom:1px solid #eee3ca}",
     "#nur-salt td{padding:8px;border-bottom:1px solid #f2ecdc;color:#3d3527;white-space:normal}",
     "#nur-salt .nst-empty{text-align:center;color:#8a7f66;padding:16px 0}",
-    "#nur-salt-wrap{width:100%;overflow-x:auto}"
+    "#nur-salt-wrap{width:100%;overflow-x:auto}",
+    "#nur-salt-m{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}",
+    "#nur-salt-m th{background:#faf6ec;color:#6b6355;font-weight:700;padding:7px 4px;white-space:nowrap;border-bottom:1px solid #eee3ca;font-size:10.5px}",
+    "#nur-salt-m td{padding:7px 4px;border-bottom:1px solid #f2ecdc;color:#3d3527;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#nur-salt-m td:first-child{white-space:normal}"
   ].join("\n");
 
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -259,6 +263,43 @@
     }
   }
 
+  /* موبايل: جدول مدمج خاص بنا (٥ أعمدة) بدل ما نخفي أعمدة من جدول ٩ — الإخفاء
+     مع table-layout:fixed بيكسر ترتيب الأعمدة. */
+  var CORE_SUBS = ["الطالب", "الدورة", "المستحق", "المتبقي", "السداد"];
+  function buildCompact(tab) {
+    var wrap = ce("div", "nur-salt-wrap"); wrap.id = "nur-salt-wrap-m";
+    var t = ce("table"); t.id = "nur-salt-m";
+    var thead = ce("thead"), tr = ce("tr");
+    CORE_SUBS.forEach(function (c) { tr.appendChild(ce("th", null, c)); });
+    thead.appendChild(tr); t.appendChild(thead);
+    var tbody = ce("tbody"), er = ce("tr"), td = ce("td", "nst-empty", "لا توجد بيانات بعد");
+    td.colSpan = CORE_SUBS.length; er.appendChild(td); tbody.appendChild(er); t.appendChild(tbody);
+    wrap.appendChild(t);
+    if (tab === "اشتراكات الطلاب") {
+      loadData(function () {
+        tbody.innerHTML = "";
+        if (!SUBS.length) {
+          var r0 = ce("tr"), c0 = ce("td", "nst-empty", "لا توجد بيانات بعد");
+          c0.colSpan = CORE_SUBS.length; r0.appendChild(c0); tbody.appendChild(r0); return;
+        }
+        SUBS.forEach(function (sb) {
+          var amt = Number(g(sb, "amount", "price")) || 0;
+          var paid = Number(g(sb, "paid")) || 0;
+          var due = Math.max(0, amt - paid);
+          var stt = due === 0 && amt > 0 ? "مدفوع" : (paid > 0 ? "جزئي" : "غير مدفوع");
+          var row = ce("tr");
+          row.appendChild(ce("td", null, sName(g(sb, "student_id", "studentId")) || "—"));
+          row.appendChild(ce("td", null, String(g(sb, "course", "courseName", "series_id", "seriesId") || "—")));
+          row.appendChild(ce("td", null, money(amt)));
+          row.appendChild(ce("td", null, money(due)));
+          row.appendChild(ce("td", null, stt));
+          tbody.appendChild(row);
+        });
+      });
+    }
+    return wrap;
+  }
+
   function run() {
     var tab = selTab();
     if (!tab || !COLS[tab]) return;
@@ -280,15 +321,16 @@
       card = kids.length ? kids[0] : pn;
     }
     if (!card) return;
-    var cur = card.querySelector("#nur-salt-wrap");
-    if (cur && cur.querySelector("#nur-salt").getAttribute("data-nur-tab") === tab) return;
+    var cur = card.querySelector("#nur-salt-wrap") || card.querySelector("#nur-salt-wrap-m");
+    var curTbl = cur ? (cur.querySelector("#nur-salt") || cur.querySelector("#nur-salt-m")) : null;
+    if (curTbl && curTbl.getAttribute("data-nur-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);
-    var strays = document.querySelectorAll("#nur-salt-wrap");
+    var strays = document.querySelectorAll("#nur-salt-wrap, #nur-salt-wrap-m");
     for (var si = 0; si < strays.length; si++) {
       if (strays[si].parentNode && strays[si] !== cur) strays[si].parentNode.removeChild(strays[si]);
     }
     /* الجدول قبل كروت التطبيق — القديم: تابات ← فلاتر ← جدول، والكروت إضافة تحته */
-    var built = build(tab);
+    var built = (window.innerWidth < 768 && tab === "اشتراكات الطلاب") ? buildCompact(tab) : build(tab);
     if (card.parentNode) card.parentNode.insertBefore(built, card); else card.appendChild(built);
     /* القديم ماكانش فيه جدول ٨ أعمدة تاني — بنخفي جدول التطبيق في التاب ده عشان ميبقاش في جدولين */
     hideAppTables(tab);
