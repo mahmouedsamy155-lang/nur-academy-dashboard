@@ -1,0 +1,171 @@
+/* import-preview.js — استيراد نسخة القديم بمعاينة قبل الكتابة
+   يقرا ملف noor-backup-*.json، يفحص الشكل، يعرض عدد الطلاب/المعلمين/الأكاديميات/الحصص،
+   وما بيكتبش أي حاجة غير بعد تأكيد صريح. الكتابة نفسها بتتم عبر مستورد التطبيق الأصلي. */
+(function () {
+  "use strict";
+  if (window.__nurImportPreview) return;
+  window.__nurImportPreview = true;
+
+  var LABELS = {
+    academies: "الأكاديميات", teachers: "المعلمون", students: "الطلاب", lessons: "الحصص",
+    subscriptions: "الاشتراكات", salaryRecords: "اتفاقيات/رواتب المعلمين", followUps: "تقارير المتابعة",
+    prices: "أسعار الحصص", tasks: "المهام", messages: "الرسائل", activity: "سجل النشاط",
+    links: "الروابط", agreements: "اتفاقيات المعلمين", reports: "تقارير المتابعة"
+  };
+  var KNOWN = ["academies", "teachers", "students", "lessons", "subscriptions", "salaryRecords", "followUps", "prices", "tasks", "messages", "activity", "links"];
+  var NOT_IMPORTED = { certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات", account: "بيانات الحساب" };
+
+  var CSS = [
+    ".nur-imp-ov{position:fixed;inset:0;background:rgba(30,24,12,.45);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px}",
+    ".nur-imp-pan{background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:86vh;overflow:auto;padding:16px;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.25)}",
+    ".nur-imp-pan h3{margin:0 0 6px;font-size:16px;font-weight:800;color:#2b2419}",
+    ".nur-imp-pan p{margin:0 0 10px;font-size:12px;color:#6b6252;line-height:1.6}",
+    ".nur-imp-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 8px;border-radius:8px;background:#faf7ef;margin-bottom:4px}",
+    ".nur-imp-row b{font-weight:800}",
+    ".nur-imp-warn{background:#fff4f2;color:#b42318;border:1px solid #f5c2bd;border-radius:10px;padding:8px;font-size:12px;margin:8px 0}",
+    ".nur-imp-note{background:#fdf8e6;border:1px solid #ecdcae;border-radius:10px;padding:8px;font-size:11.5px;color:#6b5f47;margin:8px 0}",
+    ".nur-imp-btns{display:flex;gap:8px;margin-top:12px}",
+    ".nur-imp-btns button{flex:1;height:38px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}",
+    ".nur-imp-ok{background:#c9a227;color:#fff;border:1px solid #c9a227}",
+    ".nur-imp-no{background:#fff;color:#6b5f47;border:1px solid #e6dcc4}"
+  ].join("\n");
+
+  function css() {
+    if (document.getElementById("nur-imp-css")) return;
+    var s = document.createElement("style"); s.id = "nur-imp-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function main() { return document.querySelector("main") || document.body; }
+  function byText(t) {
+    var bs = main().querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || "").replace(/\s+/g, " ").trim() === t) return bs[i];
+    return null;
+  }
+
+  function analyze(obj) {
+    var m = (obj && obj.data && typeof obj.data === "object") ? obj.data : obj;
+    var counts = {}, unknown = [], total = 0;
+    KNOWN.forEach(function (k) {
+      if (Array.isArray(m[k])) { counts[k] = m[k].length; total += m[k].length; }
+    });
+    Object.keys(m).forEach(function (k) {
+      if (KNOWN.indexOf(k) > -1) return;
+      if (Array.isArray(m[k]) || (m[k] && typeof m[k] === "object")) unknown.push(k);
+    });
+    var notImported = unknown.filter(function (k) { return NOT_IMPORTED[k]; });
+    return { counts: counts, total: total, unknown: unknown, notImported: notImported, isApp: !!(obj && obj.tables) };
+  }
+
+  function existing() {
+    return new Promise(function (res) {
+      try {
+        if (!window.__nurDB) return res(null);
+        window.__nurDB().then(function (d) {
+          var tx = d.transaction("rows", "readonly");
+          var st = tx.objectStore("rows");
+          var out = {};
+          var q = st.openCursor();
+          q.onsuccess = function () {
+            var c = q.result; if (!c) return res(out);
+            var t = c.value && c.value.table;
+            if (t) out[t] = (out[t] || 0) + 1;
+            c.continue();
+          };
+          q.onerror = function () { res(null); };
+        }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  }
+
+  function panel(file, data, ex) {
+    var ov = document.createElement("div");
+    ov.className = "nur-imp-ov";
+    var pan = document.createElement("div");
+    pan.className = "nur-imp-pan";
+    var a = analyze(data);
+    var h = "<h3>معاينة الاستيراد</h3>";
+    h += "<p>" + (file.name || "ملف") + " — " + (a.isApp ? "نسخة تطبيقنا" : "نسخة التطبيق القديم") + "</p>";
+    if (a.isApp) {
+      var t = (data.tables && typeof data.tables === "object") ? Object.keys(data.tables).length : 0;
+      h += "<div class='nur-imp-row'><span>جداول</span><b>" + t + "</b></div>";
+    } else {
+      Object.keys(a.counts).forEach(function (k) {
+        if (!a.counts[k]) return;
+        h += "<div class='nur-imp-row'><span>" + (LABELS[k] || k) + "</span><b>" + a.counts[k] + "</b></div>";
+      });
+      h += "<div class='nur-imp-row'><span>الإجمالي</span><b>" + a.total + "</b></div>";
+    }
+    if (a.notImported.length) {
+      h += "<div class='nur-imp-note'>مش هتتحوّل لحاجة جوه التطبيق (هتتحفظ كما هي): " +
+        a.notImported.map(function (k) { return NOT_IMPORTED[k]; }).join(" · ") + "</div>";
+    }
+    if (ex) {
+      var have = [];
+      ["students", "teachers", "academies", "lessons"].forEach(function (k) {
+        if (ex[k]) have.push(LABELS[k] + " " + ex[k]);
+      });
+      if (have.length) h += "<div class='nur-imp-warn'>عندك بيانات موجودة: " + have.join(" · ") +
+        ". السجلات اللي ليها نفس الـid هتتحدّث، والباقي هيتضاف.</div>";
+    }
+    if (!a.isApp && !a.total) h += "<div class='nur-imp-warn'>الملف مفيهوش أي بيانات معروفة — يمكن يكون ملف مختلف أو فاضي.</div>";
+    h += "<div class='nur-imp-btns'><button class='nur-imp-no'>إلغاء</button><button class='nur-imp-ok'>تأكيد الاستيراد</button></div>";
+    pan.innerHTML = h;
+    ov.appendChild(pan);
+    document.body.appendChild(ov);
+    pan.querySelector(".nur-imp-no").onclick = function () { ov.remove(); };
+    pan.querySelector(".nur-imp-ok").onclick = function () { ov.remove(); handToApp(file); };
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+  }
+
+  function handToApp(file) {
+    var inp = main().querySelector("input[type=file][accept*='json']");
+    if (!inp) { alert("مش لاقي زر استعادة نسخة في التطبيق."); return; }
+    try {
+      var dt = new DataTransfer();
+      dt.items.add(file);
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {
+      alert("تعذّر تمرير الملف للتطبيق: " + e.message);
+    }
+  }
+
+  function run() {
+    var anchor = byText("استعادة نسخة");
+    if (!anchor || !anchor.parentElement) return;
+    if (anchor.parentElement.querySelector(".nur-imp-btn")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "nur-imp-btn";
+    b.textContent = "استيراد مع معاينة";
+    b.style.cssText = "height:36px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid #c9a227!important;background:#fff!important;color:#8a6d1f!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;cursor:pointer!important";
+    var f = document.createElement("input");
+    f.type = "file"; f.accept = "application/json,.json"; f.style.display = "none";
+    f.onchange = function () {
+      var file = f.files && f.files[0];
+      if (!file) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var data;
+        try { data = JSON.parse(String(fr.result)); } catch (e) { alert("الملف غير صالح — مش JSON."); return; }
+        if (!data || typeof data !== "object") { alert("الملف غير صالح."); return; }
+        existing().then(function (ex) { panel(file, data, ex); });
+      };
+      fr.readAsText(file);
+      f.value = "";
+    };
+    b.onclick = function () { f.click(); };
+    anchor.parentElement.insertBefore(b, anchor.nextSibling);
+    anchor.parentElement.appendChild(f);
+  }
+
+  var t = null;
+  function soon() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) {} }, 400); }
+  function boot() {
+    css(); run();
+    try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(run, 1800);
+    window.addEventListener("hashchange", function () { setTimeout(run, 400); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

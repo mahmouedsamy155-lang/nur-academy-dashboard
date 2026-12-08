@@ -238,8 +238,8 @@
   var CSS = [
     ".nrd-hd-tools{display:flex;align-items:center;gap:6px;margin-inline-start:auto}",
     ".nrd-vsel{border:1px solid #e2d7bd;background:#fff;color:#5c5340;border-radius:10px;padding:6px 8px;font-family:inherit;font-size:11.5px;min-height:38px;max-width:150px}",
-    ".nrd-ov{position:fixed;inset:0;z-index:120000;display:flex;align-items:flex-start;justify-content:center;background:rgba(23,20,15,.5);padding:16px 10px 96px;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}",
-    ".nrd-card{background:#fffdf8;color:#2b2419;border:1px solid #e6dcc4;border-radius:18px;width:min(760px,100%);box-shadow:0 24px 60px -22px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 112px)}",
+    ".nrd-ov{position:fixed;inset:0;z-index:120000;display:block;background:rgba(23,20,15,.5);padding:16px 10px 96px;overflow:auto;direction:rtl;font-family:Cairo,system-ui,sans-serif}",
+    ".nrd-card{background:#fffdf8;color:#2b2419;border:1px solid #e6dcc4;border-radius:18px;width:min(760px,100%);margin:0 auto;box-shadow:0 24px 60px -22px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 112px)}",
     ".nrd-hd{display:flex;align-items:flex-start;gap:8px;padding:14px 16px 10px;border-bottom:1px solid #f0e8d8;background:#fffdf8;position:sticky;top:0;z-index:2}",
     ".nrd-hd h2{margin:0;font-size:17px;font-weight:700}",
     ".nrd-hd p{margin:3px 0 0;font-size:12px;color:#6b6255}",
