@@ -103,8 +103,8 @@
     }).sort(function (a, b) { return b.v - a.v; });
 
     var grid = ce("div", "rk-grid");
-    grid.appendChild(list("أكثر المعلمين نشاطًا", "عدد الحصص المسجلة هذا الشهر", tRows, "حصة"));
-    grid.appendChild(list("أكثر الطلاب التزامًا", "نسبة الحضور هذا الشهر", sRows, "%"));
+    grid.appendChild(list("أكثر المعلمين نشاطًا (هذا الشهر)", "عدد الحصص المسجلة", tRows, "حصة"));
+    grid.appendChild(list("أكثر الطلاب التزامًا (هذا الشهر)", "نسبة الحضور", sRows, "%"));
     root.appendChild(grid);
     writing = false;
   }
