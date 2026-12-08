@@ -79,14 +79,38 @@
     document.head.appendChild(st);
   }
 
+  /* المستهدف صريح: النافذة لازم تكون معلَّمة بـ data-nur-form.
+     مفيش أي تخمين من نص النافذة، فمستحيل يحقن في نافذة تقارير أو أي نافذة تانية. */
+  var INFO = {
+    students: { kind: "students", field: "avatar", name: "اسم الطالب", av: "الصورة الرمزية للطالب", col: "لون الطالب" },
+    teachers: { kind: "teachers", field: "avatar", name: "اسم المعلم", av: "الصورة الرمزية للمعلم", col: "لون المعلم" },
+    academies: { kind: "academies", field: "avatar", name: "اسم الأكاديمية", av: "الصورة الرمزية للأكاديمية", col: "لون الأكاديمية" }
+  };
+
   function detect(d) {
-    if (d.classList && (d.classList.contains("nrd-ov") || d.querySelector(".nrd-card"))) return null;
-    var labs = Array.prototype.slice.call(d.querySelectorAll("label")).map(function (l) { return (l.textContent || "").trim(); });
-    var title = (d.getAttribute("aria-label") || (d.querySelector("h2,[role=heading]") || {}).textContent || "") + " " + labs.join(" ");
-    if (/طالب/.test(title) || labs.some(function (t) { return /اسم الطالب|هاتف الوالدة|مقدار المحفوظ/.test(t); })) return { kind: "students", field: "avatar", name: "الاسم", av: "الصورة الرمزية للطالب", col: "لون الطالب" };
-    if (/معلم/.test(title) || labs.some(function (t) { return /اسم المعلم/.test(t); })) return { kind: "teachers", field: "avatar", name: "اسم المعلم", av: "الصورة الرمزية للمعلم", col: "لون المعلم" };
-    if (/أكاديمية/.test(title) || labs.some(function (t) { return /اسم الأكاديمية/.test(t); })) return { kind: "academies", field: "avatar", name: "اسم الأكاديمية", av: "الصورة الرمزية للأكاديمية", col: "لون الأكاديمية" };
-    return null;
+    if (!d || !d.getAttribute) return null;
+    var k = d.getAttribute("data-nur-form");
+    if (!k || !INFO[k]) return null;
+    if (d.classList.contains("nrd-ov") || d.querySelector(".nrd-card")) return null;
+    if (d.classList.contains("nsf-ov")) return null; // فورم الطالب بيرسم حقله بنفسه
+    return INFO[k];
+  }
+
+  /* تعليم نوافذ التطبيق (React) بالفورم اللي بتعمله: بالتاب النشِط، ومش من نص النافذة.
+     وبنطلب كمان إنها تكون فورم حقيقي (٣ حقول على الأقل) عشان لو تاب المعلمين فتح ورقة تواصل ما تتعلّمش. */
+  var TAB_FORM = { "المعلمون": "teachers", "الأكاديميات": "academies" };
+  function tagDialogs() {
+    var tabs = document.querySelectorAll('[role="tab"][aria-selected="true"]');
+    var label = tabs.length ? (tabs[0].textContent || "").trim() : "";
+    var kind = TAB_FORM[label];
+    if (!kind) return;
+    var list = document.querySelectorAll('[role="dialog"]:not([data-nur-form])');
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (d.classList.contains("nrd-ov") || d.classList.contains("nsf-ov")) continue;
+      if (d.querySelectorAll("input,select,textarea").length < 3) continue;
+      d.setAttribute("data-nur-form", kind);
+    }
   }
 
   function build(d, info) {
@@ -258,11 +282,75 @@
   }
 
   function scan() {
-    var d = document.querySelector('[role="dialog"]');
-    if (!d) return;
-    var info = detect(d);
-    if (info) build(d, info);
+    tagDialogs();
+    var list = document.querySelectorAll('[data-nur-form]');
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      var info = detect(d);
+      if (info && !d.querySelector(".nur-av")) build(d, info);
+    }
   }
+
+  /* حقن مشترك: يرجّع حقل (صورة رمزية + لون) جاهز، عشان الفورم اللي بنعمله بنفسنا
+     (فورم الطالب) يحطه جوّه الفورم بدل أي حقن من برّه. */
+  window.__nurAvatarField = function (kind) {
+    var info = INFO[kind];
+    if (!info) return null;
+    injectCSS();
+    var st = { avatar: "", color: "" };
+    var host = ce("div", "nur-av");
+    var pan = ce("div", "nur-av-pan");
+    var tiles = [];
+    FAMILIES.forEach(function (fam) {
+      var g = ce("div", "nur-av-fam");
+      g.appendChild(ce("p", null, fam.l));
+      var row = ce("div", "nur-av-row");
+      for (var i = 1; i <= fam.n; i++) {
+        var path = "./assets/avatars/av-" + fam.id + "-" + i + ".jpg";
+        var b = ce("button"); b.type = "button"; b.dataset.src = path; b.title = fam.l;
+        var im = ce("img"); im.src = path; im.alt = fam.l; im.loading = "lazy";
+        b.appendChild(im);
+        b.onclick = function (src) {
+          return function () {
+            st.avatar = st.avatar === src ? "" : src;
+            tiles.forEach(function (t) { t.classList.toggle("on", t.dataset.src === st.avatar); });
+            refresh();
+          };
+        }(path);
+        tiles.push(b); row.appendChild(b);
+      }
+      g.appendChild(row); pan.appendChild(g);
+    });
+    host.appendChild(pan);
+    host.appendChild(ce("h4", null, info.col));
+    var pal = ce("div", "nur-av-pal");
+    PALETTE.forEach(function (c) {
+      var b = ce("button"); b.type = "button"; b.style.backgroundColor = c; b.title = c; b.dataset.c = c.toLowerCase();
+      b.onclick = function () {
+        st.color = st.color.toLowerCase() === c.toLowerCase() ? "" : c;
+        Array.prototype.slice.call(pal.children).forEach(function (x) { x.classList.toggle("on", x.dataset.c === st.color.toLowerCase()); });
+        refresh();
+      };
+      pal.appendChild(b);
+    });
+    host.appendChild(pal);
+    var body = ce("div", "nur-av-body");
+    while (host.firstChild) body.appendChild(host.firstChild);
+    var sum = ce("button", "nur-av-sum"); sum.type = "button";
+    var pic = ce("span", "pic"), dot = ce("span", "dot"), lbl = ce("span", "lbl", info.av), chev = ce("span", "chev");
+    sum.appendChild(pic); sum.appendChild(dot); sum.appendChild(lbl); sum.appendChild(chev);
+    sum.onclick = function () { host.classList.toggle("nur-av-open"); refresh(); };
+    host.appendChild(sum); host.appendChild(body);
+    function refresh() {
+      pic.innerHTML = "";
+      if (st.avatar) { var im2 = ce("img"); im2.src = st.avatar; im2.alt = ""; pic.appendChild(im2); }
+      else pic.textContent = "؟";
+      dot.style.background = st.color || "#f4efe2";
+      dot.style.borderColor = st.color ? "#ffffff" : "#e2d7bd";
+    }
+    refresh();
+    return { node: host, value: function () { return { avatar: st.avatar, color: st.color }; } };
+  };
   function start() {
     var t = null;
     new MutationObserver(function () {

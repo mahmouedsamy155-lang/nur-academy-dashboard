@@ -15,7 +15,9 @@
     ".nsf .acts{display:flex;gap:8px;margin-top:14px}",
     ".nsf .acts button{flex:1;height:42px;border-radius:12px;font-size:14px;font-weight:700;border:0;font-family:inherit}",
     ".nsf .save{background:linear-gradient(135deg,#dcb84e,#c9a227);color:#fffdf7}",
-    ".nsf .cancel{background:#f3eee1;color:#6b6252}"
+    ".nsf .cancel{background:#f3eee1;color:#6b6252}",
+    ".nsf .photo-btn{height:38px;border:1px solid #e6dcc4;border-radius:10px;background:#fff;color:#6b6252;font:inherit;font-size:13px;width:100%;cursor:pointer}",
+    ".nsf .photo-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}"
   ].join("\n");
 
   function css() {
@@ -57,6 +59,28 @@
         var i = el("input"); i.id = id; i.type = type || "text";
         w.appendChild(i); f.appendChild(w); return i;
       }
+      /* صورة الطالب + الصورة الرمزية + اللون — نفس ترتيب وحقول التطبيق القديم
+         (photo / avatar / color في entity-fields)، وجوّه الفورم نفسه مش محقونة من برّه. */
+      var photoW = el("div");
+      photoW.appendChild(el("label", null, "صورة الطالب"));
+      var photoIn = el("input"); photoIn.type = "file"; photoIn.accept = "image/*"; photoIn.id = "nsf-photo"; photoIn.className = "photo-in";
+      var photoBtn = el("button", "photo-btn", "اختيار صورة"); photoBtn.type = "button";
+      photoBtn.onclick = function () { photoIn.click(); };
+      var photoPrev = el("img");
+      photoPrev.style.cssText = "display:none;width:64px;height:64px;border-radius:12px;object-fit:cover;margin-top:6px";
+      var photoData = "";
+      photoIn.onchange = function () {
+        var fl = photoIn.files && photoIn.files[0];
+        if (!fl) return;
+        var r = new FileReader();
+        r.onload = function () { photoData = String(r.result || ""); photoPrev.src = photoData; photoPrev.style.display = "block"; };
+        r.readAsDataURL(fl);
+      };
+      photoW.appendChild(photoBtn); photoW.appendChild(photoIn); photoW.appendChild(photoPrev); f.appendChild(photoW);
+
+      var avField = window.__nurAvatarField ? window.__nurAvatarField("students") : null;
+      if (avField && avField.node) f.appendChild(avField.node);
+
       var name = field("اسم الطالب *", "nsf-name");
       var phone = field("رقم هاتف الطالب", "nsf-phone", "tel");
       var gname = field("اسم الوالد", "nsf-gname");
@@ -94,6 +118,9 @@
           academy_id: ac.value || "", teacher_id: tc.value || "",
           nationality: (nat.value || "").trim(), memorized: (mem.value || "").trim(),
           start_date: start.value || "", status: "active",
+          photo: photoData,
+          avatar: avField ? avField.value().avatar : "",
+          color: avField ? avField.value().color : "",
           created_at: new Date().toISOString()
         };
         ok.disabled = true;
