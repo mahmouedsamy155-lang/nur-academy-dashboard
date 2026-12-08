@@ -52,15 +52,16 @@
       }
     }
     if (!card) return;
-    var first = card.firstElementChild;
-    if (first && first.classList && first.classList.contains("nur-tab-head")) return;
-    var olds = card.querySelectorAll("h3.nur-tab-head");
+    var par = card.parentNode;
+    var prev = card.previousElementSibling;
+    if (prev && prev.classList && prev.classList.contains("nur-tab-head")) return;
+    var olds = document.querySelectorAll("h3.nur-tab-head");
     for (var k = 0; k < olds.length; k++) olds[k].parentNode.removeChild(olds[k]);
     var h = document.createElement("h3");
     h.textContent = "إدارة الأكاديميات";
     h.className = "nur-tab-head";
-    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0;padding:14px 20px 4px;color:#2b2419;text-align:right";
-    card.insertBefore(h, card.firstElementChild);
+    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0 0 8px;color:#2b2419;text-align:right";
+    card.parentNode.insertBefore(h, card);
   }
   function teachersCleanup() {
     if (!/noor/.test(location.hash)) return;
