@@ -166,6 +166,9 @@
     ".bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,30px)}",
     ".bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,minmax(0,1fr))}",
     ".bp-overlay[data-dock='left'] .bp-menu>div{inset-inline-start:auto;left:calc(100% + 6px);top:0}",
+    /* زر «إدراج» بنص ظاهر: على ٣٩٠px الرف عمود ٧٣px وأيقونة ٣٠px لوحدها مش بتتلاقى */
+    ".bp-overlay .bp-tools .bp-menu>summary.bp-lab{width:auto;min-width:60px;max-width:none;height:40px;min-height:40px;padding:2px 4px;gap:1px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(183,138,46,.14);border:1px solid rgba(183,138,46,.35)}",
+    ".bp-overlay .bp-tools .bp-menu>summary.bp-lab span{font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap}",
     ".bp-overlay[data-dock='right'] .bp-menu>div{inset-inline-start:auto;right:calc(100% + 6px);top:0}",
     ".bp-overlay[data-dock='left'] .bp-tools .bp-sep,.bp-overlay[data-dock='right'] .bp-tools .bp-sep{grid-column:1/-1;width:auto;height:1px;margin:2px 6px}",
     ".bp-overlay[data-dock='left'] .bp-tools .bp-sw,.bp-overlay[data-dock='right'] .bp-tools .bp-sw{width:24px;height:24px;justify-self:center}",
@@ -421,7 +424,16 @@
     items.forEach(function (it) {
       var b = ce("button", "", it[0]);
       b.type = "button";
-      b.onclick = function () { d.removeAttribute("open"); it[1](); };
+      if (it[2] === "off") {
+        /* بند لسه مش جاهز: يفضل ظاهر زي القديم ومقفول، مش يختفي */
+        b.disabled = true;
+        b.setAttribute("aria-disabled", "true");
+        b.style.opacity = "0.45";
+        b.style.cursor = "default";
+        b.title = "قريبًا";
+      } else {
+        b.onclick = function () { d.removeAttribute("open"); it[1](); };
+      }
       box.appendChild(b);
     });
     d.appendChild(box);
@@ -514,9 +526,12 @@
       ["إدراج صفحة من القرآن الكريم", openQuranPage],
       ["إدراج آيات", openQuran],
       ["تحويل الآيات إلى MP3", openAyatMp3],
-      ["محرر شهادات التقدير", openCert]
+      ["محرر شهادات التقدير", openCert],
+      ["فتح الكتاب بجانب السبورة", null, "off"]
     ]);
-    addM.querySelector("summary").classList.add("accent");
+    var addSum = addM.querySelector("summary");
+    addSum.classList.add("accent", "bp-lab");
+    addSum.insertAdjacentHTML("beforeend", "<span>إدراج</span>");
     /* «MP3» بخط لاتيني زي القديم — مانسيبش محوّل الأرقام يغيّرها */
     Array.prototype.forEach.call(addM.querySelectorAll("div button"), function (b) {
       if (b.textContent.indexOf("تحويل الآيات") === 0) {
