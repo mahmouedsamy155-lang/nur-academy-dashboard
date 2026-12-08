@@ -11,11 +11,11 @@
     "#nur-stm{display:none;width:100%!important;max-width:100%!important;box-sizing:border-box;margin:6px 0 0;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid #ece2cb;border-radius:12px;overflow:hidden;font-size:12px}",
     "#nur-stm thead th{background:#fbf5e6;color:#6b5b34;font-weight:700;padding:8px 6px;border-bottom:1px solid #ece2cb;white-space:nowrap;font-size:11px;text-align:right}",
     "#nur-stm td,#nur-stm th{white-space:normal!important}",
-    "#nur-stm col.c1{width:30%}#nur-stm col.c2{width:27%}#nur-stm col.c3{width:27%}#nur-stm col.c4{width:16%}",
+    "#nur-stm col.c1{width:24%}#nur-stm col.c2{width:28%}#nur-stm col.c3{width:26%}#nur-stm col.c4{width:22%}",
     "#nur-stm th,#nur-stm td{box-sizing:border-box}",
     "#nur-stm tbody td{padding:8px 6px;border-bottom:1px solid #f4eddd;vertical-align:top;white-space:normal;word-break:break-word;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}",
     "#nur-stm .nst-name{font-weight:700;color:#2b2419;font-size:12px}",
-    "#nur-stm .nst-phone{direction:ltr;unicode-bidi:embed;text-align:right;font-size:11px;color:#4a4237}",
+    "#nur-stm .nst-phone{direction:ltr;unicode-bidi:embed;text-align:right;font-size:10.5px;color:#4a4237;white-space:nowrap!important;font-variant-numeric:tabular-nums;letter-spacing:-.1px}",
     "#nur-stm .nst-badge{display:inline-block;padding:2px 6px;border-radius:999px;font-size:9.5px;white-space:normal;text-align:center;line-height:1.3;max-width:100%}",
     "#nur-stm .nst-on{background:#e7f6e9;color:#1d6b2c}",
     "#nur-stm .nst-off{background:#fdf0e3;color:#8a5514}",
@@ -154,6 +154,7 @@
     function wrapCells() {
       var cs = tb.querySelectorAll("th,td");
       for (var i = 0; i < cs.length; i++) {
+        if (cs[i].className === "nst-phone") { cs[i].style.setProperty("white-space", "nowrap", "important"); continue; }
         cs[i].style.setProperty("white-space", "normal", "important");
         cs[i].style.setProperty("overflow", "visible", "important");
         cs[i].style.setProperty("text-overflow", "clip", "important");
