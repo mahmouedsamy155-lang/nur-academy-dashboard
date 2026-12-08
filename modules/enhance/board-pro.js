@@ -319,7 +319,7 @@
     var m = el.modal;
     m.innerHTML = "";
     var card = ce("div", "bp-card");
-    card.appendChild(ce("h3", "", "تخصيص شريط الأدوات"));
+    card.appendChild(ce("h3", "", "الإضافات"));
 
     function group(title, items, cur, onPick) {
       var p = ce("p", "", title);
@@ -507,7 +507,7 @@
     tools.appendChild(ib("trash", "حذف العنصر", delSel, "bp-del"));
     tools.appendChild(ce("span", "bp-sep"));
 
-    var addM = menu("plus", "الإضافات", [
+    var addM = menu("plus", "إدراج", [
       ["إدراج صورة من الجهاز", insertImage],
       ["إدراج فيديو من الجهاز", insertVideo],
       ["إضافة ملف PDF", insertPdf],
@@ -565,7 +565,7 @@
     tools.appendChild(custom);
 
     tools.appendChild(ce("span", "bp-sep"));
-    tools.appendChild(ib("sliders", "تخصيص شريط الأدوات", openBarConfig));
+    tools.appendChild(ib("sliders", "الإضافات", openBarConfig));
     root.appendChild(tools);
 
     var stage = ce("div", "bp-stage");

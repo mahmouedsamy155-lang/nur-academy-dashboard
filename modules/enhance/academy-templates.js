@@ -179,11 +179,9 @@
         card.appendChild(acts);
       } else {
         card.appendChild(ce("p", null, textOf(d.k)));
-        var waL = ce("label", "at-wa-l", "رقم واتساب (اختياري)");
-        card.appendChild(waL);
         var waIn = ce("input", "at-wa");
         waIn.type = "tel";
-        waIn.placeholder = "مثال: 201001234567";
+        waIn.placeholder = "رقم واتساب (اختياري)";
         waIn.value = (S.tpl[d.k] && S.tpl[d.k].wa) || "";
         waIn.onchange = function () {
           var v = (waIn.value || "").trim();
