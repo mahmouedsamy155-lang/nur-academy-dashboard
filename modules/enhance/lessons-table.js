@@ -51,15 +51,34 @@
   function sName(id) { var t = S.students.filter(function (x) { return x.id === id; })[0]; return t ? (t.name || "غير محدد") : "غير محدد"; }
 
   function endTime(start, mins) {
-    if (!start) return "—";
+    if (!start) return "";
     var p = String(start).split(":");
+    if (String(start).indexOf(":") < 0 || !isFinite(Number(p[0])) || !isFinite(Number(p[1]))) return "";
     var m = Number(p[0]) * 60 + Number(p[1]) + (Number(mins) || 0);
     m = ((m % 1440) + 1440) % 1440;
     return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
   }
+  var MCSS = [
+    "#nur-lessons .lt-card-m{border:0;background:transparent;box-shadow:none;overflow:visible}",
+    "#nur-lessons .lt-cards{display:flex;flex-direction:column;gap:10px}",
+    "#nur-lessons .lt-mcard{border:1px solid #e6dcc4;border-radius:14px;background:#fff;padding:10px 12px;box-shadow:0 6px 18px -16px rgba(0,0,0,.4)}",
+    "#nur-lessons .lt-mcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #f2ecdc;padding-bottom:6px;margin-bottom:6px}",
+    "#nur-lessons .lt-mdate{font-weight:700;color:#2b2419;font-size:13px}",
+    "#nur-lessons .lt-mtime{color:#6b6252;font-size:12px;direction:ltr}",
+    "#nur-lessons .lt-mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px}",
+    "#nur-lessons .lt-mk{color:#8a7f66}",
+    "#nur-lessons .lt-mv{color:#2b2419;font-weight:600}",
+    "#nur-lessons .lt-mact{display:flex;gap:6px;justify-content:flex-start;margin-top:6px}",
+    "#nur-lessons .lt-mempty{text-align:center;color:#8a7f66;padding:18px 0}"
+  ].join("\n");
+  function mcss() {
+    if (document.getElementById("nur-lt-mcss")) return;
+    var st = document.createElement("style"); st.id = "nur-lt-mcss"; st.textContent = MCSS; document.head.appendChild(st);
+  }
   function isPhone() { return !!(window.matchMedia && window.matchMedia("(max-width:520px)").matches); }
   /* على الموبايل البدء والانتهاء في خلية واحدة: «11:00 – 11:45 ص» */
   function fmtRange(a, b) {
+    if (!a && !b) return "غير محدد";
     var s1 = fmtTime(a), e1 = fmtTime(b);
     if (!a) return e1;
     if (!b) return s1;
@@ -73,8 +92,10 @@
   }
 
   function fmtTime(t) {
-    if (!t) return "—";
+    if (!t) return "غير محدد";
     var p = String(t).split(":"), h = Number(p[0]), mi = Number(p[1]);
+    /* وقت ناقص أو بايظ ما يطلعش «NaN:NaN» أبدًا */
+    if (!isFinite(h) || !isFinite(mi) || String(t).indexOf(":") < 0) return "غير محدد";
     var suffix = h < 12 ? "ص" : "م";
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return num(h12) + ":" + num(pad(mi)) + " " + suffix;
@@ -569,6 +590,62 @@
       var x = String(a.date || "") + String(a.start_time || ""), y = String(b.date || "") + String(b.start_time || "");
       return y.localeCompare(x);
     });
+
+    /* ---- موبايل: كارت لكل حصة بدل جدول ١١ عمود (كان بيطلع بره الشاشة) ---- */
+    if (isPhone()) {
+      mcss();
+      var listWrap = ce("div", "lt-cards");
+      if (!rows.length) listWrap.appendChild(ce("div", "lt-mempty", "لا توجد حصص مسجلة"));
+      rows.forEach(function (l) {
+        var cd = ce("div", "lt-mcard");
+        var top = ce("div", "lt-mcard-top");
+        top.appendChild(ce("span", "lt-mdate", fmtDate(l.date)));
+        top.appendChild(ce("span", "lt-mtime", fmtRange(l.start_time, endTime(l.start_time, l.duration_min))));
+        cd.appendChild(top);
+        [["المعلم", tName(l.teacher_id)], ["الطالب", sName(l.student_id)],
+         ["المدة", Number(l.duration_min) ? num(Number(l.duration_min)) + " د" : "غير محدد"],
+         ["الحساب", calcLabel(l.calc_method)], ["القيمة", money(l.price)]].forEach(function (kv) {
+          var rw = ce("div", "lt-mrow");
+          rw.appendChild(ce("span", "lt-mk", kv[0]));
+          rw.appendChild(ce("span", "lt-mv", kv[1]));
+          cd.appendChild(rw);
+        });
+        var rowA = ce("div", "lt-mrow");
+        rowA.appendChild(ce("span", "lt-mk", "الحضور"));
+        var wrapA2 = ce("div", "lt-att");
+        [["present", "حاضر", ICON.check, "ok"],
+         ["absent", "غائب", ICON.xmark, "bad"],
+         ["absent_paid", "غياب بأجر", ICON.cash, ""],
+         ["pending", "انتظار", ICON.clock, ""]].forEach(function (o) {
+          var on = (window.__nurAtt ? window.__nurAtt.normalize(l.attendance) : l.attendance) === o[0];
+          var b2 = ce("button", "lt-attb" + (o[3] ? " " + o[3] : "") + (on ? " on" : ""));
+          b2.innerHTML = o[2];
+          b2.title = o[1]; b2.setAttribute("aria-label", o[1]);
+          b2.setAttribute("aria-pressed", on ? "true" : "false");
+          b2.onclick = function () { setAtt(l, on ? "" : o[0]); };
+          wrapA2.appendChild(b2);
+        });
+        rowA.appendChild(wrapA2);
+        cd.appendChild(rowA);
+        var actM = ce("div", "lt-mact");
+        var ed2 = ce("button", "lt-ico"); ed2.innerHTML = ICON.pen;
+        ed2.title = "تعديل"; ed2.setAttribute("aria-label", "تعديل");
+        ed2.onclick = function () { askEditScope(l); };
+        actM.appendChild(ed2);
+        var dl2 = ce("button", "lt-ico del"); dl2.innerHTML = ICON.trash;
+        dl2.title = "حذف"; dl2.setAttribute("aria-label", "حذف");
+        dl2.onclick = function () { askDeleteLesson(l, false); };
+        actM.appendChild(dl2);
+        cd.appendChild(actM);
+        listWrap.appendChild(cd);
+      });
+      var mcard = ce("div", "lt-card lt-card-m");
+      mcard.appendChild(listWrap);
+      root.appendChild(mcard);
+      root.appendChild(ce("p", "lt-note", "الحصص المتكررة تُعرض تلقائيًا في كل أيامها، ويمكن تعديل حالة الحضور لكل يوم على حدة."));
+      writing = false;
+      return;
+    }
 
     var card = ce("div", "lt-card");
     var sc = ce("div", "lt-scroll");
