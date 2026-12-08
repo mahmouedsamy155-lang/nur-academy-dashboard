@@ -22,11 +22,40 @@
     }
   }
 
+  /* لو الزرار واقف فوق زرار/كارت تاني: نخليه يبلّع الدوسة للّي تحته بدل ما يغطيه */
+  function dockEl() {
+    return document.querySelector("button.command-dock-action") ||
+      document.querySelector('button.nur-ac-btn[aria-label="مساعد الأوامر"]');
+  }
+  function guard() {
+    var dock = dockEl();
+    if (!dock) return;
+    var r = dock.getBoundingClientRect();
+    if (!r.width) return;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var pe = dock.style.pointerEvents;
+    dock.style.pointerEvents = "none";
+    var under = document.elementFromPoint(cx, cy);
+    dock.style.pointerEvents = pe || "";
+    var blocked = !!(under && under !== dock && !dock.contains(under) && under.closest &&
+      under.closest("button,a,[role=button],input,select,textarea,canvas"));
+    if (blocked) {
+      dock.style.pointerEvents = "none";
+      dock.style.opacity = "0.16";
+    } else {
+      dock.style.pointerEvents = "";
+      dock.style.opacity = "";
+    }
+  }
+
   var t = null;
-  function sched() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } }, 250); }
+  function sched() { if (t) return; t = setTimeout(function () { t = null; try { run(); } catch (e) { } try { guard(); } catch (e) { } }, 250); }
   function boot() {
-    run();
+    run(); guard();
     new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("scroll", sched, true);
+    window.addEventListener("resize", sched);
+    setInterval(sched, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

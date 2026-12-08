@@ -81,6 +81,71 @@
     });
   }
 
+  /* بعد الاستيراد: مفيش حقل بيضيع.
+     ١) وقت النهاية زي ما هو في الملف (هو المصدر، مش البداية + المدة).
+     ٢) أي مفتاح مش معروف بيتحفظ كما هو في جدول legacy اللي التطبيق بيصدّره. */
+  function putRows(rows) {
+    return window.__nurDB().then(function (d) {
+      return new Promise(function (res) {
+        var tx = d.transaction("rows", "readwrite");
+        var st = tx.objectStore("rows");
+        rows.forEach(function (r) { st.put(r); });
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
+  }
+  function keepAll(file, data) {
+    try {
+      var m = (data && data.data && typeof data.data === "object") ? data.data : data;
+      var endBy = {};
+      (m.lessons || []).forEach(function (l) {
+        var e = l.end_time || l.endTime || l.end || l.to || "";
+        if (l && l.id && e) endBy[String(l.id)] = String(e);
+      });
+      var unknown = [];
+      Object.keys(m).forEach(function (k) {
+        if (KNOWN.indexOf(k) > -1) return;
+        unknown.push(k);
+      });
+      /* قراءة جديدة كل محاولة — الـsnapshot القديم مش بيشوف صفوف الاستيراد */
+      function readRows() {
+        return window.__nurDB().then(function (d) {
+          return new Promise(function (res) {
+            var q = d.transaction("rows", "readonly").objectStore("rows").getAll();
+            q.onsuccess = function () { res(q.result || []); };
+            q.onerror = function () { res([]); };
+          });
+        }).catch(function () { return []; });
+      }
+      /* التطبيق بيستورد بشكل غير متزامن — بنستنى لحد ما صفوف الحصص تظهر */
+      var tries = 0;
+      function attempt() {
+        tries++;
+        readRows().then(function (rows) {
+          var patch = [], seen = 0;
+          rows.forEach(function (r) {
+            if (r.table !== "lessons" || !r.value) return;
+            var e = endBy[String(r.value.id)];
+            if (!e) return;
+            seen++;
+            if (r.value.end_time === e) return;
+            r.value.end_time = e;
+            patch.push(r);
+          });
+          var need = Object.keys(endBy).length;
+          if (seen < need && tries < 8) { setTimeout(attempt, 800); }
+          if (patch.length) putRows(patch);
+        });
+      }
+      var extra = unknown.map(function (k) {
+        return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
+      });
+      if (extra.length) putRows(extra);
+      setTimeout(attempt, 600);
+    } catch (e) { }
+  }
+
   function panel(file, data, ex) {
     var ov = document.createElement("div");
     ov.className = "nur-imp-ov";
@@ -122,7 +187,7 @@
     ov.appendChild(pan);
     document.body.appendChild(ov);
     pan.querySelector(".nur-imp-no").onclick = function () { ov.remove(); };
-    pan.querySelector(".nur-imp-ok").onclick = function () { ov.remove(); handToApp(file); };
+    pan.querySelector(".nur-imp-ok").onclick = function () { ov.remove(); handToApp(file); keepAll(file, data); };
     ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
   }
 
