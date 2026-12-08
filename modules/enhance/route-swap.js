@@ -29,8 +29,26 @@
     var rc = document.querySelector(".route-content");
     return rc ? (rc.innerText || "").replace(/\s+/g, " ") : "";
   }
-  function hide() { document.documentElement.classList.add("nur-swapping"); }
-  function show() { document.documentElement.classList.remove("nur-swapping"); }
+  /* في الفترة القصيرة اللي الجسم فيها مخفي، بنحط سطح هادي بلون الصفحة
+     مكانه — من غير أي كلام — عشان تبان تحميل، مش صفحة بتفضى. */
+  var ph = null;
+  function hide() {
+    document.documentElement.classList.add("nur-swapping");
+    var rc = document.querySelector(".route-content");
+    if (!rc || ph) return;
+    var r = rc.getBoundingClientRect();
+    ph = document.createElement("div");
+    ph.setAttribute("data-nur-ph", "1");
+    ph.style.cssText = "position:fixed;left:" + Math.max(0, r.left) + "px;top:" + Math.max(0, r.top) +
+      "px;width:" + r.width + "px;height:" + Math.max(0, Math.min(r.height, window.innerHeight - r.top)) +
+      "px;background:#fbf8f0;z-index:3;pointer-events:none;";
+    document.body.appendChild(ph);
+  }
+  function show() {
+    document.documentElement.classList.remove("nur-swapping");
+    if (ph && ph.parentNode) ph.parentNode.removeChild(ph);
+    ph = null;
+  }
 
   var lastHash = location.hash, poll = null, guard = null;
 
