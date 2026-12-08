@@ -35,7 +35,22 @@
     "}"
   ].join("");
 
+  var SMALL = "@media(max-width:420px){" +
+    ".app-bottom-nav .grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;width:100%!important}" +
+    ".app-bottom-nav .grid>*{min-width:0!important;width:100%!important;padding-left:0!important;padding-right:0!important}" +
+    ".topbar-content .ms-auto{gap:1px!important;flex:0 1 auto!important;min-width:0!important}" +
+    ".topbar-content .ms-auto>button{width:28px!important;height:28px!important;min-width:0!important;padding:0!important}" +
+    ".topbar-content .ms-auto>button svg{width:15px!important;height:15px!important}" +
+    ".route-content{padding-bottom:150px!important}}";
+  function addSmall() {
+    if (document.getElementById("nur-small-fix")) return;
+    var st = document.createElement("style");
+    st.id = "nur-small-fix"; st.textContent = SMALL;
+    document.head.appendChild(st);
+  }
+
   function add() {
+    addSmall();
     if (document.getElementById("nur-home-layout")) return;
     var s = document.createElement("style");
     s.id = "nur-home-layout"; s.textContent = CSS;
