@@ -70,7 +70,7 @@
           var mine = lessons.filter(function (l) { return l.teacher_id === t.id; });
           var n = mine.length;
           var rate = Number(t.rate_per_lesson || 0);
-          var vals = [t.status || (t.active === false ? "متوقف" : "نشط"), String(n), (n * rate).toFixed(2) + " $"];
+          var vals = [t.status || (t.active === false ? "متوقف" : "نشط"), String(n), (n * rate).toFixed(2) + " " + window.__nurCur()];
           var lastTd = rows[i].children[rows[i].children.length - 1];
           vals.forEach(function (v) {
             var td = document.createElement("td");
@@ -99,7 +99,7 @@
       for (var i = 0; i < rows.length; i++) {
         var t = teachers[i] || {};
         var td = document.createElement("td");
-        td.textContent = t.academyCut != null && t.academyCut !== "" ? String(t.academyCut) + " $" : "—";
+        td.textContent = t.academyCut != null && t.academyCut !== "" ? String(t.academyCut) + " " + window.__nurCur() : "—";
         var ref = rows[i].children[idx];
         if (ref) rows[i].insertBefore(td, ref.nextSibling);
       }

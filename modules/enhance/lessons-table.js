@@ -16,7 +16,7 @@
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function num(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
-  function money(v) { return num(Math.round(Number(v) || 0)) + " $"; }
+  function money(v) { return num(Math.round(Number(v) || 0)) + " " + window.__nurCur(); }
 
   function db() { return new Promise(function (res, rej) { var r = window.__nurDashReq(); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
   function allRows() {

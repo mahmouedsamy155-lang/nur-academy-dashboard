@@ -19,7 +19,7 @@
   function ce(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function toAr(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
   function ymd(d) { var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (dd < 10 ? "0" + dd : dd); }
-  function money(n) { return toAr(Number(n || 0).toLocaleString("en-US")) + " $"; }
+  function money(n) { return toAr(Number(n || 0).toLocaleString("en-US")) + " " + window.__nurCur(); }
   function fit(ctx, text, maxWidth) {
     if (!text) return "";
     if (ctx.measureText(text).width <= maxWidth) return text;

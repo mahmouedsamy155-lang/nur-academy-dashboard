@@ -22,7 +22,7 @@
   function num(n) { return window.__nurAr ? window.__nurAr(n) : String(n); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function money(n) { return num(Math.round(Number(n || 0))) + " $"; }
+  function money(n) { return num(Math.round(Number(n || 0))) + " " + window.__nurCur(); }
   function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
   function fmtDate(d) {
     if (!d) return "—";

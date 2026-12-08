@@ -68,4 +68,33 @@
     } catch (e) { /* تجاهل */ }
   }
   setTimeout(backfill, 2500);
+  /* العملة: من settings.currency، وافتراضي «$» لو مفيش (زي القديم). */
+  var CUR = "$";
+  window.__nurCur = function () { return CUR; };
+  function loadCurrency() {
+    try {
+      var rq = indexedDB.open("nur-dash");
+      rq.onsuccess = function () {
+        var db = rq.result;
+        if (!db.objectStoreNames.contains("rows")) return;
+        var tx = db.transaction("rows", "readonly");
+        var st = tx.objectStore("rows");
+        var q = st.getAll();
+        q.onsuccess = function () {
+          var rows = q.result || [];
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            if (r && r.table === "settings" && r.value && r.value.currency) {
+              var c = String(r.value.currency).trim();
+              if (c) CUR = c;
+              break;
+            }
+          }
+        };
+      };
+    } catch (e) { /* تجاهل */ }
+  }
+  setTimeout(loadCurrency, 1200);
+  setTimeout(loadCurrency, 4000);
+
 })();
