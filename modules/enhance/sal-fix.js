@@ -29,11 +29,15 @@
       var iLeft = hs.indexOf("المتبقي");
       if (iDue < 0) continue;
       var rows = t.querySelectorAll("tbody tr");
+      var lastName = "";
       for (var r = 0; r < rows.length; r++) {
         var cells = rows[r].children;
-        if (cells.length < hs.length) continue;
-        var id = byName[(cells[0].textContent || "").trim()];
-        if (!id) continue;
+        var first = (cells[0] ? cells[0].textContent || "" : "").trim();
+        /* صف عنوان مجموعة («ملف معلم … · ١ طالب») بيحمل الاسم — بننقله للصفوف اللي بعده */
+        if (cells.length < hs.length) { lastName = first; continue; }
+        var id = byName[first] || byName[lastName];
+        if (!id) { lastName = first; continue; }
+        lastName = first;
         var due = Number(E.salaryOf(id)) || 0;
         var paid = iPaid >= 0 ? (parseFloat(String(cells[iPaid].textContent).replace(/[^\d.]/g, "")) || 0) : 0;
         cells[iDue].textContent = money(due);
@@ -47,6 +51,8 @@
   function boot() {
     var E = window.__nurSalaryEngine;
     if (E) E.load(schedule);
+    /* الاستيراد بيحصل بعد التحميل — بنعيد قراءة المخزن كل شوية */
+    setInterval(function () { try { if (E) E.reload(); } catch (e) { } }, 8000);
     fix();
     setTimeout(fix, 1500);
     setTimeout(fix, 3500);
