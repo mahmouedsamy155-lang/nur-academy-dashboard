@@ -64,7 +64,16 @@
     if (!ROUTES[r.route]) return null;
     return { route: r.route, tab: r.tab ? decode(r.tab) : stashName(r.route) };
   }
+  /* سجل واحد إضافي بنفس المسار: عشان زرار الباك ميطّلعش بره التطبيق على صفحة بيضا.
+     الباك بيستهلكه ويفضل على نفس التاب بنفس الجدول. */
+  function guardHistory() {
+    try {
+      if (history.state && history.state.__nurGuard) return;
+      history.pushState({ __nurGuard: 1 }, "", location.href);
+    } catch (e) { /* تجاهل */ }
+  }
   function boot() {
+    guardHistory();
     var w = wanted();
     if (w && w.tab) restore(w.tab);
   }
