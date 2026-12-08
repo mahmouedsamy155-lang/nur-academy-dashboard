@@ -13,11 +13,51 @@
     st.textContent = [
       ".route-content table[data-nur-empty='1']{display:none !important}",
       ".route-content table[data-nur-nohead='1'] thead{display:none !important}",
+      /* أسعار الحصص: الستة أعمدة يدخلوا شاشة الموبايل زي التطبيق القديم */
+      ".route-content table.nur-price-tbl{table-layout:fixed !important;width:100% !important}",
+      ".route-content table.nur-price-tbl th,.route-content table.nur-price-tbl td{padding:4px 2px !important;font-size:10px !important;line-height:1.3 !important;white-space:normal !important;overflow-wrap:anywhere;text-align:center !important}",
       ".nur-mask{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 84px,#000 calc(100% - 84px),transparent 100%);scroll-behavior:smooth;scroll-snap-type:x proximity}",
       ".nur-mask>*{scroll-snap-align:center;font-size:11.5px!important;padding-inline:10px!important}",
       ".nur-mask::-webkit-scrollbar{display:none}"
     ].join("");
     document.head.appendChild(st);
+  }
+
+  /* أسماء الباقات تبقى قصيرة عشان الستة أعمدة يدخلوا ٣٩٠px.
+     بنكتب الأنماط inline لأن كلاسات التطبيق بتغلب الستايل شيت. */
+  function fitPrices(tb) {
+    tb.style.setProperty("table-layout", "fixed", "important");
+    tb.style.setProperty("width", "100%", "important");
+    tb.style.setProperty("max-width", "100%", "important");
+    tb.style.setProperty("min-width", "0", "important");
+    var cells = tb.querySelectorAll("th,td");
+    for (var ci = 0; ci < cells.length; ci++) {
+      cells[ci].style.setProperty("padding", "4px 2px", "important");
+      cells[ci].style.setProperty("font-size", "10px", "important");
+      cells[ci].style.setProperty("line-height", "1.3", "important");
+      cells[ci].style.setProperty("white-space", "normal", "important");
+      cells[ci].style.setProperty("text-align", "center", "important");
+      cells[ci].style.setProperty("overflow-wrap", "anywhere", "important");
+    }
+    var heads = tb.querySelectorAll("thead th");
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i], tx = (h.textContent || "").trim();
+      var m = tx.match(/^(باقة\s*\S+)\s*\((\d+)\s*حصص?\)$/);
+      if (m) h.textContent = m[1] + " (" + m[2] + ")";
+    }
+    var cols = tb.querySelectorAll("thead th").length;
+    if (!cols) return;
+    var cg = tb.querySelector("colgroup");
+    if (!cg) { cg = document.createElement("colgroup"); tb.insertBefore(cg, tb.firstChild); }
+    if (cg.children.length !== cols) {
+      cg.innerHTML = "";
+      for (var j = 0; j < cols; j++) {
+        var c = document.createElement("col");
+        var isFirst = j === 0, isLast = j === cols - 1;
+        c.style.width = isFirst ? "32%" : (isLast ? "11%" : (43 / (cols - 2)) + "%");
+        cg.appendChild(c);
+      }
+    }
   }
 
   function run() {
@@ -63,6 +103,7 @@
            بيسيب صف «لا توجد بيانات بعد» اللي جوه الجدول زي ما هو */
         tb.removeAttribute("data-nur-empty");
         tb.removeAttribute("data-nur-nohead");
+        fitPrices(tb);
         continue;
       }
       if (dataRows === 0 && outsideMsg) {
