@@ -76,9 +76,15 @@
     guard = setTimeout(stop, 2400);
   }
 
+  function seg(h) { var p = (h || "").replace(/^#\/?/, "").split("/"); return p[0] || "home"; }
+
   function check() {
     if (location.hash === lastHash) return;
+    var from = seg(lastHash), to = seg(location.hash);
     lastHash = location.hash;
+    /* تبديل تاب جوه نفس الراوت مش تنقّل: الجسم مابيتغيّرش فيه هيدر جديد،
+       فمفيش داعي نخفيه — إخفاؤه كان بيسيب الشاشة فاضية ثواني. */
+    if (from === to) return;
     begin();
   }
 
