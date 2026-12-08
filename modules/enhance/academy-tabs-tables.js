@@ -162,20 +162,29 @@
       if (hs[i].id === "nur-acad-h") continue;
       hs[i].textContent = spec.title;
       hs[i].setAttribute("data-keep-latin", "1");
+      /* بعد ما التطبيق نفسه بقى عنده نفس العنوان، عنواننا الزايد بيتشال —
+         كان بيظهر مرتين لما الـReact يرسم بعد ما إحنا أضفنا عنواننا. */
+      var mine = document.querySelector("#nur-acad-h");
+      if (mine && mine !== hs[i] && mine.parentNode) mine.parentNode.removeChild(mine);
       return;
     }
   }
 
   function dedupeHead(card, spec) {
     var mine = document.querySelector("#nur-acad-h");
-    if (!mine) return;
-    var hs = document.querySelectorAll(".route-content h2,.route-content h3");
-    var others = 0;
-    for (var i = 0; i < hs.length; i++) {
-      if (hs[i] === mine) continue;
-      if (shown(hs[i]) && (hs[i].textContent || "").trim()) others++;
+    if (!mine || !mine.parentNode) return;
+    var want = (spec.title || "").trim();
+    if (!want) return;
+    /* أي عنصر ظاهر في الصفحة شايل نفس العنوان (مش بس h2/h3) معناها التطبيق
+       بيرسم العنوان بنفسه — فعنواننا الزايد يتشال. */
+    var nodes = document.querySelectorAll(".route-content h1,.route-content h2,.route-content h3,.route-content h4,.route-content div,.route-content span,.route-content p");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n === mine || mine.contains(n)) continue;
+      if (n.children.length) continue;
+      if (!shown(n)) continue;
+      if ((n.textContent || "").trim() === want) { mine.parentNode.removeChild(mine); return; }
     }
-    if (others > 0 && mine.parentNode) mine.parentNode.removeChild(mine);
   }
   /* كارت «لا يوجد … بعد» الفاضي بيتشال لما يكون فيه جدول */
   function hideEmptyCards() {
@@ -230,8 +239,8 @@
       }
     }
     ensureHead(card, spec);
-    dedupeHead(card, spec);
     retitle(spec);
+    dedupeHead(card, spec);
     hideEmptyCards();
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
