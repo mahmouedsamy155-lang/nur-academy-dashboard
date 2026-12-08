@@ -159,4 +159,7 @@ header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
   .route-content{padding-bottom:96px!important}
   .route-content>*:last-child{margin-bottom:96px!important}
   #nur-lessons,#nur-lessons .lt-cards,.lt-cards{padding-bottom:96px!important}
+  /* آخر كارت في أي قايمة: مسافة تساوي الزرار العايم (٤٨) + ١٦ + شريط التنقل */
+  #nur-lessons .lt-mcard:last-child{margin-bottom:150px!important}
+  .route-content .nur-salt-wrap:last-child,.route-content table:last-child{margin-bottom:150px!important}
 }
