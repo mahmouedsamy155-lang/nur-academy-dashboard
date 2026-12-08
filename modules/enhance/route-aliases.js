@@ -42,7 +42,20 @@
     return true;
   }
 
+  /* #/academy = نفس شاشة الأكاديمية في الموجّه (نفس الكومبوننت بالظبط)،
+     بس موديولات التحسين كلها بتشتغل على #/noor بس — فاللي بيدخل من
+     #/academy (زي لينك «عرض التفاصيل» في شاشة الأكاديميات) كان بيشوف
+     نسخة ناقصة. بنوحّد الاتنين هنا قبل ما الموجّه يشوف الهاش،
+     ومعاهم التاب: #/academy/الطلاب → #/noor/الطلاب. */
+  function academyNow() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    if (h !== "academy" && h.indexOf("academy/") !== 0 && h.indexOf("academy?") !== 0) return false;
+    location.replace("#/noor" + h.slice(7));
+    return true;
+  }
+
   function fix() {
+    academyNow();          /* بيعيد كتابة الهاش فورًا، وبعدها tabNow بيشيل التاب زي #/noor/الطلاب */
     if (tabNow()) return;
     var d = directNow();
     if (d) { location.replace("#/" + d); return; }
