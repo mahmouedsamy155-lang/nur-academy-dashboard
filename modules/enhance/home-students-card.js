@@ -208,9 +208,24 @@
   /* الرئيسية: التطبيق بيرسم القسم والكارت والجدول ١٣ عمود بنفسه.
      فمش بنبني كارت تاني — بنسمّي الكارت «بيانات الطلاب» زي القديم،
      وبنضيف «بحث...» في سطر أدواته. */
+  /* مش الرئيسية؟ نشيل اللي عملناه في الرئيسية: عنوان الكارت اللي غيّرناه،
+     و«بحث...»، وأي أثر سايبينه. الكارت نفسه بتاع التطبيق، مش بنلمسه. */
+  function cleanup() {
+    var s1 = document.querySelectorAll(".nur-hs-search");
+    for (var i = 0; i < s1.length; i++) if (s1[i].parentNode) s1[i].parentNode.removeChild(s1[i]);
+    var ren = document.querySelectorAll("[data-nur-hs-orig]");
+    for (var j = 0; j < ren.length; j++) {
+      var o = ren[j].getAttribute("data-nur-hs-orig");
+      if (o && (ren[j].textContent || "").trim() === "بيانات الطلاب") ren[j].textContent = o;
+      ren[j].removeAttribute("data-nur-hs-orig");
+    }
+    var keep = document.querySelectorAll("[data-nur-keep]");
+    for (var k = 0; k < keep.length; k++) keep[k].removeAttribute("data-nur-keep");
+  }
+
   function run() {
     var hash = location.hash || "";
-    if (hash && hash.indexOf("#/home") !== 0 && hash !== "#/" ) return;
+    if (hash && hash.indexOf("#/home") !== 0 && hash !== "#/" ) { cleanup(); return; }
     var rc = document.querySelector(".route-content");
     if (!rc) return;
     var tbl = null, ts = rc.querySelectorAll("table");
@@ -226,7 +241,10 @@
         var tx = (hs[k].textContent || "").trim();
         if (!tx || hs[k].closest("table")) continue;
         if (tx.indexOf("البيانات العامة") > -1) continue;
-        if (tx !== "بيانات الطلاب") hs[k].textContent = "بيانات الطلاب";
+        if (tx !== "بيانات الطلاب") {
+          if (!hs[k].getAttribute("data-nur-hs-orig")) hs[k].setAttribute("data-nur-hs-orig", tx);
+          hs[k].textContent = "بيانات الطلاب";
+        }
         break;
       }
     }

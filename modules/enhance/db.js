@@ -41,7 +41,10 @@
     return new Promise(function (res, rej) {
       var rq = indexedDB.open(NAME, ver);
       rq.onupgradeneeded = function () { upgrade(rq.result, rq.transaction); };
-      rq.onsuccess = function () { res(rq.result); };
+      rq.onsuccess = function () {
+        try { rq.result.onversionchange = function () { try { rq.result.close(); } catch (e) { } }; } catch (e) { }
+        res(rq.result);
+      };
       rq.onerror = function () { rej(rq.error); };
       rq.onblocked = function () { rej(new Error("db blocked")); };
     });
