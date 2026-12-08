@@ -6,7 +6,7 @@
   window.__nurTabStrip = true;
 
   var CSS = [
-    ".route-content [role=tablist]{position:relative}",
+    ".route-content [role=tablist]{position:relative;touch-action:pan-y}",
     /* فيد على الطرفين: الشريط في النص = فيد يمين وشمال، على أوله = شمال بس، على آخره = يمين بس (RTL) */
     ".route-content [role=tablist].nur-edge{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}",
     ".route-content [role=tablist].nur-edge.nur-at-start{-webkit-mask-image:linear-gradient(to right,#000 0,#000 91%,transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 91%,transparent 100%)}",
@@ -45,6 +45,8 @@
   function center(tl, force) {
     var act = tl.querySelector('[aria-selected="true"]');
     if (!act) return;
+    /* لو المستخدم سحب الشريط بإيده، منرجّعوش غصب عنه للتاب النشط */
+    if (tl.__nurHold && !force) return;
     var sel = (act.textContent || "").trim();
     var seen = tl.__nurSel === sel;
     tl.__nurSel = sel;
@@ -103,9 +105,39 @@
     }
   }
 
+  /* السحب بالإصبع على شريط التابات: ٥ تابات من ١٠ كانوا برّه الشاشة
+     ومش ممكن توصلهم. نفس حل الجداول: touch-action:pan-y + سحب ١:١. */
+  function drag(tl) {
+    if (tl.__nurDrag) return;
+    tl.__nurDrag = true;
+    var sx = 0, sy = 0, sl = 0, on = false, dir = 0;
+    tl.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      on = true; dir = 0; tl.__nurHold = true;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; sl = tl.scrollLeft;
+    }, { passive: true });
+    tl.addEventListener("touchmove", function (e) {
+      if (!on || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!dir) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        dir = Math.abs(dx) > Math.abs(dy) ? 1 : -1;
+        if (dir < 0) { on = false; tl.__nurHold = false; return; }
+      }
+      tl.scrollLeft = sl + dx;
+      if (e.cancelable) e.preventDefault();
+      edges(tl);
+    }, { passive: false });
+    function end() { on = false; dir = 0; }
+    tl.addEventListener("touchend", end, { passive: true });
+    tl.addEventListener("touchcancel", end, { passive: true });
+  }
+
   function run() {
     css();
     headerH();
+    var all = document.querySelectorAll(".route-content [role=tablist]");
+    for (var d = 0; d < all.length; d++) drag(all[d]);
     try { markSticky(); } catch (e) { }
     var list = strips();
     for (var i = 0; i < list.length; i++) {
@@ -114,7 +146,7 @@
       if (!tl.__nurScrollBound) {
         tl.__nurScrollBound = true;
         tl.addEventListener("scroll", function () { edges(tl); }, { passive: true });
-        tl.addEventListener("click", function () { setTimeout(function () { center(tl, true); }, 60); }, true);
+        tl.addEventListener("click", function () { tl.__nurHold = false; setTimeout(function () { center(tl, true); }, 60); }, true);
       }
       try { center(tl); } catch (e) { }
     }

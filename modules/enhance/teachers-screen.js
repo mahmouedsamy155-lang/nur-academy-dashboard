@@ -5,7 +5,7 @@
   if (window.__nurTeachersScreen) return;
   window.__nurTeachersScreen = true;
 
-  var S = { teachers: [], academies: [], lessons: [], q: "" };
+  var S = { teachers: [], academies: [], lessons: [], salary: [], q: "", currency: "$" };
   var root = null, hidden = [], writing = false;
 
   var NS = "http://www.w3.org/2000/svg";
@@ -46,6 +46,9 @@
           S.teachers = rs.filter(function (r) { return r.table === "teachers"; }).map(function (r) { return r.value; });
           S.academies = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
           S.lessons = rs.filter(function (r) { return r.table === "lessons"; }).map(function (r) { return r.value; });
+          S.salary = rs.filter(function (r) { return r.table === "salaryRecords"; }).map(function (r) { return r.value; });
+          var st = rs.filter(function (r) { return r.table === "settings"; })[0];
+          S.currency = (st && st.value && st.value.currency) ? String(st.value.currency) : "$";
           res();
         };
         q.onerror = function () { rej(q.error); };
@@ -56,6 +59,49 @@
   function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
   /* «عدد الحصص» زي القديم = الحصص اللي اتعملت فعلًا (حاضر أو غياب بأجر)،
      مش كل حصة متسجلة. نفس تصنيف lessons-pro.js بالظبط. */
+  /* «الراتب المستحق» = نفس معادلة القديم (اتأكدت من كود التطبيق القديم):
+       سجل مش اتفاق حصص → max(0, rate − deductions)
+       سجل اتفاق        → max(0, مجموع استحقاقات الحصص − deductions)
+     الاستحقاق بيتكوّن لكل حصة منفذة (حاضر أو غياب بأجر، مش تجريبية، مش ملغية)
+     بشرط وجود سجل راتب مطابق: نفس الطالب + نفس الأكاديمية + from_date ≤ التاريخ ≤ to_date.
+     لو أكتر من سجل مطابق: الأحدث from_date؛ ولو اتنين بنفس from_date → غامض ومش بيتحسب.
+     خصم الأكاديمية مش داخل المعادلة. مفيش سالب. الفترة: كل التاريخ. */
+  function d10(v) { return String(v == null ? "" : v).slice(0, 10); }
+  function salaryOf(x) {
+    var recs = S.salary.filter(function (r) { return String(r.teacher_id) === String(x.id); });
+    if (!recs.length) return null;
+    var seen = {}, total = 0;
+    recs.forEach(function (rec) {
+      var ded = Number(rec.deductions || 0) || 0;
+      if (!rec.finance_agreement) {
+        var base = Number(rec.per_lesson_rate || rec.rate || 0) || 0;
+        total += Math.max(0, base - ded);
+        return;
+      }
+      var sum = 0;
+      S.lessons.forEach(function (l) {
+        if (String(l.teacher_id) !== String(x.id)) return;
+        if (l.is_trial) return;
+        if (String(l.status || "") === "cancelled") return;
+        var a = String(l.attendance || "none");
+        var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
+        if (v !== "present" && v !== "absent_paid") return;
+        if (String(l.student_id || "") !== String(rec.student_id || "")) return;
+        if (String(l.academy_id || "") !== String(rec.academy_id || "")) return;
+        var date = d10(l.date || l.lesson_date);
+        var f = d10(rec.from_date), t = d10(rec.to_date);
+        if (f && date < f) return;
+        if (t && date > t) return;
+        var key = [l.series_id || l.id, l.student_id, date, l.teacher_id, l.academy_id].join("|");
+        if (seen[key]) return;
+        seen[key] = 1;
+        sum += Number(rec.per_lesson_rate || rec.rate || 0) || 0;
+      });
+      total += Math.max(0, sum - ded);
+    });
+    return total;
+  }
+  function money(v) { return num(String(Math.round(v))) + " " + S.currency; }
   function lessonsDone(id) {
     var n = 0;
     for (var i = 0; i < S.lessons.length; i++) {
@@ -92,6 +138,7 @@
     "#nur-teachers .tt-empty{padding:16px 14px;text-align:left;color:#8a7f6a;font-size:12.5px}",
     "#nur-teachers table{margin:0!important}",
     "#nur-teachers .tt-empty-row td{padding:14px 12px!important;text-align:center!important;color:#8a7f6a!important;font-size:12.5px}",
+    "#nur-teachers .tt-sal{font-weight:800;color:#3d3527}",
     "#nur-teachers .tt-acts{display:flex;gap:10px}",
     "#nur-teachers .tt-acts button{background:none;border:0;padding:0;cursor:pointer;color:#c9a13c}",
     "#nur-teachers .tt-acts .tt-del{color:#d9534f}",
@@ -193,7 +240,7 @@
       return (t.name || "").indexOf(q) >= 0 || String(t.phone || "").indexOf(q) >= 0;
     });
 
-    var COLS = ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "الحالة", "عدد الحصص", "تواصل", "الإجراءات"];
+    var COLS = ["الاسم", "الهاتف", "الأكاديمية", "خصم الأكاديمية", "الانضمام", "الحالة", "عدد الحصص", "الراتب المستحق", "تواصل", "الإجراءات"];
     var sc = ce("div", "tt-scroll");
     var t = ce("table");
     var thead = ce("thead"), hr = ce("tr");
@@ -217,6 +264,8 @@
       stTd.appendChild(ce("span", "tt-st", NSTATUS[x.status] || "نشط"));
       tr.appendChild(stTd);
       tr.appendChild(ce("td", null, num(lessonsDone(x.id))));
+      var sal = salaryOf(x);
+      tr.appendChild(ce("td", "tt-sal", sal == null ? "—" : money(sal)));
       var ct = ce("td");
       var wa = ce("button", "tt-cnt"); wa.type = "button"; wa.setAttribute("aria-label", "تواصل");
       wa.appendChild(ico("wa")); ct.appendChild(wa); tr.appendChild(ct);

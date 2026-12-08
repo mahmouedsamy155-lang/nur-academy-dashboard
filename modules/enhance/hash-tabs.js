@@ -27,10 +27,15 @@
       var t = (ts[i].textContent || "").trim();
       if (t === want) {
         if (ts[i].getAttribute("aria-selected") === "true") return true;
-        busy = true;
-        try { ts[i].click(); } catch (e) { /* تجاهل */ }
-        setTimeout(function () { busy = false; }, 700);
-        return true;
+        /* الكليك لوحده مش دليل إن التاب فتح: التطبيق بيرسم تاني وممكن يرجّع
+           التاب الافتراضي — عشان كده بنرجّع false ونعيد المحاولة لحد ما
+           aria-selected يتأكد، وبعدها بس بنمسح التاب المحفوظ. */
+        if (!busy) {
+          busy = true;
+          try { ts[i].click(); } catch (e) { /* تجاهل */ }
+          setTimeout(function () { busy = false; }, 600);
+        }
+        return false;
       }
     }
     return false;
@@ -51,7 +56,7 @@
       if (ROUTES[cur.route] && !cur.tab) { var st2 = takeStash(cur.route); if (st2) cur.tab = st2; }
       if (!ROUTES[cur.route] || !cur.tab) return;
       if (applyTab(cur.tab)) { clearStash(cur.route); return; }
-      if (++tries < 25) setTimeout(loop, 400);
+      if (++tries < 40) setTimeout(loop, 400);
     })();
   }
   function setHash(route, label) {
