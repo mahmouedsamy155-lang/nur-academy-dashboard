@@ -22,6 +22,7 @@
     "#nur-stm .nst-end{background:#eee;color:#555}",
     "#nur-stm .nst-row{cursor:pointer}",
     "#nur-stm .nst-row.nst-open{background:#fdfaf1}",
+    "#nur-stm tr.nst-closed{display:none!important}",
     "#nur-stm .nst-det>td{background:#fdfaf1;padding:0;border-bottom:1px solid #ece2cb}",
     "#nur-stm .nst-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 10px 12px}",
     "#nur-stm .nst-grid>div{font-size:11.5px;color:#3a3227;min-width:0}",
@@ -132,17 +133,18 @@
       field("الجنسية", clean(g(s, "nationality")));
       field("المحفوظ", clean(g(s, "memorized", "memorization", "surah")));
       field("تاريخ البداية", d10(clean(g(s, "start_date", "startDate"))));
-      field("عدد الحصص", num(clean(g(s, "total_lessons", "lessons_per_month", "lessonsPerMonth")) || "0"));
+      var tl = clean(g(s, "total_lessons", "lessons_per_month", "lessonsPerMonth"));
+      field("عدد الحصص", tl ? num(tl) : "—");
       field("الأكاديمية", nameOf(DATA.academies, g(s, "academy_id", "academyId"), ["name", "title"]));
       field("المعلم", nameOf(DATA.teachers, g(s, "teacher_id", "teacherId"), ["name", "full_name"]));
       var wa = waLink(ph);
       if (wa) { var w = ce("div"); w.appendChild(ce("b", null, "واتساب")); var a = ce("a", "nst-wa", "ابعت رسالة"); a.href = wa; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a); grid.appendChild(w); }
       cell.appendChild(grid); det.appendChild(cell);
-      det.style.display = "none";
+      det.classList.add("nst-closed");
 
       tr.addEventListener("click", function () {
-        var open = det.style.display !== "none";
-        det.style.display = open ? "none" : "table-row";
+        var open = !det.classList.contains("nst-closed");
+        det.classList.toggle("nst-closed", open);
         tr.classList.toggle("nst-open", !open);
       });
       tbody.appendChild(tr);

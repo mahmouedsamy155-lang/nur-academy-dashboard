@@ -22,6 +22,7 @@
     "#nur-ttm .nst-end{background:#eee;color:#555}",
     "#nur-ttm .nst-row{cursor:pointer}",
     "#nur-ttm .nst-row.nst-open{background:#fdfaf1}",
+    "#nur-ttm tr.nst-closed{display:none!important}",
     "#nur-ttm .nst-det>td{background:#fdfaf1;padding:0;border-bottom:1px solid #ece2cb}",
     "#nur-ttm .nst-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 10px 12px}",
     "#nur-ttm .nst-grid>div{font-size:11.5px;color:#3a3227;min-width:0}",
@@ -139,11 +140,11 @@
       var wa = waLink(ph);
       if (wa) { var w = ce("div"); w.appendChild(ce("b", null, "واتساب")); var a = ce("a", "nst-wa", "ابعت رسالة"); a.href = wa; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a); grid.appendChild(w); }
       cell.appendChild(grid); det.appendChild(cell);
-      det.style.display = "none";
+      det.classList.add("nst-closed");
 
       tr.addEventListener("click", function () {
-        var open = det.style.display !== "none";
-        det.style.display = open ? "none" : "table-row";
+        var open = !det.classList.contains("nst-closed");
+        det.classList.toggle("nst-closed", open);
         tr.classList.toggle("nst-open", !open);
       });
       tbody.appendChild(tr);
