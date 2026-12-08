@@ -163,3 +163,9 @@ header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
   #nur-lessons .lt-mcard:last-child{margin-bottom:150px!important}
   .route-content .nur-salt-wrap:last-child,.route-content table:last-child{margin-bottom:150px!important}
 }
+
+@media (max-width:520px){
+  /* قاعدة عامة بدون الاعتماد على الأب: آخر كارت/جدول في أي قايمة يقف فوق الزرار العايم */
+  .lt-mcard:last-of-type{margin-bottom:150px!important}
+  .lt-cards:last-child{padding-bottom:40px!important}
+}
