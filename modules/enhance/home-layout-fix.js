@@ -31,6 +31,12 @@
     ".st-scroll th:first-child,.st-scroll td:first-child,.tt-scroll th:first-child,.tt-scroll td:first-child{position:sticky!important;right:0!important;z-index:2;background:#fffdf7!important;box-shadow:-1px 0 0 #eee3ca}",
     ".st-scroll thead th,.tt-scroll thead th{background:#fdfbf5!important}",
     ".nur-corecols.st-scroll th.nur-hid,.nur-corecols.st-scroll td.nur-hid{display:none!important}",
+    ".nur-corecols.st-scroll table{width:100%!important;min-width:0!important;table-layout:fixed!important}",
+    ".nur-corecols.st-scroll th,.nur-corecols.st-scroll td{overflow:hidden!important;text-overflow:ellipsis!important}",
+    ".nur-corecols.st-scroll th,.nur-corecols.st-scroll td{padding-left:3px!important;padding-right:3px!important;font-size:10.5px!important}",
+    ".tt-scroll table{width:100%!important;min-width:0!important;table-layout:fixed!important}",
+    ".tt-scroll th,.tt-scroll td{overflow:hidden!important;text-overflow:ellipsis!important}",
+    ".tt-scroll th,.tt-scroll td{padding-left:3px!important;padding-right:3px!important;font-size:10.5px!important}",
     ".nur-cols-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 12px;font:inherit;font-size:12px;border:1px solid #e2d7bd;border-radius:10px;background:#fff;color:#2b2419;cursor:pointer}",
     "}"
   ].join("");
@@ -102,7 +108,9 @@
     if (!headRow) return;
     var maxCells = 0, rows = t.querySelectorAll("tbody tr");
     for (var i = 0; i < rows.length; i++) { if (rows[i].children.length > maxCells) maxCells = rows[i].children.length; }
-    var gap = maxCells - headRow.children.length;
+    /* خلية «الحالة» في جسم الجدول مالهاش هيدر — بنكمّلها عشان الهيدر يطابق الجسم */
+    if (maxCells <= headRow.children.length + 1 && maxCells > headRow.children.length) { /* gap 1 */ }
+    var gap = Math.max(0, maxCells - headRow.children.length);
     if (gap <= 0) return;
     if (headRow.querySelector("[data-nur-gap]")) return;
     for (var g = 0; g < gap; g++) {
@@ -117,8 +125,8 @@
 
   /* إخفاء الأعمدة غير الأساسية على الموبايل — بالمحتوى مش بالـnth-child،
      عشان أي موديول تاني بيحط display:table-cell!important ميكسرش الإخفاء. */
-  var CORE_STUD = ["اسم الطالب", "رقم هاتف الطالب"];
-  var CORE_TEACH = ["الاسم", "الهاتف", "الأكاديمية", "الحالة", "عدد الحصص", "الإجراءات"];
+  var CORE_STUD = ["اسم الطالب", "رقم هاتف الطالب", "اسم الوالد", "الحالة"];
+  var CORE_TEACH = ["الاسم", "الهاتف", "الأكاديمية", "الحالة"];
 
   function markTable(wrap, keep, on) {
     var t = wrap.querySelector("table");
@@ -129,7 +137,7 @@
     heads.forEach(function (h, i) {
       var txt = (h.textContent || "").trim();
       if (!txt) return;                    /* عمود من غير هيدر (زي «الحالة») بيفضل ظاهر */
-      if (!keep.some(function (k) { return txt.indexOf(k) === 0 || (k.indexOf(txt) === 0 && txt.length > 2); })) hideIdx.push(i);
+      if (!keep.some(function (k) { return txt === k; })) hideIdx.push(i);
     });
     var rows = [].slice.call(t.querySelectorAll("tr"));
     rows.forEach(function (tr) {
@@ -182,6 +190,13 @@
     var mob = !isDesktop();
     var wraps = document.querySelectorAll(".tt-scroll, .st-scroll, .route-content table");
     for (var w = 0; w < wraps.length; w++) {
+      var tbl = wraps[w].tagName === "TABLE" ? wraps[w] : wraps[w].querySelector("table");
+      if (mob && tbl && !wraps[w].classList.contains("st-scroll")) {
+        tbl.style.setProperty("width", "100%", "important");
+        tbl.style.setProperty("min-width", "0", "important");
+        tbl.style.setProperty("max-width", "none", "important");
+        tbl.style.setProperty("table-layout", "fixed", "important");
+      }
       var cells = wraps[w].querySelectorAll("th,td");
       for (var i = 0; i < cells.length; i++) {
         if (mob) {
