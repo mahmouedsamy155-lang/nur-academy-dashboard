@@ -8,7 +8,6 @@
   /* زر المساعد ✨: على الموبايل بيتنقل لصف الأدوات فوق المحتوى بدل ما يقف
      فوق كروت الرئيسية (كان بيغطي كارت الإيرادات/الرواتب على ٣٦٠). */
   function dockAssistant() {
-    if (window.innerWidth >= 768) return;
     var b = bar();
     if (!b) return;
     var btn = document.querySelector("button.nur-ac-btn");

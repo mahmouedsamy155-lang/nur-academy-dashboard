@@ -19,7 +19,7 @@
     "settings", "dailyExpectations", "certTemplates", "certRecords"];
   /* بتتحفظ زي ما هي ومش بتتحوّل لشاشة */
   var NOT_IMPORTED = {
-    certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات", account: "بيانات الحساب",
+    account: "بيانات الحساب",
     settings: "الإعدادات", dailyExpectations: "التوقعات اليومية", galleryCategories: "أقسام الصور"
   };
 
@@ -312,6 +312,20 @@
       }
       if (payRows.length) putRows(payRows);
 
+      /* قوالب الشهادات وسجلاتها: بتتحفظ في جداول مستقلة عشان شاشة الشهادات
+         تقرا منها (كانت بتتحفظ ومش بتتعرض أصلًا). */
+      var certRows = [];
+      [["certTemplates", m.certTemplates], ["certRecords", m.certRecords]].forEach(function (pair) {
+        var tname = pair[0], arr = pair[1];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (it, i) {
+          if (!it || typeof it !== "object") return;
+          var id = it.id || (tname + "-" + i);
+          certRows.push({ key: tname + ":" + id, table: tname, value: it });
+        });
+      });
+      if (certRows.length) putRows(certRows);
+
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
       });
@@ -387,6 +401,19 @@
       var data;
       try { data = JSON.parse(String(fr.result)); }
       catch (e) { badFile("الملف مش JSON سليم."); return; }
+      /* قوالب الشهادات وسجلاتها في نسخة القديم على **جذر** الملف
+         (`templates`/`records`)، مش جوه `data` — بنرفعهم لمفاتيح معروفة
+         عشان يتحفظوا في جداول `certTemplates`/`certRecords`. */
+      try {
+        var rootTpl = Array.isArray(data.templates) ? data.templates : null;
+        var rootRec = Array.isArray(data.records) ? data.records : null;
+        if (rootTpl && rootTpl.length) data.certTemplates = rootTpl;
+        if (rootRec && rootRec.length) data.certRecords = rootRec;
+        if (data.data && typeof data.data === "object") {
+          if (rootTpl && rootTpl.length) data.data.certTemplates = rootTpl;
+          if (rootRec && rootRec.length) data.data.certRecords = rootRec;
+        }
+      } catch (e) { }
       var bad = shapeProblem(data);
       if (bad) { badFile(bad); return; }
       onOk(data);
