@@ -10,7 +10,7 @@
    3) العلم «nur.repair.v2» بيمنع إنه يشتغل تاني أو يتعارض مع استيراد جديد. */
 (function () {
   "use strict";
-  var FLAG = "nur.repair.v2";
+  var FLAG = "nur.repair.v3";
   var BACKUP_DB = "nur-pre-repair-backup";
   var DONE = "done";
 
@@ -68,6 +68,7 @@
     if (typeof v.id === "number") return true;
     var idKeys = ["student_id", "teacher_id", "academy_id", "subscription_id", "lesson_id", "series_id"];
     for (var i = 0; i < idKeys.length; i++) if (typeof v[idKeys[i]] === "number") return true;
+    if (v.active === undefined && v.status !== undefined && v.status !== null && v.status !== "") return true;
     var bad = ["undefined", "null", "NaN"];
     var dateKeys = ["date", "start_time", "end_time", "time", "joined_at", "created_at"];
     for (var j = 0; j < dateKeys.length; j++) if (bad.indexOf(v[dateKeys[j]]) >= 0) return true;
@@ -83,6 +84,10 @@
     ["date", "start_time", "end_time", "time", "joined_at", "created_at"].forEach(function (k) {
       if (v[k] === "undefined" || v[k] === "null" || v[k] === "NaN") v[k] = null;
     });
+    /* عدادات الرئيسية بتعدّ السجلات بـ active — سجلات مستوردة كتير جاية من غير الحقل ده */
+    if (v.active === undefined && v.status !== undefined && v.status !== null && v.status !== "") {
+      v.active = !/متوقف|منتهي|موقوف|paused|ended|inactive/i.test(String(v.status));
+    }
     return row;
   }
 
