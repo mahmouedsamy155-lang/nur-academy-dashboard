@@ -114,11 +114,15 @@
         });
       })
       .then(function () {
+        /* نقفل الاتصال: أي فتح تاني بترقية (زي db.js اللي بيفتح نسخة ٢)
+           بيتبلوك لو سايبين اتصال مفتوح، والبلوك معناه قراءات التطبيق تفشل. */
+        try { if (db) db.close(); } catch (e) { }
         if (changed && reloads() < 2) { bumpReload(); location.reload(); }
       })
       .catch(function () {
         /* فشل في أي خطوة: نرجّع المخزن زي ما كان ونسيبه */
-        if (snapshot && db) writeAll(db, snapshot).catch(function () { });
+        if (snapshot && db) writeAll(db, snapshot).catch(function () { }).then(function () { try { db.close(); } catch (e) { } });
+        else { try { if (db) db.close(); } catch (e) { } }
       });
   }
 
