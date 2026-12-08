@@ -43,9 +43,10 @@
   }
 
   function targets() {
-    var list = [].slice.call(document.querySelectorAll(".nur-hs-table, #nur-students table"));
+    var list = [].slice.call(document.querySelectorAll(".nur-hs-table, #nur-students table:not(#nur-stm), #nur-students .nur-hs-table"));
     var all = document.querySelectorAll(".route-content table");
     for (var i = 0; i < all.length; i++) {
+      if (all[i].id === "nur-stm") continue;
       var th = all[i].querySelector("thead th");
       if (th && /اسم الطالب/.test(th.textContent || "") && list.indexOf(all[i]) < 0) list.push(all[i]);
     }
@@ -180,7 +181,7 @@
   /* جداول المعلمين/الاشتراكات: على الموبايل بنشيل أي inline white-space ونفرض سطر واحد */
   function nowrapAll() {
     var mob = !isDesktop();
-    var wraps = document.querySelectorAll(".tt-scroll, .st-scroll, .route-content table");
+    var wraps = document.querySelectorAll(".tt-scroll, .st-scroll, .route-content table:not(#nur-stm)");
     for (var w = 0; w < wraps.length; w++) {
       var cells = wraps[w].querySelectorAll("th,td");
       for (var i = 0; i < cells.length; i++) {
