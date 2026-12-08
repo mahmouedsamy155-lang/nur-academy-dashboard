@@ -42,19 +42,26 @@
   }
 
   function ensureAcadHead() {
-    if (!/academies/.test(location.hash)) return;
-    if (hasText("إدارة الأكاديميات")) return;
-    var tbl = main().querySelector("table");
-    var host = tbl ? (tbl.closest("div.rounded-xl") || tbl.parentNode) : null;
-    if (!host || !host.parentNode) return;
-    var card = host.parentNode;
+    if (location.hash.indexOf("academies") === -1) return;
+    var card = null;
+    var ins = main().querySelectorAll("input");
+    for (var i = 0; i < ins.length; i++) {
+      if ((ins[i].placeholder || "").indexOf("بحث") === 0) {
+        card = ins[i].closest("div.rounded-xl");
+        if (card) break;
+      }
+    }
+    if (!card) return;
+    var first = card.firstElementChild;
+    if (first && first.classList && first.classList.contains("nur-tab-head")) return;
+    var olds = card.querySelectorAll("h3.nur-tab-head");
+    for (var k = 0; k < olds.length; k++) olds[k].parentNode.removeChild(olds[k]);
     var h = document.createElement("h3");
     h.textContent = "إدارة الأكاديميات";
     h.className = "nur-tab-head";
-    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#2b2419;text-align:right";
-    card.insertBefore(h, card.firstChild);
+    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0;padding:14px 20px 4px;color:#2b2419;text-align:right";
+    card.insertBefore(h, card.firstElementChild);
   }
-
   function teachersCleanup() {
     if (!/noor/.test(location.hash)) return;
     var mine = document.querySelectorAll("input.nur-search");
