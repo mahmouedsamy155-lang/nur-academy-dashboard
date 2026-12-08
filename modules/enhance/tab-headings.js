@@ -55,6 +55,15 @@
   }
 
   function run() { try { rename(); ensureAcadHead(); } catch (e) {} }
+  var pend = false;
+  function soon() {
+    if (pend) return;
+    pend = true;
+    requestAnimationFrame(function () { pend = false; run(); });
+  }
+  try {
+    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
   setInterval(run, 1200);
   window.addEventListener("hashchange", function () { setTimeout(run, 400); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
