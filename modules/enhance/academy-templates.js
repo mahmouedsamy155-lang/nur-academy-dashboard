@@ -73,6 +73,19 @@
       S.tpl = {};
       rs.filter(function (r) { return r.table === "academy_templates"; }).forEach(function (r) { S.tpl[r.value.k] = r.value; });
       S.custom = rs.filter(function (r) { return r.table === "academy_messages"; }).map(function (r) { return r.value; });
+      /* رسائل مستوردة من نسخة القديم (مفتاح messages) — كانت بتتحفظ ومش
+         بتتعرض. بتظهر هنا كرسالة مخصّصة مع واتساب ونسخ. */
+      var imported = rs.filter(function (r) { return r.table === "messages"; }).map(function (r) {
+        var v = r.value || {};
+        return {
+          id: "imp-" + (v.id || r.key),
+          name: v.name || v.title || v.label || "رسالة مستوردة",
+          text: v.text || v.body || v.message || v.content || "",
+          created_at: v.created_at || v.createdAt || v.date || "",
+          imported: true
+        };
+      }).filter(function (m) { return !!m.text; });
+      S.custom = S.custom.concat(imported);
       S.custom.sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
     });
   }
@@ -249,7 +262,8 @@
         cp.onclick = function () { copyTxt(m.text); };
         var dl = ce("button", "at-btn", "حذف");
         dl.onclick = function () { delRow("academy_messages:" + m.id).then(load).then(render); };
-        acts.appendChild(wa); acts.appendChild(cp); acts.appendChild(dl);
+        acts.appendChild(wa); acts.appendChild(cp);
+        if (!m.imported) acts.appendChild(dl);
         r.appendChild(acts);
         cst.appendChild(r);
       });
