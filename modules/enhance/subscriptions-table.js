@@ -96,6 +96,7 @@
     "#nur-subs .sb-st.paid{background:#f7f1e3;border-color:#c9a227;color:#7a5c14;font-weight:700}",
     "#nur-subs .sb-st.late{background:#fdeaea;border-color:#e0b4b4;color:#9b2c2c;font-weight:700}",
     "#nur-subs .sb-st.pending{background:#f4f1ea;border-color:#e6dcc4;color:#5d5546;font-weight:700}",
+    "body.nur-subs-on .route-content .nur-search-row{display:none!important}",
     "#nur-subs .sb-empty{padding:26px 14px;text-align:center;color:#7a7059;font-size:13px}",
     "#nur-subs table.nur-subs-tbl td.sb-empty-cell{padding:18px 8px!important;text-align:center!important;color:#7a7059;font-size:12px!important}",
     ".sb-dlg{position:fixed;inset:0;z-index:140000;background:rgba(20,26,21,.45);display:flex;align-items:center;justify-content:center;padding:12px}",
@@ -419,6 +420,7 @@
     hidden = [];
     if (root && root.parentNode) root.parentNode.removeChild(root);
     root = null;
+    document.body.classList.remove("nur-subs-on");
   }
   function sync() {
     if (writing) return;
@@ -431,6 +433,7 @@
     restore();
     injectCSS();
     hideContent(pn, hidden);
+    document.body.classList.add("nur-subs-on");
     root = ce("div"); root.id = "nur-subs";
     pn.appendChild(root);
     writing = true; root.innerHTML = ""; writing = false;
