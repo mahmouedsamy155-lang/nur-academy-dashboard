@@ -199,7 +199,15 @@
     document.body.appendChild(wrap);
   }
 
+  function cssSearch() {
+    if (document.getElementById("nil-search-css")) return;
+    var st = document.createElement("style"); st.id = "nil-search-css";
+    st.textContent = ".nil-search{margin:10px 0 6px}.nil-search input{width:100%;height:38px;border:1px solid #e6dcc4;border-radius:10px;background:#fff;font-family:inherit;font-size:13px;padding:0 12px;box-sizing:border-box}";
+    document.head.appendChild(st);
+  }
+
   function render() {
+    cssSearch();
     if (!root) return;
     writing = true;
     root.innerHTML = "";
@@ -234,21 +242,37 @@
       root.appendChild(f);
     }
 
+    /* بحث بالعنوان زي القديم */
+    var srow = ce("div", "nil-search");
+    var sinp = ce("input");
+    sinp.type = "search";
+    sinp.placeholder = "بحث بالعنوان...";
+    sinp.value = S.q || "";
+    sinp.oninput = function () { S.q = sinp.value; render(); setTimeout(function () { var el = document.getElementById("nil-search-inp"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); };
+    sinp.id = "nil-search-inp";
+    srow.appendChild(sinp);
+    root.appendChild(srow);
+
     var chips = ce("div", "nil-chips");
-    var allChip = ce("button", "nil-chip" + (S.section === "all" ? " on" : ""), "كل الأقسام (" + num(countIn("all")) + ")");
+    var allChip = ce("button", "nil-chip" + (S.section === "all" ? " on" : ""), "كل الأقسام");
     allChip.onclick = function () { S.section = "all"; render(); };
     chips.appendChild(allChip);
     sections().forEach(function (s) {
-      var c = ce("button", "nil-chip" + (S.section === s.v ? " on" : ""), s.l + " (" + num(countIn(s.v)) + ")");
+      var c = ce("button", "nil-chip" + (S.section === s.v ? " on" : ""), s.l);
       c.onclick = function () { S.section = s.v; render(); };
       chips.appendChild(c);
     });
     root.appendChild(chips);
 
-    var items = S.items.filter(function (i) { return S.section === "all" ? true : i.section === S.section; });
+    var q = (S.q || "").trim();
+    var items = S.items.filter(function (i) {
+      if (S.section !== "all" && i.section !== S.section) return false;
+      if (q && (i.name || "").indexOf(q) === -1) return false;
+      return true;
+    });
     if (!items.length) {
       var em = ce("div", "nil-empty");
-      em.appendChild(ce("p", null, S.section === "all" ? "لا توجد صور بعد. ابدأ بإضافة أول صورة." : "لا توجد صور في قسم " + labelOf(S.section) + " بعد."));
+      em.appendChild(ce("p", null, "لا توجد صور في هذا القسم."));
       var eb = ce("button", "nil-btn pri", "إضافة صورة");
       eb.onclick = function () { pickFile(S.section === "all" ? "other" : S.section); };
       em.appendChild(eb);
