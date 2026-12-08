@@ -267,17 +267,23 @@
           }
           return "";
         }
-        function partyName(pm) {
-          var rid = pm.recordId || pm.party_id || "";
-          if (!rid) return "";
-          if (pm.target === "salary") return nameOf(m.teachers, rid, ["name", "full_name", "teacher_name"]);
+        /* القديم بيحفظ recordId (سجل الاشتراك/الراتب)، والتطبيق بيستعمل party_id = id الشخص.
+           فبنحلّ السجل لصاحبه الصح، والاسم محفوظ وقت الاستيراد. */
+        function partyOf(pm) {
+          var rid = pm.recordId || pm.record_id || "";
+          if (pm.target === "salary") {
+            var rec = (m.salaryRecords || []).filter(function (x) { return x && String(x.id) === String(rid); })[0];
+            var tid = rec ? (rec.teacher_id || rec.teacherId || "") : "";
+            if (!tid && nameOf(m.teachers, rid, ["name", "full_name", "teacher_name"])) tid = rid;
+            return { id: tid || rid || "", name: nameOf(m.teachers, tid, ["name", "full_name", "teacher_name"]) };
+          }
           if (pm.target === "subscription") {
             var sub = (m.subscriptions || []).filter(function (x) { return x && String(x.id) === String(rid); })[0];
-            if (!sub) return "";
-            var sid = sub.student_id || sub.studentId || sub.student || "";
-            return nameOf(m.students, sid, ["name", "full_name", "student_name"]);
+            var sid = sub ? (sub.student_id || sub.studentId || sub.student || "") : "";
+            if (!sid && nameOf(m.students, rid, ["name", "full_name", "student_name"])) sid = rid;
+            return { id: sid || rid || "", name: nameOf(m.students, sid, ["name", "full_name", "student_name"]) };
           }
-          return "";
+          return { id: pm.party_id || rid || "", name: "" };
         }
         fin.payments.forEach(function (pm, i) {
           if (!pm || typeof pm !== "object") return;
@@ -295,8 +301,8 @@
               notes: pm.notes || "",
               actor: pm.actor || "",
               created_at: pm.createdAt || pm.created_at || "",
-              party_id: pm.party_id || pm.recordId || "",
-              party_name: pm.party_name || partyName(pm),
+              party_id: (function () { var p2 = partyOf(pm); return p2.id; })(),
+              party_name: (function () { var p2 = partyOf(pm); return pm.party_name || p2.name; })(),
               target: pm.target || "",
               record_id: pm.recordId || "",
               cycle_id: pm.cycleId || ""
