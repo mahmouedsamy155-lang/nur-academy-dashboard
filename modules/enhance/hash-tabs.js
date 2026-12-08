@@ -61,11 +61,11 @@
       if (!ROUTES[cur.route]) return;
       var name = cur.tab || want;
       if (applyTab(name)) {
-        if (++good >= 3) { clearStash(cur.route); return; }
+        if (++good >= 2) { clearStash(cur.route); return; }
       } else {
         good = 0;
       }
-      if (++tries < 34) setTimeout(loop, 320);
+      if (++tries < 60) setTimeout(loop, 200);
     })();
   }
   function setHash(route, label) {
