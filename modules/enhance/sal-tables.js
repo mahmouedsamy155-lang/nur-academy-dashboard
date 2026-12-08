@@ -59,6 +59,10 @@
     var tbody = ce("tbody"), er = ce("tr"), td = ce("td", "nst-empty", "لا توجد بيانات بعد");
     td.colSpan = cols.length; er.appendChild(td); tbody.appendChild(er); t.appendChild(tbody);
     wrap.appendChild(t);
+    if (tab === "اشتراكات الطلاب") {
+      var tb2 = t.querySelector("tbody");
+      loadData(function () { try { fillSubs(tb2, cols.length); } catch (e) { } });
+    }
     if (tab === "رواتب المعلمين") {
       var tb = t.querySelector("tbody");
       /* بنقرا من المخزن كل مرة — الاستيراد ممكن يكون حصل بعد التحميل */
@@ -170,14 +174,111 @@
       tbody.appendChild(tr);
     });
   }
+  /* تاب «اشتراكات الطلاب»: ٩ أعمدة زي القديم — من سجلات subscriptions */
+  var SUBS = [];
+  var _loadData = loadData;
+  loadData = function (cb) {
+    _loadData(function () {
+      try {
+        window.__nurDB().then(function (db) {
+          var tx = db.transaction("rows", "readonly"), st = tx.objectStore("rows"), q = st.getAll();
+          q.onsuccess = function () {
+            var rows = q.result || [];
+            SUBS = [];
+            rows.forEach(function (r) { if (r && r.table === "subscriptions" && r.value) SUBS.push(r.value); });
+            if (cb) cb();
+          };
+        });
+      } catch (e) { if (cb) cb(); }
+    });
+  };
+  function fmtDate(v) {
+    var d = d10(v);
+    if (!d || d.length < 10) return "—";
+    try {
+      return new Date(d + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    } catch (e) { return d; }
+  }
+  function lessonsInSub(sub) {
+    var sid = String(g(sub, "student_id", "studentId"));
+    var f = d10(g(sub, "start_date", "startDate")), t = d10(g(sub, "end_date", "endDate"));
+    var n = 0;
+    DATA.lessons.forEach(function (l) {
+      if (String(g(l, "student_id", "studentId")) !== sid) return;
+      if (isTrue(g(l, "is_trial", "isTrial"))) return;
+      if (String(g(l, "status")) === "cancelled") return;
+      var a = String(g(l, "attendance") || "none");
+      var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
+      if (v !== "present" && v !== "absent_paid") return;
+      var date = d10(g(l, "date", "lesson_date", "lessonDate"));
+      if (f && date < f) return;
+      if (t && date > t) return;
+      n++;
+    });
+    return n;
+  }
+  function fillSubs(tbody, cols) {
+    tbody.innerHTML = "";
+    if (!SUBS.length) {
+      var er = ce("tr"), td = ce("td", "nst-empty", "لا توجد بيانات بعد");
+      td.colSpan = cols; er.appendChild(td); tbody.appendChild(er);
+      return;
+    }
+    SUBS.forEach(function (sb) {
+      var amt = Number(g(sb, "amount", "price")) || 0;
+      var paid = Number(g(sb, "paid")) || 0;
+      var due = Math.max(0, amt - paid);
+      var stt = due === 0 && amt > 0 ? "مدفوع" : (paid > 0 ? "مدفوع جزئيًا" : "غير مدفوع");
+      var tr = ce("tr");
+      tr.appendChild(ce("td", null, sName(g(sb, "student_id", "studentId")) || "—"));
+      tr.appendChild(ce("td", null, String(g(sb, "course", "courseName", "series_id", "seriesId") || "—")));
+      tr.appendChild(ce("td", null, num(lessonsInSub(sb))));
+      tr.appendChild(ce("td", null, money(amt)));
+      tr.appendChild(ce("td", null, money(paid)));
+      tr.appendChild(ce("td", null, money(due)));
+      tr.appendChild(ce("td", null, stt));
+      tr.appendChild(ce("td", null, fmtDate(g(sb, "start_date", "startDate")) + " – " + fmtDate(g(sb, "end_date", "endDate"))));
+      tr.appendChild(ce("td", null, "—"));
+      tbody.appendChild(tr);
+    });
+  }
+
+  var appHidden = [];
+  function hideAppTables(tab) {
+    appHidden.forEach(function (h) { try { h.el.style.display = h.d; } catch (e) { } });
+    appHidden = [];
+    if (tab !== "اشتراكات الطلاب") return;
+    var tables = document.querySelectorAll(".route-content table");
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.id === "nur-salt") continue;
+      var txt = t.textContent || "";
+      if (txt.indexOf("نوع الاشتراك") < 0) continue;
+      appHidden.push({ el: t, d: t.style.display });
+      t.style.display = "none";
+    }
+  }
+
   function run() {
     var tab = selTab();
     if (!tab || !COLS[tab]) return;
     style();
-    var head = leafWith(/^(رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|ملفات المعلمين واتفاقات الحصص|دورات اشتراكات الطلاب|سجل الحضور المالي|الحصص المحتسبة)$/);
-    if (!head) return;
-    if (head.textContent.trim() !== SUB[tab]) head.textContent = SUB[tab];
-    var card = head.closest(".rounded-xl") || head.closest("div");
+    var head = leafWith(/^(رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|ملفات المعلمين واتفاقات الحصص|دورات اشتراكات الطلاب|سجل الحضور المالي|الحصص المحتسبة|الدورات المالية|فترات المحاسبية)$/);
+    var card = null;
+    if (head) {
+      if (/^(ملفات المعلمين|دورات اشتراكات|سجل الحضور|الحصص المحتسبة|الدورات المالية)$/.test(head.textContent.trim())) head.textContent = SUB[tab];
+      card = head.closest(".rounded-xl") || head.closest("div");
+    }
+    if (!card) {
+      /* مفيش عنوان معروف (زي «الدورات المالية» في داتا مختلفة): بنحط الجدول في أول
+         حاوية محتوى التاب بدل ما الجدول يختفي خالص. */
+      var pn = document.querySelector(".route-content");
+      if (!pn) return;
+      var tl = pn.querySelector("[role=tablist]");
+      var holder = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
+      var kids = [].slice.call(pn.children).filter(function (c) { return c !== holder && !(holder && holder.contains(c)) && !c.querySelector("[role=tablist]"); });
+      card = kids.length ? kids[0] : pn;
+    }
     if (!card) return;
     var cur = card.querySelector("#nur-salt-wrap");
     if (cur && cur.querySelector("#nur-salt").getAttribute("data-nur-tab") === tab) return;
@@ -186,7 +287,24 @@
     for (var si = 0; si < strays.length; si++) {
       if (strays[si].parentNode && strays[si] !== cur) strays[si].parentNode.removeChild(strays[si]);
     }
-    card.appendChild(build(tab));
+    /* الجدول قبل كروت التطبيق — القديم: تابات ← فلاتر ← جدول، والكروت إضافة تحته */
+    var built = build(tab);
+    if (card.parentNode) card.parentNode.insertBefore(built, card); else card.appendChild(built);
+    /* القديم ماكانش فيه جدول ٨ أعمدة تاني — بنخفي جدول التطبيق في التاب ده عشان ميبقاش في جدولين */
+    hideAppTables(tab);
+  }
+
+  /* ممنوع «undefined» يظهر للمستخدم — أي نص فاضي يطلع «—» */
+  function cleanUndef() {
+    var root = document.querySelector(".route-content");
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n, guard = 0;
+    while ((n = walker.nextNode()) && guard++ < 4000) {
+      if (n.nodeValue && n.nodeValue.indexOf("undefined") >= 0) {
+        n.nodeValue = n.nodeValue.replace(/undefined/g, "—");
+      }
+    }
   }
 
   var pending = null;
@@ -198,6 +316,7 @@
     window.addEventListener("hashchange", schedule);
     document.addEventListener("click", schedule, true);
     setInterval(schedule, 1200);
+    setInterval(cleanUndef, 700);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

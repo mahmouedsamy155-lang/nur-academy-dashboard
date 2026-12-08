@@ -45,6 +45,9 @@
 
   /* إجمالي سجل راتب = اتفاق حصص ? مجموع استحقاق الحصص − الخصم : الأجر − الخصم */
   function recTotal(rec) {
+    /* لو السجل نفسه فيه إجمالي محفوظ (زي القديم) بنستخدمه قبل أي حساب */
+    var stored = Number(g(rec, "total", "amount", "expected", "salary")) || 0;
+    if (stored > 0) return stored;
     var ded = Number(g(rec, "deductions")) || 0;
     var rate = Number(g(rec, "per_lesson_rate", "perLessonRate", "rate")) || 0;
     if (!isTrue(g(rec, "finance_agreement", "financeAgreement"))) return Math.max(0, rate - ded);
