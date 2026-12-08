@@ -99,6 +99,11 @@
       });
       h += "<div class='nur-imp-row'><span>الإجمالي</span><b>" + a.total + "</b></div>";
     }
+    var unknownOnly = a.unknown.filter(function (k) { return !NOT_IMPORTED[k]; });
+    if (unknownOnly.length) {
+      /* ممنوع نبلع حقل بصمت — أي مفتاح مش معروف بيظهر للمستخدم */
+      h += "<div class='nur-imp-warn'>الحقول دي مش عارف أقراها: " + unknownOnly.join(" · ") + "</div>";
+    }
     if (a.notImported.length) {
       h += "<div class='nur-imp-note'>مش هتتحوّل لحاجة جوه التطبيق (هتتحفظ كما هي): " +
         a.notImported.map(function (k) { return NOT_IMPORTED[k]; }).join(" · ") + "</div>";

@@ -77,8 +77,14 @@
   }
   /* الحقول الزمنية بأي اسم جاي من ملف القديم: time/startTime/from · endTime/to */
   function tStart(l) {
-    var v = l.start_time || l.time || l.startTime || l.start || l.from || "";
-    return String(v || "").trim();
+    var v = l.start_time || l.time || l.startTime || l.start || l.from || l.hour || "";
+    v = String(v || "").trim();
+    /* وقت مكتوب كساعات بس (17) أو «5:00 PM» */
+    if (/^[0-9]{1,2}$/.test(v)) v = (v.length < 2 ? "0" + v : v) + ":00";
+    var pm = /pm|م\s*$/i.test(v);
+    var m = v.match(/^([0-9]{1,2})[:.]([0-9]{2})/);
+    if (m && pm && Number(m[1]) < 12) v = (Number(m[1]) + 12) + ":" + m[2];
+    return v;
   }
   function tEndRaw(l) {
     var v = l.end_time || l.endTime || l.end || l.to || "";

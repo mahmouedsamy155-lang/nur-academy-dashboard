@@ -157,5 +157,6 @@ header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
    يقف فوق الزرار (ارتفاع الزرار + ١٦px)، فمفيش زرار حضور أو تعديل/حذف يتغطى */
 @media (max-width:520px){
   .route-content{padding-bottom:96px!important}
-  .route-content .lt-cards{padding-bottom:8px}
+  .route-content>*:last-child{margin-bottom:96px!important}
+  #nur-lessons,#nur-lessons .lt-cards,.lt-cards{padding-bottom:96px!important}
 }
