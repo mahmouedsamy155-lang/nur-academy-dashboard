@@ -55,8 +55,8 @@
       });
     });
   }
-  function aName(id) { var a = S.academies.filter(function (x) { return x.id === id; })[0]; return a ? a.name : "—"; }
-  function lessonsOf(id) { return S.lessons.filter(function (l) { return String(l.teacher_id) === String(id); }).length; }
+  function aName(id) { var a = S.academies.filter(function (x) { return String(x.id) === String(id); })[0]; return a ? a.name : "—"; }
+  function lessonsOf(id) { return S.lessons.filter(function (l) { return tid(l) === String(id); }).length; }
   /* «عدد الحصص» زي القديم = الحصص اللي اتعملت فعلًا (حاضر أو غياب بأجر)،
      مش كل حصة متسجلة. نفس تصنيف lessons-pro.js بالظبط. */
   /* «الراتب المستحق» = نفس معادلة القديم (اتأكدت من كود التطبيق القديم):
@@ -67,35 +67,47 @@
      لو أكتر من سجل مطابق: الأحدث from_date؛ ولو اتنين بنفس from_date → غامض ومش بيتحسب.
      خصم الأكاديمية مش داخل المعادلة. مفيش سالب. الفترة: كل التاريخ. */
   function d10(v) { return String(v == null ? "" : v).slice(0, 10); }
+  /* الملفات الجاية من القديم camelCase والمحلي snake_case — بنقرا الشكلين. */
+  function g(o) {
+    for (var i = 1; i < arguments.length; i++) {
+      var k = arguments[i];
+      if (o && o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
+    }
+    return "";
+  }
+  function tid(o) { return String(g(o, "teacher_id", "teacherId")); }
+  function sid(o) { return String(g(o, "student_id", "studentId")); }
+  function aid(o) { return String(g(o, "academy_id", "academyId")); }
+  function prate(o) { return Number(g(o, "per_lesson_rate", "perLessonRate", "rate")) || 0; }
   function salaryOf(x) {
-    var recs = S.salary.filter(function (r) { return String(r.teacher_id) === String(x.id); });
-    if (!recs.length) return null;
+    var recs = S.salary.filter(function (r) { return tid(r) === String(x.id); });
+    if (!recs.length) return 0;
     var seen = {}, total = 0;
     recs.forEach(function (rec) {
-      var ded = Number(rec.deductions || 0) || 0;
-      if (!rec.finance_agreement) {
-        var base = Number(rec.per_lesson_rate || rec.rate || 0) || 0;
-        total += Math.max(0, base - ded);
+      var ded = Number(g(rec, "deductions")) || 0;
+      var agreement = g(rec, "finance_agreement", "financeAgreement");
+      if (!(agreement === true || agreement === "true" || agreement === 1 || agreement === "1")) {
+        total += Math.max(0, prate(rec) - ded);
         return;
       }
       var sum = 0;
       S.lessons.forEach(function (l) {
-        if (String(l.teacher_id) !== String(x.id)) return;
-        if (l.is_trial) return;
-        if (String(l.status || "") === "cancelled") return;
-        var a = String(l.attendance || "none");
+        if (tid(l) !== String(x.id)) return;
+        if (g(l, "is_trial", "isTrial") === true || g(l, "is_trial", "isTrial") === "true") return;
+        if (String(g(l, "status")) === "cancelled") return;
+        var a = String(g(l, "attendance") || "none");
         var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
         if (v !== "present" && v !== "absent_paid") return;
-        if (String(l.student_id || "") !== String(rec.student_id || "")) return;
-        if (String(l.academy_id || "") !== String(rec.academy_id || "")) return;
-        var date = d10(l.date || l.lesson_date);
-        var f = d10(rec.from_date), t = d10(rec.to_date);
+        if (sid(l) !== sid(rec)) return;
+        if (aid(l) !== aid(rec)) return;
+        var date = d10(g(l, "date", "lesson_date", "lessonDate"));
+        var f = d10(g(rec, "from_date", "fromDate")), t = d10(g(rec, "to_date", "toDate"));
         if (f && date < f) return;
         if (t && date > t) return;
-        var key = [l.series_id || l.id, l.student_id, date, l.teacher_id, l.academy_id].join("|");
+        var key = [g(l, "series_id", "seriesId") || l.id, sid(l), date, tid(l), aid(l)].join("|");
         if (seen[key]) return;
         seen[key] = 1;
-        sum += Number(rec.per_lesson_rate || rec.rate || 0) || 0;
+        sum += prate(rec);
       });
       total += Math.max(0, sum - ded);
     });
@@ -106,7 +118,7 @@
     var n = 0;
     for (var i = 0; i < S.lessons.length; i++) {
       var l = S.lessons[i];
-      if (String(l.teacher_id) !== String(id)) continue;
+      if (tid(l) !== String(id)) continue;
       if (String(l.status || "") === "cancelled") continue;
       var a = String(l.attendance || "none");
       var v = window.__nurAtt ? window.__nurAtt.normalize(a) : a;
@@ -257,9 +269,10 @@
       nmWrap.appendChild(nmTx);
       nmTd.appendChild(nmWrap); tr.appendChild(nmTd);
       tr.appendChild(ce("td", null, x.phone ? num(String(x.phone)) : "—"));
-      tr.appendChild(ce("td", null, aName(x.academy_id)));
-      tr.appendChild(ce("td", null, x.academy_discount != null ? num(String(x.academy_discount)) + "٪" : "—"));
-      tr.appendChild(ce("td", null, fmtDate(x.join_date || x.created_at)));
+      var adisc = g(x, "academy_discount", "academyDiscount");
+      tr.appendChild(ce("td", null, aName(aid(x))));
+      tr.appendChild(ce("td", null, adisc !== "" ? num(String(adisc)) + "٪" : "—"));
+      tr.appendChild(ce("td", null, fmtDate(g(x, "join_date", "joinDate", "created_at", "createdAt"))));
       var stTd = ce("td");
       stTd.appendChild(ce("span", "tt-st", NSTATUS[x.status] || "نشط"));
       tr.appendChild(stTd);

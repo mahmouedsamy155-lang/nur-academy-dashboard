@@ -1,6 +1,6 @@
 /* ============================================================================
    app-Games.js — صفحة الألعاب (نسخة الألعاب الحقيقية)
-   نفس نظام الأصل: نطاق السور → «سمّع» → تقييم (ممتاز / جيد جدًا / مراجعة)
+   نفس نظام الأصل: نطاق السور → «سمّع» → تقييم بأربع درجات (ممتاز / جيد جدًا / جيد / يعاد)
    والفرق إن كل لعبة بقت لعبة حقيقية بتتلعب باللمس والكيبورد: حركة، تصادم،
    نتيجة، حياة، أفضل نتيجة محفوظة، صوت، وتقييم في الآخر زي الأصل بالظبط.
    ========================================================================== */
@@ -1606,13 +1606,17 @@ const CSS = `
 .ng-surah{font-family:Amiri,serif;font-size:26px;font-weight:700;color:#2a221a;margin:4px 0 10px}
 .ng-ayahs{font-family:Amiri,serif;font-size:17px;line-height:2;color:#3b2e12;background:#fdf8ec;border-radius:12px;
   padding:10px;margin-bottom:10px;max-height:150px;overflow:auto;text-align:center}
-.ng-grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ng-grades{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ng-grade{border:1px solid #e3d9c4;background:#fff;border-radius:12px;padding:11px 4px;font-family:inherit;
   font-size:13px;font-weight:800;cursor:pointer;color:#2a221a}
 .ng-grade.g1{background:#2f9e63;border-color:#2f9e63;color:#fff}
 .ng-grade.g2{background:#f4ead0;border-color:#e3cf9a;color:#7a5a17}
-.ng-grade.g3{background:#fdf1ee;border-color:#f0cfc7;color:#a5504a}
+.ng-grade.g3{background:#eaf2fb;border-color:#c7dbf0;color:#255a86}
+.ng-grade.g4{background:#fdf1ee;border-color:#f0cfc7;color:#a5504a}
 .ng-grade:active{transform:scale(.97)}
+.ng-teacher{margin:6px 12px 0;padding:8px 10px;border-radius:12px;background:#fdf8ec;border:1px dashed #d9c79a;text-align:center}
+.ng-teacher-k{font-size:10.5px;font-weight:800;color:#8a7550;margin-bottom:4px}
+.ng-teacher-t{font-family:Amiri,serif;font-size:15px;line-height:1.9;color:#3b2e12;max-height:110px;overflow:auto}
 .ng-actions{display:flex;gap:8px;margin:10px 12px 16px;flex-wrap:wrap}
 .ng-btn{flex:1;min-width:120px;border:1px solid #e3d9c4;background:#fff;border-radius:13px;padding:12px;
   font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;color:#2a221a}
@@ -1664,7 +1668,7 @@ const RANGES = [
   { id: "r52", label: "من الناس إلى الطارق", min: 86 },
   { id: "all", label: "جميع السور", min: 1 },
 ];
-const GRADE_PTS = { "ممتاز": 2, "جيد جدًا": 1, "مراجعة": 0 };
+const GRADE_PTS = { "ممتاز": 2, "جيد جدًا": 1.5, "جيد": 1, "يعاد": 0 };
 
 function shuffle(a) {
   const t = a.slice();
@@ -1894,6 +1898,7 @@ function Play({ game, cfg, quran, onExit, onHome }) {
   const [phase, setPhase] = useState("play");
   const [round, setRound] = useState(0);
   const [showText, setShowText] = useState(!cfg.hideText);
+  const [teacherText, setTeacherText] = useState(false);
   const [muted, setMuted] = useState(MUTED);
   const [wonSurah, setWonSurah] = useState(null);
   const [score, setScore] = useState(0);
@@ -1991,7 +1996,14 @@ function Play({ game, cfg, quran, onExit, onHome }) {
   const onUp = (e) => { const p = toLogical(e); const o = objRef.current; if (o && o.up) o.up(p.x, p.y); };
 
   function grade(g) {
-    setGrades((gs) => gs.concat([g]));
+    setGrades((gs) => { const n = gs.slice(); n[idx] = g; return n; });
+    if (g === "يعاد") {
+      setWonSurah(null); setScore(0);
+      setPhase("play"); setRound((r) => r + 1);
+      hud({ score: 0, lives: 3, time: null, progress: 0 });
+      toast.success("المرحلة دي هتتكرر — «يعاد»");
+      return;
+    }
     const nx = idx + 1;
     if (nx >= total) { setPhase("done"); beep("win"); }
     else { setIdx(nx); setWonSurah(null); setPhase("play"); setRound((r) => r + 1); hud({ score: 0, lives: 3, time: null, progress: 0 }); }
@@ -1999,22 +2011,24 @@ function Play({ game, cfg, quran, onExit, onHome }) {
   function retry() { setPhase("play"); setRound((r) => r + 1); }
   function nextRoundFree() { setPhase("play"); setRound((r) => r + 1); setScore(0); }
 
-  const graded = grades.length;
-  const excellent = grades.filter((g) => g === "ممتاز").length;
-  const good = grades.filter((g) => g === "جيد جدًا").length;
-  const overall = graded === 0 ? "—" : excellent >= graded * 0.7 ? "⭐ ممتاز" : excellent + good >= graded * 0.6 ? "⭐ جيد جدًا" : "🔄 مراجعة";
+  const doneGrades = grades.filter(Boolean);
+  const graded = doneGrades.length;
+  const countOf = (k) => doneGrades.filter((g) => g === k).length;
+  const excellent = countOf("ممتاز"), vgood = countOf("جيد جدًا"), good = countOf("جيد"), again = countOf("يعاد");
+  const pts = (excellent * GRADE_PTS["ممتاز"] + vgood * GRADE_PTS["جيد جدًا"] + good * GRADE_PTS["جيد"]) / (2 * (graded || 1));
+  const overall = graded === 0 ? "—" : pts >= 0.85 ? "⭐ ممتاز" : pts >= 0.7 ? "⭐ جيد جدًا" : pts >= 0.5 ? "⭐ جيد" : "🔄 يعاد";
 
   async function saveTasmi() {
     if (!studentId) { toast.error("اختر الطالب الأول"); return; }
-    const sc = graded ? Math.round(((excellent * 2 + good) / (graded * 2)) * 100) : 60;
-    const rating = excellent >= graded * 0.7 ? "ممتاز" : excellent + good >= graded * 0.6 ? "جيد جدًا" : "جيد";
+    const sc = graded ? Math.round(pts * 100) : 60;
+    const rating = graded === 0 ? "جيد" : pts >= 0.85 ? "ممتاز" : pts >= 0.7 ? "جيد جدًا" : pts >= 0.5 ? "جيد" : "يعاد";
     try {
       await save("tasmi", {
         student_id: studentId,
         date: new Date().toISOString().slice(0, 10),
         surah: stages.map((s) => s.name).filter(Boolean).join(" / ").slice(0, 140) || game.name,
         score: sc, rating,
-        note: "لعبة " + game.name + " — " + N(graded) + " مرحلة، ممتاز " + N(excellent) + " / جيد جدًا " + N(good),
+        note: "لعبة " + game.name + " — " + N(graded) + " مرحلة، ممتاز " + N(excellent) + " / جيد جدًا " + N(vgood) + " / جيد " + N(good) + " / يعاد " + N(again),
         hw_type: "لعبة", source: "games", winner: "student",
       });
       setSaved(true); toast.success("تم حفظ التقييم في سجل التسميع");
@@ -2026,9 +2040,9 @@ function Play({ game, cfg, quran, onExit, onHome }) {
     return C("div", { className: "ng-wrap" },
       C("div", { className: "ng-card ng-result" },
         C("h3", null, "أحسنت! خلّصت " + game.name),
-        C("div", { className: "ng-stars" }, C(Stars, { n: excellent + good >= graded * 0.6 ? 3 : 2 })),
+        C("div", { className: "ng-stars" }, C(Stars, { n: pts >= 0.7 ? 3 : pts >= 0.45 ? 2 : 1 })),
         C("p", { style: { fontSize: 15, margin: "6px 0" } }, "التقييم العام: ", C("b", null, overall)),
-        C("p", { className: "ng-mini" }, "ممتاز: " + N(excellent) + " — جيد جدًا: " + N(good) + " — مراجعة: " + N(graded - excellent - good)),
+        C("p", { className: "ng-mini" }, "ممتاز: " + N(excellent) + " — جيد جدًا: " + N(vgood) + " — جيد: " + N(good) + " — يعاد: " + N(again)),
         students.length > 0 &&
           C("div", { style: { marginTop: 14, textAlign: "start" } },
             C("span", { className: "ng-label" }, "حفظ في سجل التسميع"),
@@ -2062,7 +2076,8 @@ function Play({ game, cfg, quran, onExit, onHome }) {
     C("div", { className: "ng-grades" },
       C("button", { className: "ng-grade g1", onClick: () => grade("ممتاز") }, "ممتاز"),
       C("button", { className: "ng-grade g2", onClick: () => grade("جيد جدًا") }, "جيد جدًا"),
-      C("button", { className: "ng-grade g3", onClick: () => grade("مراجعة") }, "مراجعة")
+      C("button", { className: "ng-grade g3", onClick: () => grade("جيد") }, "جيد"),
+      C("button", { className: "ng-grade g4", onClick: () => grade("يعاد") }, "يعاد")
     )
   );
 
@@ -2078,6 +2093,8 @@ function Play({ game, cfg, quran, onExit, onHome }) {
           C("span", { className: "ng-pill", ref: livesPill, style: { display: "none" } }, "محاولات ", C("b", { ref: livesEl }, "٣")),
           C("span", { className: "ng-pill", ref: timePill, style: { display: "none" } }, "الوقت ", C("b", { ref: timeEl }, "٠")),
           best > 0 && C("span", { className: "ng-pill" }, "أفضل: " + N(best)),
+          stage.ayahs && stage.ayahs.length > 0 &&
+            C("button", { className: "ng-opt" + (teacherText ? " on" : ""), style: { padding: "4px 9px", fontSize: 11.5 }, onClick: () => setTeacherText((v) => !v) }, teacherText ? "إخفاء النص" : "نص السورة"),
           C("button", { className: "ng-opt", style: { padding: "4px 9px", fontSize: 11.5 }, onClick: () => { const m = !muted; setMuted(m); setMute(m); } }, muted ? "صامت" : "صوت"),
           C("button", { className: "ng-opt", style: { padding: "4px 9px", fontSize: 11.5 }, onClick: onExit }, "خروج")
         )
@@ -2087,6 +2104,11 @@ function Play({ game, cfg, quran, onExit, onHome }) {
         C("div", { className: "ng-stage" },
           C("span", { className: "ng-stage-k" }, "المرحلة " + N(idx + 1) + " / " + N(total)),
           C("span", { className: "ng-stage-n" }, wonSurah || stage.name || "—")
+        ),
+      teacherText && stage.ayahs && stage.ayahs.length > 0 &&
+        C("div", { className: "ng-teacher" },
+          C("div", { className: "ng-teacher-k" }, "للمعلم فقط — نص السورة (مش بيأثر على التقييم)"),
+          C("div", { className: "ng-teacher-t" }, stage.ayahs.join(" ﴿ "))
         ),
       C("div", { className: "ng-arena", style: { marginTop: 8 } },
         isCanvas &&
