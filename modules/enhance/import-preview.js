@@ -138,6 +138,28 @@
           if (patch.length) putRows(patch);
         });
       }
+      /* مكتبة الصور عند القديم = gallery (عناصر ليها category) → جدول images بتاعنا */
+      var imgs = [];
+      if (Array.isArray(m.gallery)) {
+        m.gallery.forEach(function (it, i) {
+          if (!it || typeof it !== "object") return;
+          var src = it.data || it.url || it.src || it.image || it.path || "";
+          if (!src) return;
+          imgs.push({
+            key: "images:" + (it.id || ("g" + i)),
+            table: "images",
+            value: {
+              id: it.id || ("g" + i),
+              name: it.name || it.title || ("صورة " + (i + 1)),
+              section: it.category || it.section || "أخرى",
+              data: src,
+              created_at: it.created_at || it.date || ""
+            }
+          });
+        });
+      }
+      if (imgs.length) putRows(imgs);
+
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
       });
