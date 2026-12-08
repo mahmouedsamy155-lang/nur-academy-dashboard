@@ -93,6 +93,9 @@
   var CSS = [
     ".bp-overlay{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:#FBFBF6;color:#243024;font-family:Cairo,system-ui,sans-serif}",
     ".bp-overlay.on{display:flex}",
+    /* الكانفس القديم بتاع صفحة الأدوات بيفضل في الـDOM تحت السبورة — بيتخفي
+       وقت ما السبورة مفتوحة عشان مفيش كانفس ميت مرئي. */
+    "body.nur-on-board .route-content canvas{visibility:hidden!important}",
     ".bp-overlay.dark{background:#141a15;color:#e8efe8}",
     ".bp-head{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(0,0,0,.08);background:#fff}",
     ".bp-overlay.dark .bp-head{background:#1b231c;border-color:rgba(255,255,255,.08)}",
@@ -118,6 +121,8 @@
     ".bp-overlay .bp-tools .bp-ic{width:16px;height:16px}",
     ".bp-overlay .bp-tools .bp-dot{width:26px;height:26px;min-width:26px;min-height:26px;max-width:26px;max-height:26px;border-radius:7px}",
     ".bp-overlay .bp-tools .bp-sw{width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;max-height:20px;border-width:1.5px}",
+    /* على اللمس: أهداف ≥٤٤px (القلم والممحاة والأحجام والألوان) */
+    "@media (pointer:coarse),(max-width:767px){.bp-overlay .bp-tools .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important;border-radius:10px!important}.bp-overlay .bp-tools .bp-dot{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important}.bp-overlay .bp-tools .bp-sw{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important}.bp-head .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}",
     ".bp-dot i{display:block;border-radius:999px;background:currentColor}",
     ".bp-dot.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E;color:#243024}",
     ".bp-overlay.dark .bp-dot.on{color:#e8efe8}",
@@ -2826,46 +2831,107 @@
     });
     return { pages: imgs, vids: vids, strokes: sts };
   }
-  function saveFile() {
-    var data = { v: 2, app: "noor-board", pages: S.pages.map(function (_, i) { return pageRecord(i); }) };
-    var blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-    var a = ce("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "سبورة-نور-الدين.noorboard.json";
-    /* الرابط لازم يبقى جوه الصفحة وقت الضغط، وإلا بعض المتصفحات (وموبايل
-       كروم) بتتجاهل التنزيل من غير أي رسالة. */
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    toast("تم حفظ ملف السبورة");
+  function boardFileName() {
+    var d = new Date();
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    return "nur-board-" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + ".json";
   }
-  function openFile() {
+  function boardPayload() {
+    return { v: 2, app: "noor-board", pages: S.pages.map(function (_, i) { return pageRecord(i); }) };
+  }
+  /* تنزيل بالرابط — الخطة ب لو حوار الحفظ مش متاح */
+  function anchorSave(blob, name) {
+    try {
+      var a = ce("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 8000);
+      toast("نزل الملف في مجلد التنزيلات: " + name);
+    } catch (e) {
+      toast("تعذر حفظ الملف — جرّب متصفح تاني");
+    }
+  }
+  function saveFile() {
+    var name = boardFileName();
+    var blob = new Blob([JSON.stringify(boardPayload())], { type: "application/json" });
+    /* حوار حفظ حقيقي: التوست مايظهرش غير بعد ما الملف يتكتب فعلًا */
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        suggestedName: name,
+        types: [{ description: "ملف سبورة", accept: { "application/json": [".json"] } }]
+      })
+        .then(function (h) { return h.createWritable(); })
+        .then(function (w) { return w.write(blob).then(function () { return w.close(); }); })
+        .then(function () { toast("تم حفظ الملف: " + name); })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return; /* المستخدم قفل الحوار بنفسه */
+          anchorSave(blob, name);
+        });
+      return;
+    }
+    anchorSave(blob, name);
+  }
+  function loadBoardFile(f) {
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(fr.result);
+        if (!d || !d.pages || !d.pages.length) throw new Error("bad");
+        var rd = readPages(d.pages);
+        S.pages = rd.pages.slice(0, MAX_PAGES).map(function (p) { return p || newPage(1200, PH); });
+        S.vids = rd.vids;
+        strokes = rd.pages.map(function (_, i) { return rd.strokes[i] || []; });
+        fitStrokes();
+        S.pdfTags = S.pages.map(function () { return null; });
+        S.i = 0; S.undo = []; S.redo = [];
+        redraw(); label(); autosave();
+        toast("تم فتح ملف السبورة");
+      } catch (e) { toast("الملف غير صالح"); }
+    };
+    fr.readAsText(f);
+  }
+  function fallbackOpen() {
     var inp = ce("input");
     inp.type = "file"; inp.accept = ".json,application/json";
-    inp.addEventListener("change", function () {
+    inp.setAttribute("data-nur-board-open", "1");
+    inp.style.display = "none";
+    /* لازم يكون في الصفحة وقت الضغط، وإلا بعض المتصفحات بتتجاهل الفتح */
+    document.body.appendChild(inp);
+    var taken = false;
+    var take = function () {
+      if (taken) return;
       var f = inp.files && inp.files[0];
       if (!f) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        try {
-          var d = JSON.parse(fr.result);
-          if (!d || !d.pages || !d.pages.length) throw new Error("bad");
-          var rd = readPages(d.pages);
-          S.pages = rd.pages.slice(0, MAX_PAGES).map(function (p) { return p || newPage(1200, PH); });
-          S.vids = rd.vids;
-          strokes = rd.pages.map(function (_, i) { return rd.strokes[i] || []; });
-          fitStrokes();
-          S.pdfTags = S.pages.map(function () { return null; });
-          S.i = 0; S.undo = []; S.redo = [];
-          redraw(); label(); autosave();
-          toast("تم فتح ملف السبورة");
-        } catch (e) { toast("الملف غير صالح"); }
-      };
-      fr.readAsText(f);
-    });
+      taken = true;
+      loadBoardFile(f);
+      setTimeout(function () { if (inp.parentNode) inp.parentNode.removeChild(inp); }, 1500);
+    };
+    inp.addEventListener("change", take);
+    inp.addEventListener("input", take);
     inp.click();
+  }
+  function openFile() {
+    if (window.showOpenFilePicker) {
+      window.showOpenFilePicker({
+        multiple: false,
+        types: [{ description: "ملف سبورة", accept: { "application/json": [".json"] } }]
+      })
+        .then(function (hs) { return hs[0].getFile(); })
+        .then(loadBoardFile)
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackOpen();
+        });
+      return;
+    }
+    fallbackOpen();
   }
   /* القديم: «صورة الصفحة الحالية» و«صور كل الصفحات» — سبورة-صفحة-N.png */
   function saveDataUrl(u, name) {
