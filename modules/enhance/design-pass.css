@@ -152,3 +152,10 @@ header.no-print{height:auto!important;min-height:64px}
 header.no-print .topbar-content{flex-wrap:nowrap!important;height:64px!important;min-height:0!important;padding-block:0!important;row-gap:0!important}
 header.no-print .topbar-content>h1{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0}
 header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
+
+/* زرار المساعد العايم تحت شمال — قاعدة عامة: آخر عنصر في أي صفحة فيها قايمة
+   يقف فوق الزرار (ارتفاع الزرار + ١٦px)، فمفيش زرار حضور أو تعديل/حذف يتغطى */
+@media (max-width:520px){
+  .route-content{padding-bottom:96px!important}
+  .route-content .lt-cards{padding-bottom:8px}
+}

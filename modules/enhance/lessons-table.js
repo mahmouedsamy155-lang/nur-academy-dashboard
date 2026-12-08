@@ -75,6 +75,28 @@
     if (document.getElementById("nur-lt-mcss")) return;
     var st = document.createElement("style"); st.id = "nur-lt-mcss"; st.textContent = MCSS; document.head.appendChild(st);
   }
+  /* الحقول الزمنية بأي اسم جاي من ملف القديم: time/startTime/from · endTime/to */
+  function tStart(l) {
+    var v = l.start_time || l.time || l.startTime || l.start || l.from || "";
+    return String(v || "").trim();
+  }
+  function tEndRaw(l) {
+    var v = l.end_time || l.endTime || l.end || l.to || "";
+    return String(v || "").trim();
+  }
+  function durOf(l) {
+    var d = (l.duration_min != null ? l.duration_min : (l.duration != null ? l.duration : l.minutes));
+    var n = Number(d);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  /* النهاية: من الحقل لو موجود، وإلا البداية + المدة */
+  function endOf(l) {
+    var e = tEndRaw(l);
+    if (e) return e;
+    var st = tStart(l);
+    if (!st) return "";
+    return endTime(st, durOf(l));
+  }
   function isPhone() { return !!(window.matchMedia && window.matchMedia("(max-width:520px)").matches); }
   /* على الموبايل البدء والانتهاء في خلية واحدة: «11:00 – 11:45 ص» */
   function fmtRange(a, b) {
@@ -587,7 +609,7 @@
       return inPeriod(l) && (!S.teacher || l.teacher_id === S.teacher) && (!S.student || l.student_id === S.student)
         && (!S.academy || l.academy_id === S.academy);
     }).sort(function (a, b) {
-      var x = String(a.date || "") + String(a.start_time || ""), y = String(b.date || "") + String(b.start_time || "");
+      var x = String(a.date || "") + tStart(a), y = String(b.date || "") + tStart(b);
       return y.localeCompare(x);
     });
 
@@ -600,10 +622,10 @@
         var cd = ce("div", "lt-mcard");
         var top = ce("div", "lt-mcard-top");
         top.appendChild(ce("span", "lt-mdate", fmtDate(l.date)));
-        top.appendChild(ce("span", "lt-mtime", fmtRange(l.start_time, endTime(l.start_time, l.duration_min))));
+        top.appendChild(ce("span", "lt-mtime", fmtRange(tStart(l), endOf(l))));
         cd.appendChild(top);
         [["المعلم", tName(l.teacher_id)], ["الطالب", sName(l.student_id)],
-         ["المدة", Number(l.duration_min) ? num(Number(l.duration_min)) + " د" : "غير محدد"],
+         ["المدة", durOf(l) ? num(durOf(l)) + " د" : "غير محدد"],
          ["الحساب", calcLabel(l.calc_method)], ["القيمة", money(l.price)]].forEach(function (kv) {
           var rw = ce("div", "lt-mrow");
           rw.appendChild(ce("span", "lt-mk", kv[0]));
@@ -665,13 +687,13 @@
       rows.forEach(function (l) {
         var r = ce("tr");
         r.appendChild(ce("td", null, fmtDate(l.date)));
-        var endT = endTime(l.start_time, l.duration_min);
-        r.appendChild(ce("td", null, fmtTime(l.start_time)));
+        var endT = endOf(l);
+        r.appendChild(ce("td", null, fmtTime(tStart(l))));
         r.appendChild(ce("td", null, fmtTime(endT)));
         r.appendChild(ce("td", null, acName(l.academy_id, l.teacher_id)));
         r.appendChild(ce("td", null, sName(l.student_id)));
         r.appendChild(ce("td", null, l.calc_method === "package" ? "باقة" : "حصة"));
-        r.appendChild(ce("td", null, Number(l.duration_min) ? num(Number(l.duration_min)) + " د" : "غير محدد"));
+        r.appendChild(ce("td", null, durOf(l) ? num(durOf(l)) + " د" : "غير محدد"));
         r.appendChild(ce("td", null, calcLabel(l.calc_method)));
         var tdA = ce("td");
         var wrapA = ce("div", "lt-att");
@@ -724,7 +746,7 @@
     } catch (e) { }
 
     // القديم: شريط تحت الجدول — إجمالي عدد الحصص · إجمالي الدقائق · إجمالي الوقت
-    var totalMin = rows.reduce(function (a, l) { return a + (Number(l.duration_min) || 0); }, 0);
+    var totalMin = rows.reduce(function (a, l) { return a + durOf(l); }, 0);
     /* بطاقة الإجماليات الذهبية كانت إضافة منّا؛ التطبيق القديم ما فيهاش — اتشالت */
 
     root.appendChild(ce("p", "lt-note", "الحصص المتكررة تُعرض تلقائيًا في كل أيامها، ويمكن تعديل حالة الحضور لكل يوم على حدة."));
