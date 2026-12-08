@@ -1,0 +1,62 @@
+/* tab-headings.js — عناوين التابات زي القديم */
+(function () {
+  "use strict";
+  if (window.__nurTabHeads) return;
+  window.__nurTabHeads = true;
+
+  var RENAME = [
+    [/^المعلمون/, "إدارة المعلمين"],
+    [/^الطلاب/, "إدارة الطلاب"],
+    [/^الاشتراكات/, "الاشتراكات"],
+    [/^أسعار الحصص/, "أسعار الحصص حسب الدولة"],
+    [/^الأكاديميات|^أكاديميات/, "أكاديميات أخرى"]
+  ];
+
+  function main() {
+    var m = document.querySelector("main");
+    return m && m.querySelectorAll("h1,h2,h3,h4").length ? m : document.body;
+  }
+
+  function rename() {
+    var hs = main().querySelectorAll("h1,h2,h3,h4");
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      var t = (h.textContent || "").trim();
+      if (!t || h.getAttribute("data-nurh") === t) continue;
+      for (var j = 0; j < RENAME.length; j++) {
+        if (RENAME[j][0].test(t)) {
+          if (t !== RENAME[j][1]) {
+            h.textContent = RENAME[j][1];
+            h.setAttribute("data-nurh", RENAME[j][1]);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  function hasText(t) {
+    var els = main().querySelectorAll("h1,h2,h3,h4");
+    for (var i = 0; i < els.length; i++) if ((els[i].textContent || "").trim() === t) return true;
+    return false;
+  }
+
+  function ensureAcadHead() {
+    if (!/academies/.test(location.hash)) return;
+    if (hasText("إدارة الأكاديميات")) return;
+    var tbl = main().querySelector("table");
+    var host = tbl ? (tbl.closest("div.rounded-xl") || tbl.parentNode) : null;
+    if (!host || !host.parentNode) return;
+    var h = document.createElement("h3");
+    h.textContent = "إدارة الأكاديميات";
+    h.className = "nur-tab-head";
+    h.style.cssText = "font-family:Amiri,serif;font-size:17px;font-weight:700;margin:0 0 8px;color:#2b2419";
+    host.parentNode.insertBefore(h, host);
+  }
+
+  function run() { try { rename(); ensureAcadHead(); } catch (e) {} }
+  setInterval(run, 1200);
+  window.addEventListener("hashchange", function () { setTimeout(run, 400); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();
