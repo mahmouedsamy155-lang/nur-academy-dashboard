@@ -10,10 +10,18 @@
     academies: "الأكاديميات", teachers: "المعلمون", students: "الطلاب", lessons: "الحصص",
     subscriptions: "الاشتراكات", salaryRecords: "اتفاقيات/رواتب المعلمين", followUps: "تقارير المتابعة",
     prices: "أسعار الحصص", tasks: "المهام", messages: "الرسائل", activity: "سجل النشاط",
-    links: "الروابط", agreements: "اتفاقيات المعلمين", reports: "تقارير المتابعة"
+    links: "الروابط", agreements: "اتفاقيات المعلمين", reports: "تقارير المتابعة",
+    taskTypes: "أنواع المهام", gallery: "الصور", galleryCategories: "أقسام الصور", docs: "المستندات",
+    settings: "الإعدادات", dailyExpectations: "التوقعات اليومية", certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات"
   };
-  var KNOWN = ["academies", "teachers", "students", "lessons", "subscriptions", "salaryRecords", "followUps", "prices", "tasks", "messages", "activity", "links"];
-  var NOT_IMPORTED = { certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات", account: "بيانات الحساب" };
+  var KNOWN = ["academies", "teachers", "students", "lessons", "subscriptions", "salaryRecords", "followUps",
+    "prices", "tasks", "messages", "activity", "links", "taskTypes", "gallery", "galleryCategories", "docs",
+    "settings", "dailyExpectations", "certTemplates", "certRecords"];
+  /* بتتحفظ زي ما هي ومش بتتحوّل لشاشة */
+  var NOT_IMPORTED = {
+    certTemplates: "قوالب الشهادات", certRecords: "سجلات الشهادات", account: "بيانات الحساب",
+    settings: "الإعدادات", dailyExpectations: "التوقعات اليومية", galleryCategories: "أقسام الصور"
+  };
 
   var CSS = [
     ".nur-imp-ov{position:fixed;inset:0;background:rgba(30,24,12,.45);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px}",
@@ -23,6 +31,7 @@
     ".nur-imp-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 8px;border-radius:8px;background:#faf7ef;margin-bottom:4px}",
     ".nur-imp-row b{font-weight:800}",
     ".nur-imp-warn{background:#fff4f2;color:#b42318;border:1px solid #f5c2bd;border-radius:10px;padding:8px;font-size:12px;margin:8px 0}",
+    ".nur-imp-okline{background:#eef8ee;color:#256b35;border:1px solid #bfe3c6;border-radius:10px;padding:8px;font-size:12px;margin:8px 0}",
     ".nur-imp-note{background:#fdf8e6;border:1px solid #ecdcae;border-radius:10px;padding:8px;font-size:11.5px;color:#6b5f47;margin:8px 0}",
     ".nur-imp-btns{display:flex;gap:8px;margin-top:12px}",
     ".nur-imp-btns button{flex:1;height:38px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}",
@@ -46,18 +55,26 @@
     return null;
   }
 
+  /* المعاينة لازم تقول الحقيقة: اللي بيتحوّل بيتعدّ، واللي بيتحفظ زي ما هو بيتسمّى */
   function analyze(obj) {
     var m = (obj && obj.data && typeof obj.data === "object") ? obj.data : obj;
-    var counts = {}, unknown = [], total = 0;
-    KNOWN.forEach(function (k) {
-      if (Array.isArray(m[k])) { counts[k] = m[k].length; total += m[k].length; }
-    });
+    var counts = {}, parked = [], total = 0;
+    function countOf(k) {
+      var v = m[k];
+      if (Array.isArray(v)) return v.length;
+      if (k === "docs" && v && typeof v === "object") return Object.keys(v).length;
+      return -1; /* مش سجل */
+    }
     Object.keys(m).forEach(function (k) {
-      if (KNOWN.indexOf(k) > -1) return;
-      if (Array.isArray(m[k]) || (m[k] && typeof m[k] === "object")) unknown.push(k);
+      var n = countOf(k);
+      if (NOT_IMPORTED[k]) { parked.push(NOT_IMPORTED[k]); return; }
+      if (KNOWN.indexOf(k) > -1) {
+        if (n > 0) { counts[k] = n; total += n; }
+        return;
+      }
+      parked.push((LABELS[k] || k) + " (" + k + ")");
     });
-    var notImported = unknown.filter(function (k) { return NOT_IMPORTED[k]; });
-    return { counts: counts, total: total, unknown: unknown, notImported: notImported, isApp: !!(obj && obj.tables) };
+    return { counts: counts, total: total, parked: parked, isApp: !!(obj && obj.tables) };
   }
 
   function existing() {
@@ -160,6 +177,43 @@
       }
       if (imgs.length) putRows(imgs);
 
+      /* أقسام المهام: taskTypes (ليستة نصوص في القديم) + أي section جوه المهام */
+      var secNames = [];
+      function addSec(n) {
+        n = String(n || "").trim();
+        if (!n) return;
+        if (secNames.indexOf(n) > -1) return;
+        secNames.push(n);
+      }
+      if (Array.isArray(m.taskTypes)) {
+        m.taskTypes.forEach(function (t) {
+          if (typeof t === "string") addSec(t);
+          else if (t && typeof t === "object") addSec(t.name || t.title || t.section || "");
+        });
+      }
+      (m.tasks || []).forEach(function (t) { if (t && t.section) addSec(t.section); });
+      var secRows = secNames.map(function (n, i) {
+        return { key: "sections:" + n, table: "sections", value: { id: n, name: n, order: i } };
+      });
+      if (secRows.length) putRows(secRows);
+
+      /* مستندات: docs أوبجكت (مفتاح = اسم المستند، قيمة نص) أو ليستة */
+      var docRows = [];
+      function addDoc(name, body, id) {
+        if (typeof body !== "string" || !body.trim()) return;
+        var key = String(name || id || "").trim();
+        if (!key) return;
+        docRows.push({ key: "docs:" + (id || key), table: "docs", value: { id: id || key, name: key, body: body } });
+      }
+      if (m.docs && typeof m.docs === "object" && !Array.isArray(m.docs)) {
+        Object.keys(m.docs).forEach(function (k) { addDoc(k, m.docs[k], k); });
+      } else if (Array.isArray(m.docs)) {
+        m.docs.forEach(function (d, i) {
+          if (d && typeof d === "object") addDoc(d.name || d.title || ("مستند " + (i + 1)), d.body || d.text || d.content, d.id || ("d" + i));
+        });
+      }
+      if (docRows.length) putRows(docRows);
+
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
       });
@@ -184,16 +238,15 @@
         if (!a.counts[k]) return;
         h += "<div class='nur-imp-row'><span>" + (LABELS[k] || k) + "</span><b>" + a.counts[k] + "</b></div>";
       });
-      h += "<div class='nur-imp-row'><span>الإجمالي</span><b>" + a.total + "</b></div>";
     }
-    var unknownOnly = a.unknown.filter(function (k) { return !NOT_IMPORTED[k]; });
-    if (unknownOnly.length) {
-      /* ممنوع نبلع حقل بصمت — أي مفتاح مش معروف بيظهر للمستخدم */
-      h += "<div class='nur-imp-warn'>الحقول دي مش عارف أقراها: " + unknownOnly.join(" · ") + "</div>";
+    /* سطر أخضر: اللي اتحوّل فعلاً */
+    if (!a.isApp && a.total) {
+      h += "<div class='nur-imp-okline'>اتحوّل: " + a.total + " سجل</div>";
     }
-    if (a.notImported.length) {
-      h += "<div class='nur-imp-note'>مش هتتحوّل لحاجة جوه التطبيق (هتتحفظ كما هي): " +
-        a.notImported.map(function (k) { return NOT_IMPORTED[k]; }).join(" · ") + "</div>";
+    /* سطر أصفر واحد لكل حاجة هتتحفظ كما هي — مفيش حقل بيضيع */
+    if (!a.isApp && a.parked.length) {
+      h += "<div class='nur-imp-note'>مش هتتحوّل لشاشة جوه التطبيق (هتتحفظ كما هي): " +
+        a.parked.join(" · ") + "</div>";
     }
     if (ex) {
       var have = [];
@@ -203,7 +256,7 @@
       if (have.length) h += "<div class='nur-imp-warn'>عندك بيانات موجودة: " + have.join(" · ") +
         ". السجلات اللي ليها نفس الـid هتتحدّث، والباقي هيتضاف.</div>";
     }
-    if (!a.isApp && !a.total) h += "<div class='nur-imp-warn'>الملف مفيهوش أي بيانات معروفة — يمكن يكون ملف مختلف أو فاضي.</div>";
+    if (!a.isApp && !a.total && !a.parked.length) h += "<div class='nur-imp-warn'>الملف مفيهوش أي بيانات معروفة — يمكن يكون ملف مختلف أو فاضي.</div>";
     h += "<div class='nur-imp-btns'><button class='nur-imp-no'>إلغاء</button><button class='nur-imp-ok'>تأكيد الاستيراد</button></div>";
     pan.innerHTML = h;
     ov.appendChild(pan);
