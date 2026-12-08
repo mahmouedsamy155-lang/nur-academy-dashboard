@@ -70,15 +70,51 @@
     return Math.max(0, sum - ded);
   }
 
+  /* فلتر الشهر/السنة اللي في الشاشة — بيأثر على الكروت زي القديم */
+  function monthFilter() {
+    try {
+      var sels = [].slice.call(document.querySelectorAll(".route-content select"));
+      var mi = -1, yi = -1;
+      var months = { "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "مايو": 5, "يونيو": 6, "يوليو": 7, "أغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12 };
+      sels.forEach(function (s) {
+        var t = (s.options[s.selectedIndex] || {}).textContent || "";
+        if (/[٠-٩]/.test(t) && t.length <= 3 && !/\d{4}/.test(t) && months[t.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })] !== undefined) mi = s.selectedIndex;
+        if (/٢٠\d\d/.test(t)) yi = s.selectedIndex;
+      });
+      var mv = null, yv = null;
+      if (mi >= 0) {
+        var txt = (sels[mi].options[sels[mi].selectedIndex] || {}).textContent || "";
+        txt = txt.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+        mv = months[txt];
+      }
+      if (yi >= 0) {
+        var ytxt = (sels[yi].options[sels[yi].selectedIndex] || {}).textContent || "";
+        yv = Number(ytxt.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/\D/g, ""));
+      }
+      if (!mv || !yv) return null;
+      return { m: mv, y: yv };
+    } catch (e) { return null; }
+  }
+  function inMonth(dateStr, f) {
+    if (!f) return true;
+    var d = d10(dateStr);
+    if (!d || d.length < 7) return true;
+    var y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7));
+    return y === f.y && m === f.m;
+  }
+
   function totals() {
+    var F = monthFilter();
     var sub = 0, collected = 0, studentDue = 0;
     D.subs.forEach(function (s) {
+      if (F && !inMonth(g(s, "startDate", "start_date", "fromDate", "from_date"), F)) return;
       var amt = Number(g(s, "amount", "price")) || 0;
       var paid = Number(g(s, "paid")) || 0;
       sub += amt; collected += paid; studentDue += Math.max(0, amt - paid);
     });
     var sal = 0, disb = 0, teacherDue = 0;
     D.salary.forEach(function (r) {
+      if (F && !inMonth(g(r, "from_date", "fromDate", "startDate", "start_date"), F)) return;
       var total = recTotal(r);
       var paid = Number(g(r, "paid")) || 0;
       sal += total; disb += paid; teacherDue += Math.max(0, total - paid);
