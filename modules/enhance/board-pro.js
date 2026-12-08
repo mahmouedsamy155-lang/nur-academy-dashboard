@@ -685,6 +685,7 @@
 
   /* ---------- الصفحات ---------- */
   function cur() { return S.pages[S.i]; }
+
   /* ---------- تكبير/تصغير — نفس حساب القديم ---------- */
   function applyZoom() {
     if (!el.paper) return;
@@ -1067,10 +1068,9 @@
     tmp.width = 1200; tmp.height = H;
     var x = tmp.getContext("2d");
     x.fillStyle = PAPER; x.fillRect(0, 0, 1200, H);
-    /* النقط مش بتتخزن جوه الصفحة — بترسم من جديد فوقها، فمفيش نقط مكررة ولا اختلاف في المسافة */
-    var wasGrid = S.grid; S.grid = false; redraw();
+    /* بناخد اللي على الشاشة زي ما هو. الـredraw هنا كان بيرسم الصفحة من
+       الصورة القديمة قبل النسخ، فالخط الجديد كان بيتمسح قبل ما يتخزن. */
     x.drawImage(el.canvas, 0, 0, 1200, H);
-    S.grid = wasGrid; redraw();
     S.pages[S.i] = tmp.toDataURL("image/png");
     autosave();
   }

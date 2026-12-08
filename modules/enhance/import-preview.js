@@ -35,9 +35,14 @@
     var s = document.createElement("style"); s.id = "nur-imp-css"; s.textContent = CSS; document.head.appendChild(s);
   }
   function main() { return document.querySelector("main") || document.body; }
+  /* زر «استعادة نسخة» مش دايمًا جوه <main> (شاشة الإعدادات بتترسم في مكان
+     تاني)، فبندوّر في الصفحة كلها. */
   function byText(t) {
-    var bs = main().querySelectorAll("button");
-    for (var i = 0; i < bs.length; i++) if ((bs[i].textContent || "").replace(/\s+/g, " ").trim() === t) return bs[i];
+    var bs = document.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) {
+      var x = (bs[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (x === t || x.indexOf(t) === 0) return bs[i];
+    }
     return null;
   }
 
