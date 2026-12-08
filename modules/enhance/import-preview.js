@@ -527,6 +527,7 @@
       f.value = "";
     };
     b.onclick = function () { f.click(); };
+    anchor.parentElement.insertBefore(b, anchor.nextSibling);
     if (!anchor.parentElement.querySelector(".nur-bk-btn")) {
       var bk = document.createElement("button");
       bk.type = "button";
@@ -535,9 +536,8 @@
       bk.title = "تنزيل ملف فيه كل البيانات على الجهاز ده";
       bk.style.cssText = "height:36px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid #c9a227!important;background:#f7f1e3!important;color:#6b5a24!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;cursor:pointer!important;margin-inline-start:6px";
       bk.onclick = exportAll;
-      b.parentNode.insertBefore(bk, b.nextSibling);
+      anchor.parentElement.insertBefore(bk, b.nextSibling);
     }
-    anchor.parentElement.insertBefore(b, anchor.nextSibling);
     anchor.parentElement.appendChild(f);
   }
 
