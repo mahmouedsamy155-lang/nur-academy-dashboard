@@ -57,7 +57,8 @@
 
   /* المعاينة لازم تقول الحقيقة: اللي بيتحوّل بيتعدّ، واللي بيتحفظ زي ما هو بيتسمّى */
   function analyze(obj) {
-    var m = (obj && obj.data && typeof obj.data === "object") ? obj.data : obj;
+    var m = (obj && obj.data && typeof obj.data === "object") ? obj.data
+    : (obj && obj.tables && typeof obj.tables === "object") ? obj.tables : obj;
     var counts = {}, parked = [], total = 0;
     function countOf(k) {
       var v = m[k];
@@ -751,7 +752,9 @@
           if (!tables[t]) tables[t] = [];
           tables[t].push(r.value);
         });
-        var payload = { app: "nur-dash", version: 2, exported_at: new Date().toISOString(), tables: tables };
+        var bEl = document.querySelector("[data-build]");
+        var payload = { app: "nur-dash", version: 2, exported_at: new Date().toISOString(),
+          build: (bEl && bEl.getAttribute("data-build")) || "", tables: tables };
         var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -762,6 +765,8 @@
       };
     }).catch(function () { });
   }
+
+  window.__nurExportAll = exportAll;
 
   function run() {
     var anchor = byText("استعادة نسخة");
@@ -786,16 +791,6 @@
     };
     b.onclick = function () { f.click(); };
     anchor.parentElement.insertBefore(b, anchor.nextSibling);
-    if (!anchor.parentElement.querySelector(".nur-bk-btn")) {
-      var bk = document.createElement("button");
-      bk.type = "button";
-      bk.className = "nur-bk-btn";
-      bk.textContent = "نسخة احتياطية";
-      bk.title = "تنزيل ملف فيه كل البيانات على الجهاز ده";
-      bk.style.cssText = "height:36px!important;padding:0 14px!important;border-radius:10px!important;border:1px solid #c9a227!important;background:#f7f1e3!important;color:#6b5a24!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;cursor:pointer!important;margin-inline-start:6px";
-      bk.onclick = exportAll;
-      anchor.parentElement.insertBefore(bk, b.nextSibling);
-    }
     anchor.parentElement.appendChild(f);
   }
 
