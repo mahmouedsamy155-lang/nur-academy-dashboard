@@ -22,6 +22,8 @@
     "#nur-cal-modes button{padding:8px 12px;border:1px solid #e6dcc3;background:#fbf7ec;border-radius:9px;font-size:12.5px;font-weight:700;color:#6b6355;cursor:pointer}",
     "#nur-cal-modes button.on{background:var(--gold,#c9a227);color:var(--gold-foreground,#2a2415);border-color:var(--gold,#c9a227)}",
     "#nur-cal-modes button.act{background:#fff}",
+    "#nur-les-dlg .echo{display:block;margin:-2px 0 6px;font-size:11.5px;color:#8a7f6a}",
+    "#nur-les-dlg .box h3{padding-inline-end:46px;margin-inline-end:0}",
     "#nur-cal-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px;border:1px solid #eee3ca;background:#fff;border-radius:10px;margin-bottom:10px}",
     "#nur-cal-filter label{display:block;font-size:11px;color:#8a8172;margin-bottom:4px}",
     "#nur-cal-filter select{width:100%;padding:8px;border:1px solid #e6dcc3;border-radius:8px;font-size:12.5px;background:#fff}",
@@ -551,9 +553,25 @@
       field("الأكاديمية"); box.appendChild(academySel);
       field("المعلم"); box.appendChild(teacherSel);
       field("الطالب"); box.appendChild(studentSel);
-      field("التاريخ"); box.appendChild(dIn);
-      field("الوقت"); box.appendChild(tIn);
-      field("المدة"); box.appendChild(durIn);
+      var dEcho = el("small", "echo"); var tEcho = el("small", "echo"); var durEcho = el("small", "echo");
+      field("التاريخ"); box.appendChild(dIn); box.appendChild(dEcho);
+      field("الوقت"); box.appendChild(tIn); box.appendChild(tEcho);
+      field("المدة"); box.appendChild(durIn); box.appendChild(durEcho);
+      /* صدى بالأرقام العربي جنب الحقول الأصلية (منتقي التاريخ/الوقت بيرسم أرقام لاتيني دايمًا) */
+      function arDate(v) {
+        var m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return "";
+        var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return DAYS[d.getDay()] + " " + ar(d.getDate()) + " " + MONTHS[d.getMonth()] + " " + ar(d.getFullYear());
+      }
+      function syncEcho() {
+        dEcho.textContent = arDate(dIn.value);
+        tEcho.textContent = tIn.value ? hm(tIn.value) : "";
+        durEcho.textContent = durIn.value ? ar(durIn.value) + " دقيقة" : "";
+      }
+      dIn.onchange = syncEcho; tIn.onchange = function () { syncEndFromDur(); syncEcho(); };
+      durIn.oninput = function () { syncEndFromDur(); syncEcho(); };
+      syncEcho();
       field("طريقة الحساب"); box.appendChild(bill);
       field("التكرار"); box.appendChild(rep);
       var wdLabel = field("أيام الأسبوع"); box.appendChild(wdWrap);
@@ -582,8 +600,6 @@
         eIn.value = fromMin(s + d);
       }
       eIn.onchange = syncEnd;
-      tIn.onchange = function () { syncEndFromDur(); };
-      durIn.onchange = function () { syncEndFromDur(); };
 
       var foot = el("div", "foot");
       var cancel = el("button", null, "إلغاء"); cancel.type = "button"; cancel.onclick = close;
