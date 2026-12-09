@@ -18,7 +18,7 @@
   var FLAG = "meta:legacy-migrated-v1";
   /* المفاتيح اللي البناء ده بيحوّلها. أي مفتاح مش هنا بيفضل في legacy زي ما هو،
      وبيتحوّل في بناء لاحق لما جدوله يبقى موجود. */
-  var SUPPORTED = ["bookSections", "bookLessons", "certTemplates", "certRecords", "docs", "gallery"];
+  var SUPPORTED = ["bookSections", "bookLessons", "certTemplates", "certRecords", "docs", "gallery", "finance"];
   var SNAP = "meta:pre-legacy-migration-snapshot";
   var TABLES = ["legacy", "students", "teachers", "academies", "prices", "links", "subscriptions",
     "salaries", "lessons", "tasks", "followUps", "messages"];
@@ -112,7 +112,11 @@
     (all.legacy || []).forEach(function (row) {
       var k = row.key || (row.value && row.value.key) || row.id;
       var d = row.value;
-      if (d && typeof d === "object" && d.key === k && "data" in d) d = d.data;   /* شكل موديول المعاينة */
+      /* شكلين للصف: التطبيق بيكتب {id,key,value}، وموديول المعاينة بيكتب {key,data} */
+      if (d && typeof d === "object" && d.key === k) {
+        if ("data" in d) d = d.data;
+        else if ("value" in d) d = d.value;
+      }
       if (!k || SUPPORTED.indexOf(k) < 0) return;
       legacyKeys.push(k);
       legacyRows.push({ key: "legacy:" + k, data: d });
@@ -194,15 +198,21 @@
     });
   }
 
+  function log(x) { (window.__nurMigLog = window.__nurMigLog || []).push(x); }
+
   function run() {
     if (!window.__nurKeepAll) return;
     hasFlag().then(function (done) {
+      log("hasFlag done=" + done);
       if (done) return;
       readAll().then(function (all) {
+        log("legacy rows=" + ((all.legacy || []).length));
         if (!(all.legacy || []).length) return;   /* مفيش حاجة مركونة: منعملش علامة، وبنشوف تاني في الفتحة الجاية */
         var built = buildInput(all);
         var before = countWatched(all);
+        log("keys=" + built.legacyKeys.join(",") + " before=" + before);
         snapshot().then(function (snapped) {
+          log("snapshot=" + snapped);
           var ok = false;
           try { window.__nurKeepAll(null, built.m); ok = true; } catch (e) { ok = false; }
           if (!ok) return;                       /* مفيش علامة → محاولة تانية بعدين */
@@ -211,11 +221,16 @@
             tries++;
             readAll().then(function (now) {
               var after = countWatched(now);
+              log("check try=" + tries + " before=" + before + " after=" + after);
               if (after > before || tries >= 6) {
                 countNow().then(function (counts) {
                   var total = 0;
                   Object.keys(counts).forEach(function (k) { total += counts[k]; });
                   markRows(built.legacyKeys.map(function (k) { return "legacy:" + k; })).then(function () {
+                    try { if (window.__nurReload) window.__nurReload(); } catch (e) { }
+                    setTimeout(function () {
+                      try { window.dispatchEvent(new CustomEvent("nur-data-changed")); } catch (e) { }
+                    }, 200);
                     setFlag({ keys: built.legacyKeys, before: before, after: after, tries: tries, counts: counts, total: total, snapshot: snapped, at: new Date().toISOString() });
                   });
                 });
@@ -225,8 +240,8 @@
             }).catch(function () { if (tries < 6) setTimeout(check, 900); });
           })();
         });
-      }).catch(function () { });
-    }).catch(function () { });
+      }).catch(function (e) { log("readAll failed: " + (e && e.message)); });
+    }).catch(function (e) { log("hasFlag failed: " + (e && e.message)); });
   }
 
   /* بنستنى التطبيق يفتح و__nurKeepAll يتعرّف */

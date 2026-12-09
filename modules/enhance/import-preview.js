@@ -70,9 +70,8 @@
     Object.keys(m).forEach(function (k) {
       if (k === "finance") {
         if (!fin) return;
-        if (Array.isArray(fin.payments) && fin.payments.length) { counts.payments = fin.payments.length; total += fin.payments.length; }
-        ["charges", "adjustments", "audit"].forEach(function (f) {
-          if (Array.isArray(fin[f]) && fin[f].length) finParked.push(f + " (" + fin[f].length + ")");
+        ["payments", "charges", "adjustments", "audit"].forEach(function (f) {
+          if (Array.isArray(fin[f]) && fin[f].length) { counts[f] = fin[f].length; total += fin[f].length; }
         });
         return;
       }
@@ -357,6 +356,83 @@
         });
       }
       if (payRows.length) putRows(payRows);
+
+      /* finance.charges → جدول charges (نفس شكل التطبيق: كل حصة = رسم مستحق)
+         finance.adjustments → جدول adjustments (تحديد آخر حصة وصل إليها الطالب)
+         finance.audit → جدول audit (سجل التدقيق المالي) */
+      var chRows = [], adjRows = [], audRows = [];
+      function str(v) { return v === undefined || v === null ? "" : String(v); }
+      if (fin && Array.isArray(fin.charges)) {
+        fin.charges.forEach(function (ch, i) {
+          if (!ch || typeof ch !== "object") return;
+          var id = str(ch.id) || ("chg" + i);
+          chRows.push({
+            key: "charges:" + id,
+            table: "charges",
+            value: {
+              id: id,
+              lesson_id: str(ch.lessonId || ch.lesson_id),
+              occurrence_key: str(ch.occurrenceKey || ch.occurrence_key),
+              date: str(ch.date),
+              student_id: str(ch.studentId || ch.student_id),
+              teacher_id: str(ch.teacherId || ch.teacher_id),
+              academy_id: str(ch.academyId || ch.academy_id),
+              subscription_id: str(ch.subscriptionId || ch.subscription_id),
+              salary_record_id: str(ch.salaryRecordId || ch.salary_record_id),
+              amount: Number(ch.amount) || 0,
+              active: ch.active !== false,
+              created_at: str(ch.createdAt || ch.created_at),
+              source: "legacy"
+            }
+          });
+        });
+      }
+      if (fin && Array.isArray(fin.adjustments)) {
+        fin.adjustments.forEach(function (ad, i) {
+          if (!ad || typeof ad !== "object") return;
+          var id = str(ad.id) || ("adj" + i);
+          adjRows.push({
+            key: "adjustments:" + id,
+            table: "adjustments",
+            value: {
+              id: id,
+              student_id: str(ad.studentId || ad.student_id),
+              academy_id: str(ad.academyId || ad.academy_id),
+              subscription_id: str(ad.subscriptionId || ad.subscription_id),
+              executed: Number(ad.executed) || 0,
+              actor: str(ad.actor),
+              date: str(ad.date),
+              baseline_keys: JSON.stringify(ad.baselineKeys || []),
+              archived_keys: JSON.stringify(ad.archivedKeys || []),
+              created_at: str(ad.createdAt || ad.created_at || ad.date),
+              source: "legacy"
+            }
+          });
+        });
+      }
+      if (fin && Array.isArray(fin.audit)) {
+        fin.audit.forEach(function (au, i) {
+          if (!au || typeof au !== "object") return;
+          var id = str(au.id) || ("aud" + i);
+          audRows.push({
+            key: "audit:" + id,
+            table: "audit",
+            value: {
+              id: id,
+              record_id: str(au.recordId || au.record_id),
+              action: str(au.action),
+              at: str(au.at || au.date),
+              actor: str(au.actor),
+              before: JSON.stringify(au.before === undefined ? null : au.before),
+              after: JSON.stringify(au.after === undefined ? null : au.after),
+              source: "legacy"
+            }
+          });
+        });
+      }
+      if (chRows.length) putRows(chRows);
+      if (adjRows.length) putRows(adjRows);
+      if (audRows.length) putRows(audRows);
 
       /* الشهادات: مصدر واحد للحقيقة هو جدول certificates (شاشة «الشهادات
          الصادرة» هي اللي بتقراه). القوالب القديمة بتتحول لنفس الجدول كسجل
