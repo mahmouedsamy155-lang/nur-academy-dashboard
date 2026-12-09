@@ -206,9 +206,14 @@
         var e = l.end_time || l.endTime || l.end || l.to || "";
         if (l && l.id && e) endBy[String(l.id)] = String(e);
       });
+      /* ظرف الملف نفسه (app/version/build/exported_at/tables) مش بيانات —
+         كان بيتحفظ في جدول legacy كأنه مفاتيح مجهولة */
+      var ENVELOPE = ["app", "version", "build", "exported_at", "tables", "meta"];
       var unknown = [];
       Object.keys(m).forEach(function (k) {
         if (KNOWN.indexOf(k) > -1) return;
+        if (ENVELOPE.indexOf(k) > -1) return;
+        if (m[k] && typeof m[k] === "object" && !Array.isArray(m[k]) && (m[k].tables || m[k].exported_at)) return;
         unknown.push(k);
       });
       /* قراءة جديدة كل محاولة — الـsnapshot القديم مش بيشوف صفوف الاستيراد */
