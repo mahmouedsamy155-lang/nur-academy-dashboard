@@ -406,7 +406,14 @@
   }
 
   function render() {
-    if (!root) return;
+    /* الحاوية ممكن تكون اتشالت وهي لسه بتحمّل (restore) — نعيد بناءها بدل ما نرجع من غير رسم */
+    if (!root) {
+      var pn2 = document.querySelector(".route-content");
+      var on2 = activeTab() === "الأكاديميات" && (location.hash || "").indexOf("#/academies") === 0;
+      if (!pn2 || !on2) return;
+      root = ce("div"); root.id = "nur-acads";
+      pn2.appendChild(root);
+    }
     if (document.querySelector('[role="dialog"]')) return;
     writing = true;
     root.innerHTML = "";
@@ -545,6 +552,8 @@
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
     if (root && root.parentNode === pn) {
       if (hadDialog) { hadDialog = false; load().then(render).catch(function () { }); }
+      /* لو الحاوية فاضية (سبق إن اتعملت قبل ما البيانات توصل) نرسمها فورًا */
+      else if (!root.querySelector(".ac-bar")) load().then(render).catch(function () { });
       return;
     }
     restore();
@@ -557,7 +566,8 @@
     root = ce("div"); root.id = "nur-acads";
     pn.appendChild(root);
     writing = true; root.innerHTML = ""; writing = false;
-    load().then(render).catch(function () {});
+    try { render(); } catch (e) { }
+    load().then(render).catch(function () { });
   }
   function start() {
     var t = null;
@@ -566,6 +576,8 @@
       clearTimeout(t); t = setTimeout(sync, 180);
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "class"] });
     setTimeout(sync, 900);
+    /* شبكة أمان: المراقب بيسكت لو مفيش تغييرات، فبنعيد المحاولة كل فترة لحد ما الشاشة تتركب كاملة */
+    setInterval(sync, 800);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
