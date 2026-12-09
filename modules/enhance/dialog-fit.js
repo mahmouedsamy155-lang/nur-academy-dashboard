@@ -46,6 +46,18 @@
       dlg.style.setProperty("margin", "auto", "important");
       dlg.style.setProperty("transform", "none", "important");
     }
+    /* هيدر ثابت جوّه الشيت بيغطي أول حقول — المحتوى ياخد padding-top بقده + ١٦ */
+    var hdr = null;
+    var kids = [].slice.call(dlg.children);
+    for (var i = 0; i < kids.length; i++) {
+      var cs = getComputedStyle(kids[i]);
+      if ((cs.position === "sticky" || cs.position === "fixed") && kids[i].getBoundingClientRect().height < 200) { hdr = kids[i]; break; }
+    }
+    if (hdr) {
+      var hh = Math.round(hdr.getBoundingClientRect().height) || 0;
+      var firstContent = kids.filter(function (k) { return k !== hdr && k.tagName !== "STYLE" && k.tagName !== "SCRIPT"; })[0];
+      if (firstContent && hh) firstContent.style.setProperty("padding-top", (hh + 16) + "px", "important");
+    }
     /* الحاوية اللي شايلة الديالوج (fixed inset-0 z-50) لازم تعلو على أي شريط sticky في الصفحة،
        وإلا التابات بترسم فوق الشيت (شوفناها في #/finance) */
     var host = dlg.parentElement;
