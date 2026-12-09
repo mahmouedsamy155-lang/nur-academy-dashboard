@@ -57,15 +57,27 @@
       foot.style.setProperty("position", "sticky", "important");
       foot.style.setProperty("bottom", "0", "important");
       foot.style.setProperty("background", "#fffdf8", "important");
+      foot.style.setProperty("border-top", "1px solid #eee3ca", "important");
+      foot.style.setProperty("box-shadow", "0 -8px 16px -14px rgba(0,0,0,.5)", "important");
       foot.style.setProperty("padding", "8px 0 calc(8px + env(safe-area-inset-bottom,0px))", "important");
       foot.style.setProperty("width", "100%", "important");
       foot.style.setProperty("z-index", "3", "important");
+      /* المحتوى لازم ياخد padding-bottom بقده الفوتر، وإلا آخر الحقول بتتدفن تحته */
+      var fh = foot.getBoundingClientRect().height || 0;
+      dlg.style.setProperty("padding-bottom", "0px", "important");
       [].slice.call(foot.children).forEach(function (c) {
         c.style.setProperty("width", "100%", "important");
         c.style.setProperty("flex", "0 0 auto", "important");
         c.style.setProperty("height", "44px", "important");
         c.style.setProperty("min-height", "44px", "important");
       });
+      /* المسافة تتحط على المحتوى اللي قبل الفوتر (مش على الإطار) وبعد ما نقيس الفوتر نهائيًا */
+      var fh2 = Math.round(foot.getBoundingClientRect().height) || 0;
+      var content = foot.previousElementSibling;
+      if (content && fh2) {
+        content.style.setProperty("padding-bottom", (fh2 + 16) + "px", "important");
+        dlg.style.setProperty("scroll-padding-bottom", (fh2 + 16) + "px", "important");
+      }
     }
     var save = btns.filter(function (b) {
       return /^(حفظ|حفظ البيانات|حفظ لقطة البيانات|حفظ التعديلات|إضافة|تأكيد)$/.test((b.textContent || "").trim());
