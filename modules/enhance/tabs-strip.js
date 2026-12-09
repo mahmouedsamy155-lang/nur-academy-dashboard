@@ -20,6 +20,8 @@
     var lists = [].slice.call(document.querySelectorAll(".route-content [role=tablist]"));
     lists.forEach(function (tl) {
       tl.setAttribute("data-nur-wrap", "1");
+      /* مفيش سكرول خلاص: نشيل فيد التلاشي اللي كان بيبهت التابات */
+      tl.classList.remove("nur-edge", "nur-at-start", "nur-at-end");
       /* لو فيه سكرول متبقي من قبل، نصفّره مرة واحدة بس — مفيش سحب أصلاً بعد اللف */
       if (tl.scrollWidth > tl.clientWidth + 2 && tl.scrollLeft < 0) tl.scrollLeft = 0;
     });
