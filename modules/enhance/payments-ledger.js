@@ -122,17 +122,24 @@
             copy.__nurLedger = true;
             try { origPut.call(this, copy); } catch (e) { }
           }
-          if (amt && kind.indexOf("صرف") === 0 && v.party_id && AGREE[v.party_id] && AGREE[v.party_id].length) {
-            var ags = AGREE[v.party_id].slice().sort(function (a, b) {
-              return String(b.value.from_date || "").localeCompare(String(a.value.from_date || ""));
-            })[0];
-            var av = Object.assign({}, ags.value, { paid: num(ags.value.paid) + amt });
-            v.target = "salary"; v.recordId = av.id; v.ref = "راتب";
-            v.kind = "صرف راتب";
-            ags.value = av; PAID[ags.key] = num(av.paid);
-            var copy2 = { key: ags.key, table: "agreements", value: av };
-            copy2.__nurLedger = true;
-            try { origPut.call(this, copy2); } catch (e) { }
+          if (amt && kind.indexOf("صرف") === 0) {
+            /* كل صف صرف لازم يتكتب بالشكل الجديد حتى لو مفيش اتفاق أجر:
+               target دايماً، و recordId مفتوح (null) لو مفيش اتفاق — عشان السجل مايفضلش صف يتيم */
+            v.target = "salary"; v.ref = "راتب"; v.kind = "صرف راتب";
+            v.__nurLedger = true;
+            if (v.party_id && AGREE[v.party_id] && AGREE[v.party_id].length) {
+              var ags = AGREE[v.party_id].slice().sort(function (a, b) {
+                return String(b.value.from_date || "").localeCompare(String(a.value.from_date || ""));
+              })[0];
+              var av = Object.assign({}, ags.value, { paid: num(ags.value.paid) + amt });
+              v.recordId = av.id; v.cycleId = av.id;
+              ags.value = av; PAID[ags.key] = num(av.paid);
+              var copy2 = { key: ags.key, table: "agreements", value: av };
+              copy2.__nurLedger = true;
+              try { origPut.call(this, copy2); } catch (e) { }
+            } else {
+              v.recordId = v.recordId || null;
+            }
           }
         }
       }
