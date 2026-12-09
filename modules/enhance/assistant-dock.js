@@ -33,10 +33,9 @@
     var r = dock.getBoundingClientRect();
     if (!r.width) return;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var pe = dock.style.pointerEvents;
-    dock.style.pointerEvents = "none";
-    var under = document.elementFromPoint(cx, cy);
-    dock.style.pointerEvents = pe || "";
+    /* elementsFromPoint بدل ما نقفل pointer-events مؤقتاً (كان بيكتب style مرتين كل دورة) */
+    var under = null, stack = document.elementsFromPoint(cx, cy);
+    for (var si = 0; si < stack.length; si++) { if (stack[si] !== dock && !dock.contains(stack[si])) { under = stack[si]; break; } }
     var blocked = !!(under && under !== dock && !dock.contains(under) && under.closest &&
       under.closest("button,a,[role=button],input,select,textarea,canvas"));
     if (blocked) {

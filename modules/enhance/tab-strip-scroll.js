@@ -92,7 +92,9 @@
       var over = list[i].scrollWidth > list[i].clientWidth + 2;
       var many = list[i].querySelectorAll('[role=tab]').length >= 5;
       /* شريط تابات كتير وهو مش أول حاجة في الشاشة = مدفون تحت بلوك طويل: نطلّعه أول حاجة */
-      if (many && w.parentElement === rc && rc.firstElementChild !== w) {
+      var fc = rc.firstElementChild;
+      var onlyEmpty = fc && fc.matches && fc.matches('[data-nur-empty-state]');
+      if (many && w.parentElement === rc && rc.firstElementChild !== w && !onlyEmpty) { /* كارت «مفيش بيانات» فوق الشريط مش سبب نطلّعه تاني (كانوا بيتصارعوا على أول عنصر) */
         try { rc.insertBefore(w, rc.firstElementChild); } catch (e) { }
         w.classList.add("nur-tabs-sticky");
         continue;

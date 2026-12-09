@@ -135,7 +135,7 @@
       return;
     }
     nullTicks = 0;
-    if (existing && existing.getAttribute("data-sig") === p.sig && p.host.contains(existing) && existing.nextElementSibling === p.before) return;
+    if (existing && existing.getAttribute("data-sig") === p.sig && p.host.contains(existing)) return; /* نفس الحالة والكارت موجود: مش بنعيد بناءه (كان بيتشال ويتعمل كل ٧٠٠ms بسبب فحص موضعه) */
     if (existing) existing.parentNode.removeChild(existing);
     unhideAll();
     var c = card(p.title, p.text, p.actions);

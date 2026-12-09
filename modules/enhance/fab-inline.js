@@ -50,7 +50,7 @@
       while (node && hops++ < 5) { if (getComputedStyle(node).position === "fixed") break; node = node.parentElement; }
       if (!node || node === document.body || !node.parentNode) continue;
       var b = bar();
-      if (!b || node.parentNode === b) continue;
+      if (!b || node.parentNode === b || b.contains(node)) continue; /* b.contains: الدورة اللي بعدها كانت بتعيد لزق نفس العنصر كل ٣٥٠ms */
       node.style.setProperty("position", "static", "important");
       node.style.setProperty("inset", "auto", "important");
       node.style.setProperty("bottom", "auto", "important");
