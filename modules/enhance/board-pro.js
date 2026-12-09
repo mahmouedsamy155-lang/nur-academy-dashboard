@@ -638,6 +638,43 @@
     tools.appendChild(ib("sliders", "الإضافات", openBarConfig));
     root.appendChild(tools);
 
+    /* tooltip حقيقي بالعربي على أدوات الشريط — الـtitle لوحده مش بيبان على اللمس */
+    var tip = ce("div", "bp-tip");
+    tip.style.cssText = "position:fixed;z-index:400;pointer-events:none;background:#2b2415;color:#fffdf7;font:800 11.5px Cairo,system-ui,sans-serif;padding:4px 8px;border-radius:7px;box-shadow:0 6px 16px -8px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;white-space:nowrap";
+    root.appendChild(tip);
+    function tipHide() { tip.style.opacity = "0"; }
+    function tipShow(t) {
+      var label = t.getAttribute("aria-label") || t.title || "";
+      if (!label) return;
+      tip.textContent = label;
+      var r = t.getBoundingClientRect();
+      tip.style.opacity = "1";
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var x = r.right + 8, y = r.top + (r.height - th) / 2;
+      if (x + tw > window.innerWidth - 6) x = r.left - tw - 8;
+      if (x < 6) x = 6;
+      if (y < 6) y = 6;
+      if (y + th > window.innerHeight - 6) y = window.innerHeight - th - 6;
+      tip.style.left = Math.round(x) + "px";
+      tip.style.top = Math.round(y) + "px";
+    }
+    /* تفويض على الجذر: يغطي أزرار الشريط والفوتر وأي أداة بتتضاف بعدين */
+    var TIPSEL = ".bp-tools button, .bp-tools summary, .bp-foot button, .bp-head button";
+    root.addEventListener("mouseover", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest(TIPSEL) : null;
+      if (t && root.contains(t)) tipShow(t); else tipHide();
+    });
+    root.addEventListener("mouseout", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest(TIPSEL) : null;
+      if (t) tipHide();
+    });
+    root.addEventListener("focusin", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest(TIPSEL) : null;
+      if (t) tipShow(t);
+    });
+    root.addEventListener("focusout", tipHide);
+    root.addEventListener("pointerdown", tipHide);
+
     /* شريط ألوان مثبّت فوق شريط الأدوات على اللمس: ٧ ألوان ظاهرة + «المزيد» */
     var cbar = ce("div", "bp-cbar");
     var moreBtn = null;
