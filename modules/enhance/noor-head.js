@@ -23,6 +23,11 @@
     ".nur-hd-order{width:100%!important;flex:none!important;margin:0!important}",
     "[data-slot=avatar]{line-height:1!important;font-size:13px!important;padding-bottom:1px;font-weight:700}",
     ".nur-filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}",
+    /* تاب الحصص: القديم ٣ سيليكتس في صف واحد بدون عناوين — بنرصّهم صف واحد بيتسحب أفقي */
+    ".nur-filters.nur-f-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;overflow:visible!important}",
+    ".nur-filters.nur-f-row>div{flex:1 1 150px!important;min-width:150px!important;max-width:calc(50% - 4px)!important}",
+    ".nur-filters.nur-f-row label{display:none!important}",
+    ".nur-filters.nur-f-row [role=combobox]{height:44px!important;min-height:44px!important;font-size:13px!important;padding:0 12px!important;width:auto!important;white-space:nowrap!important}",
     ".nur-filters>div{min-width:0}",
     ".nur-filters label{font-size:11px!important;line-height:1.1!important;margin-bottom:2px!important;color:#6b6252!important}",
     ".nur-filters [role=combobox]{height:34px!important;min-height:34px!important;font-size:12px!important;padding:0 8px!important;width:100%!important}",
@@ -164,12 +169,27 @@
     }
   }
 
+  /* كارت الحصص (فيه زر «تقارير الحصص»): صف فلاتر واحد زي القديم.
+     منفصلة عن fixFilters لأن الكلاس بيتحط قبل ما الزر يرسم، فالجارد بتاعها كان بيمنع. */
+  function fixLessonFilterRow() {
+    var grids = document.querySelectorAll(".nur-filters:not(.nur-f-row)");
+    for (var i = 0; i < grids.length; i++) {
+      var g = grids[i];
+      var card = g.parentElement ? g.parentElement.parentElement : null;
+      if (!card) continue;
+      var bs = card.querySelectorAll("button");
+      for (var bi = 0; bi < bs.length; bi++) {
+        if (txt(bs[bi]) === "تقارير الحصص") { g.classList.add("nur-f-row"); break; }
+      }
+    }
+  }
+
   function fixDialogFoot() {
     var fs = document.querySelectorAll("[role=dialog] div.flex.justify-end");
     for (var i = 0; i < fs.length; i++) fs[i].classList.add("nur-dlgfoot");
   }
 
-  function run() { injectCss(); fixHeaders(); fixAvatars(); fixFilters(); fixDialogFoot(); }
+  function run() { injectCss(); fixHeaders(); fixAvatars(); fixFilters(); fixLessonFilterRow(); fixDialogFoot(); }
 
   var t = null;
   function schedule() { clearTimeout(t); t = setTimeout(run, 80); }
