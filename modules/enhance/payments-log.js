@@ -52,8 +52,12 @@
     if (!document.getElementById("nur-pay-css")) {
       var st = document.createElement("style");
       st.id = "nur-pay-css";
-      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
-        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;font-size:10.5px!important;line-height:1.35}';
+      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;font-size:11px!important}' +
+        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:5px 3px!important;white-space:nowrap!important;font-size:11px!important;line-height:1.35}' +
+        '[role="dialog"] table.nur-pay-tbl td:first-child{white-space:normal!important}' +
+        '@media (max-width:430px){[role="dialog"] table.nur-pay-tbl th:nth-child(6),[role="dialog"] table.nur-pay-tbl td:nth-child(6),' +
+        '[role="dialog"] table.nur-pay-tbl th:nth-child(7),[role="dialog"] table.nur-pay-tbl td:nth-child(7){display:none!important}}' +
+        '.nur-pay-sub{display:block;margin-top:2px;font-size:10px;color:#8a7b55;white-space:normal}';
       document.head.appendChild(st);
     }
     if (dlg.firstElementChild) dlg.firstElementChild.style.maxWidth = "100%";
@@ -105,6 +109,22 @@
         }
       } else if (empty) { empty.remove(); }
       wrap.setAttribute("data-active", val);
+    }
+
+    if (window.innerWidth <= 430) {
+      rows(tbl).forEach(function (tr) {
+        if (!tr.cells || tr.cells.length < 7 || tr.querySelector(".nur-pay-sub")) return;
+        var actor = (tr.cells[5].textContent || "").trim();
+        var notes = (tr.cells[6].textContent || "").trim();
+        var bits = [];
+        if (actor && actor !== "—") bits.push("سجّلها: " + actor);
+        if (notes && notes !== "—") bits.push("ملاحظات: " + notes);
+        if (!bits.length) return;
+        var sp = document.createElement("span");
+        sp.className = "nur-pay-sub";
+        sp.textContent = bits.join(" · ");
+        tr.cells[0].appendChild(sp);
+      });
     }
 
     tbl.parentElement.insertBefore(wrap, tbl);
