@@ -229,7 +229,7 @@
     if (document.getElementById("nur-toast-css")) return;
     var st = document.createElement("style");
     st.id = "nur-toast-css";
-    st.textContent = '[class*="start-1/2"]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important}' +
+    st.textContent = '[class*="start-1/2"]{left:50%!important;right:auto!important;translate:none!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important}' +
       '[class*="start-1/2"] *{overflow-wrap:anywhere}';
     document.head.appendChild(st);
   })();
