@@ -48,7 +48,8 @@
       var list = dlg.querySelectorAll(SEL);
       for (var i = 0; i < list.length; i++) {
         var el = list[i];
-        if (!el.isConnected || !el.offsetParent) continue;
+        if (!el.isConnected) continue;
+        if (!el.getClientRects().length) continue;
         var k = keyOf(el, dlg);
         if (el.value) { STORE[k] = el.value; continue; }
         if (STORE[k]) nativeSet(el, STORE[k]);
@@ -108,7 +109,22 @@
     b.__nurRetried = 1;
     setTimeout(function () { b.__nurRetried = 0; b.click(); }, 80);
   }, true);
-  setInterval(sweep, 250);
+  /* الحل الجذري (بند ٣ و٥): نكتب القيمة في موديل التطبيق **قبل** أي إعادة رسم.
+     أخطر لحظة هي الخروج من الحقل: بعدها المستخدم بيغيّر كومبو → إعادة رسم → الحقل يتمسح
+     والـstate فاضي → «اختر التاريخ». فبنبعت الحدث هنا بدل ما نستنى.
+     نفس القيمة = مفيش تغيير عند React = مفيش ضرر. */
+  function syncToModel(el) {
+    if (!el || el.tagName !== "INPUT") return;
+    if (el.type !== "date" && el.type !== "time") return;
+    if (!el.value) return;
+    if (!(el.closest && el.closest('[role="dialog"]'))) return;
+    nativeSet(el, el.value);
+  }
+  document.addEventListener("focusout", function (e) { syncToModel(e.target); }, true);
+  document.addEventListener("blur", function (e) { syncToModel(e.target); }, true);
+  document.addEventListener("change", function (e) { syncToModel(e.target); }, true);
+
+  setInterval(sweep, 100);
   new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
   window.__nurDateKeepStore = function () { return STORE; };
 })();
