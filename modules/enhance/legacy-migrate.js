@@ -1,0 +1,197 @@
+/* legacy-migrate.js — تحويل اللي اتركن في جدول legacy (من استيراد قديم) للجداول الصح،
+   مرة واحدة، على الجهاز، من غير أي تدخّل من المستخدم.
+
+   ليه: استيراد ٦ ديسمبر كان بيحط المفاتيح اللي التطبيق مايعرفهاش في جدول legacy كما هي.
+   بعد ما بقى لكل نوع جدول/شاشة، لازم اللي محفوظ هناك يتحوّل في مكانه.
+
+   الأمان:
+   - مفيش حذف ولا تعديل على صفوف legacy نفسها. بنقراها وبنكتب الجداول الجديدة، وبنعلّم بس.
+   - لو أي خطوة فشلت، مفيش علامة "اتحوّل" → بيحاول تاني في الفتحة الجاية.
+   - التحويل نفسه هو نفس كود الاستيراد (keepAll)، فمفيش نسختين من منطق التحويل.
+   - الكتابة بمفاتيح ثابتة، فإعادة التشغيل مش بتكرر صفوف.
+   ============================================================ */
+(function () {
+  "use strict";
+  if (window.__nurLegacyMigrate) return;
+  window.__nurLegacyMigrate = true;
+
+  var FLAG = "meta:legacy-migrated-v1";
+  var TABLES = ["legacy", "students", "teachers", "academies", "prices", "links", "subscriptions",
+    "salaries", "lessons", "tasks", "followUps", "messages"];
+  var WATCH = ["certificates", "bookSections", "bookLessons", "charges", "adjustments", "audit",
+    "payments", "docs", "dailyExpectations", "taskTypes", "gallery"];
+
+  function db() { return window.__nurDB ? window.__nurDB() : Promise.reject(new Error("no db")); }
+
+  function readAll() {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction("rows", "readonly");
+        var st = tx.objectStore("rows");
+        var out = {};
+        var names = TABLES.concat(WATCH);
+        var left = names.length;
+        names.forEach(function (t) {
+          var r = st.getAll();
+          r.onsuccess = function () {
+            out[t] = (r.result || []).filter(function (x) { return x && x.table === t; }).map(function (x) { return x.value; });
+            if (--left === 0) res(out);
+          };
+          r.onerror = function () { out[t] = []; if (--left === 0) res(out); };
+        });
+        tx.onerror = function () { rej(new Error("tx")); };
+      });
+    });
+  }
+
+  function hasFlag() {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var tx = d.transaction("rows", "readonly");
+        var g = tx.objectStore("rows").get(FLAG);
+        g.onsuccess = function () { res(!!(g.result && g.result.value && g.result.value.done)); };
+        g.onerror = function () { res(false); };
+      });
+    });
+  }
+
+  function setFlag(info) {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var tx = d.transaction("rows", "readwrite");
+        tx.objectStore("rows").put({ key: FLAG, table: "meta", value: { done: true, at: new Date().toISOString(), info: info || {} } });
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    });
+  }
+
+  function markRows(keys) {
+    if (!keys.length) return Promise.resolve();
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var tx = d.transaction("rows", "readwrite");
+        var st = tx.objectStore("rows");
+        keys.forEach(function (k) {
+          var g = st.get(k);
+          g.onsuccess = function () {
+            var row = g.result;
+            if (!row) return;
+            row.migrated_at = new Date().toISOString();
+            st.put(row);
+          };
+        });
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    });
+  }
+
+  function parse(v) {
+    if (v && typeof v === "object") return v;
+    if (typeof v === "string" && v) { try { return JSON.parse(v); } catch (e) { return {}; } }
+    return {};
+  }
+
+  /* بنعيد بناء الشكل القديم من الجداول الحالية + مفاتيح legacy */
+  function buildInput(all) {
+    var legacyKeys = [], legacyRows = [];
+    (all.legacy || []).forEach(function (row) {
+      var k = row.key || (row.value && row.value.key) || row.id;
+      var d = row.value;
+      if (d && typeof d === "object" && d.key === k && "data" in d) d = d.data;   /* شكل موديول المعاينة */
+      if (!k) return;
+      legacyKeys.push(k);
+      legacyRows.push({ key: "legacy:" + k, data: d });
+    });
+
+    var m = {};
+    legacyRows.forEach(function (r) { m[r.key.slice(7)] = r.data; });
+
+    m.students = (all.students || []).map(function (s) {
+      return Object.assign({}, s, { id: s.id, name: s.name, academyId: s.academy_id || s.academyId || "", teacherId: s.teacher_id || s.teacherId || "" });
+    });
+    m.teachers = (all.teachers || []).map(function (t) {
+      return Object.assign({}, t, { academyId: t.academy_id || t.academyId || "" });
+    });
+    m.academies = all.academies || [];
+    m.prices = all.prices || [];
+    m.links = all.links || [];
+    m.subscriptions = (all.subscriptions || []).map(function (s) {
+      return Object.assign({}, s, {
+        studentId: s.student_id || s.studentId || "",
+        teacherId: s.teacher_id || s.teacherId || "",
+        academyId: s.academy_id || s.academyId || "",
+        startDate: s.start_date || s.startDate || "",
+        endDate: s.end_date || s.endDate || ""
+      });
+    });
+    m.salaryRecords = (all.salaries || []).map(function (r) {
+      return Object.assign({}, r, {
+        teacherId: r.teacher_id || r.teacherId || "",
+        studentId: r.student_id || r.studentId || "",
+        academyId: r.academy_id || r.academyId || "",
+        perLessonRate: r.per_lesson_rate != null ? r.per_lesson_rate : (r.perLessonRate || 0),
+        startDate: r.start_date || r.startDate || "",
+        endDate: r.end_date || r.endDate || ""
+      });
+    });
+    m.lessons = (all.lessons || []).map(function (l) {
+      return Object.assign({}, l, {
+        seriesId: l.series_id || l.seriesId || l.id,
+        studentId: l.student_id || l.studentId || "",
+        teacherId: l.teacher_id || l.teacherId || "",
+        academyId: l.academy_id || l.academyId || "",
+        attendanceMap: parse(l.attendance_map || l.attendanceMap),
+        occurrenceRecords: parse(l.occurrence_records || l.occurrenceRecords)
+      });
+    });
+    return { m: m, legacyKeys: legacyKeys };
+  }
+
+  function countWatched(all) {
+    var n = 0;
+    WATCH.forEach(function (t) { n += (all[t] || []).length; });
+    return n;
+  }
+
+  function run() {
+    if (!window.__nurKeepAll) return;
+    hasFlag().then(function (done) {
+      if (done) return;
+      readAll().then(function (all) {
+        if (!(all.legacy || []).length) return;   /* مفيش حاجة مركونة: منعملش علامة، وبنشوف تاني في الفتحة الجاية */
+        var built = buildInput(all);
+        var before = countWatched(all);
+        var ok = false;
+        try { window.__nurKeepAll(null, built.m); ok = true; } catch (e) { ok = false; }
+        if (!ok) return;                       /* مفيش علامة → محاولة تانية بعدين */
+        /* بنستنى لحد ما التحويل يخلص ويكتب، وبعدين بنعلّم */
+        var tries = 0;
+        (function check() {
+          tries++;
+          readAll().then(function (now) {
+            var after = countWatched(now);
+            if (after > before || tries >= 6) {
+              markRows(built.legacyKeys.map(function (k) { return "legacy:" + k; })).then(function () {
+                setFlag({ keys: built.legacyKeys, before: before, after: after, tries: tries });
+              });
+            } else {
+              setTimeout(check, 900);
+            }
+          }).catch(function () { if (tries < 6) setTimeout(check, 900); });
+        })();
+      }).catch(function () { });
+    }).catch(function () { });
+  }
+
+  /* بنستنى التطبيق يفتح و__nurKeepAll يتعرّف */
+  var n = 0;
+  (function boot() {
+    n++;
+    if (window.__nurKeepAll && window.__nurDB) { setTimeout(run, 1200); return; }
+    if (n < 60) setTimeout(boot, 500);
+  })();
+
+  window.__nurLegacyMigrateRun = run;   /* للاختبار اليدوي */
+})();
