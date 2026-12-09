@@ -60,6 +60,8 @@
 
   function isHeader(div) {
     if (!div || div.closest(".home-page")) return false;
+    /* مش هيدر صفحة: أي حاجة جوّه لعبة أو لوحة/حوار (كانت بتلخبط لوحة نهاية الجولة) */
+    if (div.closest(".ng-wrap,.ng-lock,.ng-panel,.ng-card,.ng-result,[role=dialog],.nsf-ov")) return false;
     var kids = div.children, hasTitle = false, hasBtns = false;
     if (!kids.length || kids.length > 3) return false;
     for (var i = 0; i < kids.length; i++) {

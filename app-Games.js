@@ -1650,7 +1650,8 @@ const CSS = `
 .ng-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:rgba(255,253,247,.86);backdrop-filter:blur(2px);gap:10px;padding:18px;text-align:center}
 .ng-lock>*{max-width:100%;box-sizing:border-box}
-.ng-lock .ng-actions{width:100%;max-width:100%;margin:12px 0 0;justify-content:center}
+.ng-lock .ng-actions{width:100%!important;max-width:100%!important;margin:12px 0 0!important;justify-content:center!important;flex-wrap:wrap!important;overflow:visible!important;height:auto!important;align-items:center!important}
+.ng-lock .ng-actions>button{flex:1 1 130px!important;min-width:0!important;width:auto!important;height:auto!important;max-height:none!important;white-space:nowrap!important}
 .ng-lock .ng-actions .ng-btn{flex:1 1 130px;min-width:0}
 .ng-lock .ng-panel{width:100%;max-width:100%}
 .ng-lock h4{font-family:Amiri,serif;font-size:22px;margin:0}
