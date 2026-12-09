@@ -135,19 +135,23 @@
 
   function build(spec) {
     var wrap = ce("div"); wrap.id = "nur-acad-wrap";
-    var h = ce("h2", null, spec.title); h.id = "nur-acad-h";
+    /* عنوان واحد بس للتاب: كان بيتعمل هنا وفي ensureHead فيطلع عنوانين متطابقين */
+    var h = null;
+    if (!document.getElementById("nur-acad-h")) { h = ce("h2", null, spec.title); h.id = "nur-acad-h"; }
     var t = ce("table"); t.id = "nur-acad-tbl"; t.setAttribute("data-nur-acad", "1");
     var thead = ce("thead"), tr = ce("tr");
     spec.cols.forEach(function (c) { tr.appendChild(ce("th", null, c)); });
     thead.appendChild(tr); t.appendChild(thead);
     var tb = ce("tbody"), er = ce("tr"), td = ce("td", "nat-empty", spec.empty);
     td.colSpan = spec.cols.length; er.appendChild(td); tb.appendChild(er); t.appendChild(tb);
-    wrap.appendChild(h); wrap.appendChild(t);
+    if (h) wrap.appendChild(h);
+    wrap.appendChild(t);
     return wrap;
   }
 
   /* عنوان التاب (h2) جوّه اللوحة النشطة — القديم بيرسمه حتى وهو فاضي */
   function ensureHead(card, spec) {
+    if (document.getElementById("nur-acad-h")) return; /* فيه عنوان للتاب خلاص */
     if (stem(card.innerText || "").indexOf(stem(spec.title)) > -1) return;
     function stem(x) { return (x || "").replace(/[\(（][^\)）]*[\)）]/g, "").replace(/[\s\u00a0]+/g, " ").trim(); }
     var hs = card.querySelectorAll("h2,h3");
