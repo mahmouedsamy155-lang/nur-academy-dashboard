@@ -602,6 +602,17 @@
     var on = activeTab() === "الطلاب" && (h.indexOf("#/noor") === 0 || h.indexOf("#/academies") === 0);
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
+    /* قرار: جدول التطبيق هو الجدول — لو بيرسم صفوف حقيقية منبنيش جدول موازي،
+       وبنشيل جدولنا من الـDOM (كان بيبقى جدول مخفي بيتعملّه رندر على الفاضي). */
+    var nat = pn.querySelector("table.w-full");
+    if (nat && nat.querySelectorAll("tbody tr").length > 0) {
+      if (root && root.parentNode) root.parentNode.removeChild(root);
+      root = null;
+      nat.style.removeProperty("display");
+      var box = nat.closest(".overflow-x-auto") || nat.parentElement;
+      if (box && box.style) box.style.removeProperty("display");
+      return;
+    }
     if (root && root.parentNode === pn) return;
     restore();
     if (!origAdd) {

@@ -34,8 +34,10 @@
         var keep = vis.filter(function (e) { return (e.getAttribute("class") || "").trim(); })[0] || vis[0];
         vis.forEach(function (e) {
           if (e === keep) return;
-          e.setAttribute("data-nur-dup", "1");
-          e.style.setProperty("display", "none", "important");
+          if (!(e.getAttribute("data-nur-dup") === "1" && e.style.getPropertyValue("display") === "none")) {
+            e.setAttribute("data-nur-dup", "1");
+            e.style.setProperty("display", "none", "important");
+          }
         });
       } else if (vis.length === 0) {
         var m = g.filter(function (e) { return e.getAttribute("data-nur-dup") === "1" && e.isConnected; })[0];
