@@ -81,10 +81,11 @@
       st.id = "nur-pay-css";
       st.textContent = '[role="dialog"].nur-pay-log table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
         '[role="dialog"].nur-pay-log table th,[role="dialog"].nur-pay-log table td{padding:4px 1px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
-        '[role="dialog"].nur-pay-log table th:nth-child(1){width:30%!important}' +
-        '[role="dialog"].nur-pay-log table th:nth-child(3){width:22%!important}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(1){width:40%!important}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(3){width:32%!important}' +
         '[role="dialog"].nur-pay-log table th:nth-child(5){width:18%!important}' +
         '@media (max-width:430px){[role="dialog"].nur-pay-log table th:nth-child(4),[role="dialog"].nur-pay-log table td:nth-child(4),' +
+        '[role="dialog"].nur-pay-log table th:nth-child(5),[role="dialog"].nur-pay-log table td:nth-child(5),' +
         '[role="dialog"].nur-pay-log table th:nth-child(6),[role="dialog"].nur-pay-log table td:nth-child(6),' +
         '[role="dialog"].nur-pay-log table th:nth-child(7),[role="dialog"].nur-pay-log table td:nth-child(7){display:none!important}}' +
         '.nur-pay-sub{display:block;margin-top:2px;font-size:10px;color:#8a7b55;white-space:normal}';
@@ -151,15 +152,17 @@
           var actor = (tr.cells[5].textContent || "").trim();
           var notes = (tr.cells[6].textContent || "").trim();
           var method = (tr.cells[3].textContent || "").trim();
+          var party = (tr.cells[4].textContent || "").trim();
           var bits = [];
-          if (method && method !== "—") bits.push("الطريقة: " + method);
+          if (party && party !== "—") bits.push(party);
+          if (method && method !== "—") bits.push(method);
           if (actor && actor !== "—") bits.push("سجّلها: " + actor);
           if (notes && notes !== "—") bits.push("ملاحظات: " + notes);
           if (!bits.length) return;
           var sub = document.createElement("tr");
           sub.className = "nur-pay-subrow";
           var td = document.createElement("td");
-          td.colSpan = 4;
+          td.colSpan = 3;
           td.textContent = bits.join(" · ");
           td.style.cssText = "padding:0 1px 6px;font-size:10px;color:#8a7b55;border:0;white-space:normal";
           sub.appendChild(td);
