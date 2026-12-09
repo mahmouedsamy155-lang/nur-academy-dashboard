@@ -323,6 +323,9 @@
         return;
       }
     }
+    /* التطبيق بيرسم جدول التاب بنفسه (class w-full) — يبقى هو المرجع، ومنبنبيش
+       جدول موازي. الفحص بالوجود مش بالصفوف، لأن الصفوف بتتبدّل لحظيًا وقت الرسم. */
+    if (document.querySelector(".route-content table.w-full")) return;
     ensureHead(card, spec);
     retitle(spec);
     dedupeHead(card, spec);
@@ -333,6 +336,22 @@
     var box = build(spec);
     box.setAttribute("data-tab", tab);
     card.appendChild(box);
+    /* التطبيق بيرسم جدوله بعد ما إحنا بنينا بتاعنا (الداتا بتوصل متأخرة):
+       بنعيد الفحص كام مرة، وأول ما يظهر جدول حقيقي بنشيل بتاعنا.
+       من غير ده كانت بتظهر ٣ جداول ورا بعض (١٤ عمود ← ١٣ ← ٤ مضغوط) = ثواني رسم. */
+    (function recheck() {
+      var ts = document.querySelectorAll(".route-content table:not(#nur-acad-tbl)"), hit = false;
+      for (var i = 0; i < ts.length && !hit; i++) {
+        var rr = ts[i].querySelectorAll("tbody tr");
+        for (var j = 0; j < rr.length; j++) { if ((rr[j].textContent || "").trim().length > 3) { hit = true; break; } }
+      }
+      if (hit) {
+        var w = document.querySelectorAll("#nur-acad-wrap");
+        for (var q = 0; q < w.length; q++) if (w[q].parentNode) w[q].parentNode.removeChild(w[q]);
+        return;
+      }
+      if ((recheck.n = (recheck.n || 0) + 1) < 8) setTimeout(recheck, 400);
+    })();
     if (!shown(box)) {
       var rc0 = document.querySelector(".route-content");
       if (rc0 && card !== rc0) { rc0.appendChild(box); }

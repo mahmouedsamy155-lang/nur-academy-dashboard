@@ -119,6 +119,7 @@
     return null;
   }
 
+  var showTicks = 0;
   function run() {
     var root = rc();
     if (!root) return;
@@ -126,6 +127,9 @@
     try { p = plan(); } catch (e) { p = null; }
 
     var existing = root.querySelector("[data-nur-empty-state='1']");
+    /* مش بنطلع كارت «مفيش بيانات» جديد غير بعد ما الحالة تفضل فاضية كذا لفة:
+       وقت التحميل الصفوف بتظهر متأخرة فالكارت كان بيطلع فوق داتا موجودة. */
+    if (p && !existing) { showTicks++; if (showTicks < 6) return; } else { showTicks = 0; }
     if (!p) {
       /* الراوتر بيعيد رسم الشاشة لثواني — منشيلش الكارت غير لو الحالة فضلت فاضية كذا لفة */
       nullTicks++;

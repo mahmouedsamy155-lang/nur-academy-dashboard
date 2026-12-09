@@ -169,3 +169,23 @@ header.no-print .topbar-content>.ms-auto{flex:0 0 auto!important}
   .lt-mcard:last-of-type{margin-bottom:150px!important}
   .lt-cards:last-child{padding-bottom:40px!important}
 }
+
+/* جدول الطلاب على الموبايل: القديم بيسكرول أفقي (١٠١٥px جوه ٣٥٦px) — نفس السلوك،
+   بس بعمود الاسم ثابت على الحافة والأرقام تتقري كاملة من غير قص. */
+@media (max-width:767px){
+  .route-content .st-scroll,.route-content .tt-scroll,.route-content .lt-scroll,.route-content .ac-scroll{
+    overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+  .route-content .st-scroll td,.route-content .st-scroll th{white-space:nowrap}
+  .route-content .st-scroll td[dir="ltr"],.route-content .st-scroll td.nst-phone{direction:ltr;unicode-bidi:embed;text-align:right}
+  /* جدول التطبيق نفسه (اللي جوه overflow-x-auto): الأرقام ماتتقصّش */
+  .route-content .overflow-x-auto table{width:max-content!important;min-width:100%!important;table-layout:auto!important}
+  .route-content .overflow-x-auto table th,.route-content .overflow-x-auto table td{white-space:nowrap!important;overflow:visible!important;max-width:none!important;text-overflow:clip!important}
+  /* أرقام الهواتف: لاتينية من الشمال، وبعرض يكفي ١١ رقم من غير ما العمود اللي بعده يغطيها */
+  .route-content .overflow-x-auto table th:nth-child(2),.route-content .overflow-x-auto table td:nth-child(2),
+  .route-content .overflow-x-auto table th:nth-child(4),.route-content .overflow-x-auto table td:nth-child(4),
+  .route-content .overflow-x-auto table th:nth-child(6),.route-content .overflow-x-auto table td:nth-child(6){
+    direction:ltr;unicode-bidi:embed;text-align:right;min-width:118px!important;font-size:10.5px!important;letter-spacing:-0.4px;
+    position:relative;z-index:1;background:#fffdf7}
+  /* عمود الاسم ماياخدش أكتر من نص الشاشة عشان رقم الهاتف يبان كامل */
+  .route-content .overflow-x-auto table th:nth-child(1),.route-content .overflow-x-auto table td:nth-child(1){max-width:150px!important}
+}

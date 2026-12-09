@@ -175,6 +175,10 @@
 
   function sync() {
     style();
+    /* التطبيق بيرسم جدول الطلاب بنفسه (١٤ عمود، سكرول أفقي زي القديم) — ساعتها
+       مفيش داعي لجدول مضغوط تاني؛ كان بيتبدّل معاه ويسبب ثواني رسم. */
+    var nat = document.querySelector(".route-content table.w-full");
+    if (nat && nat.querySelectorAll("tbody tr").length > 3) { document.body.classList.remove("nur-stm-on"); return; }
     if (!document.querySelector(".st-scroll")) { document.body.classList.remove("nur-stm-on"); return; }
     loadData(function () { try { build(); } catch (e) { } });
   }

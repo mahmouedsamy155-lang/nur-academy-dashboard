@@ -322,6 +322,13 @@
   window.__nurAddStudent = openAdd;
 
   function render() {
+    /* التطبيق بيرسم جدول الطلاب بنفسه (table.w-full) — يبقى هو المرجع، ومنبنيش جدول
+       موازي ١٣ عمود. الجدولين كانوا بيتبدّلوا ورا بعض (١٤ عمود ← ١٣ ← ٤) = ثواني رسم. */
+    if (document.querySelector(".route-content table.w-full")) {
+      if (root && root.parentNode) root.parentNode.removeChild(root);
+      root = null;
+      return;
+    }
     if (!root) return;
     writing = true;
     root.innerHTML = "";

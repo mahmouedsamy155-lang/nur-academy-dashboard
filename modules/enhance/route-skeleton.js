@@ -41,7 +41,17 @@
   }
   function hasContent(el) {
     if (!el) return true;
-    return (el.textContent || "").trim().length > 30; /* textContent مش innerText: الأخير بيعمل reflow */
+    /* شريط التابات جوه .route-content وبيعدّي حد الـ٣٠ حرف، فكان بيمنع الهيكل يظهر.
+       بنشيل نسخته من الحساب. */
+    var t = "";
+    try {
+      var c = el.cloneNode(true), tls = c.querySelectorAll("[role=tablist]");
+      for (var i = 0; i < tls.length; i++) if (tls[i].parentNode) tls[i].parentNode.removeChild(tls[i]);
+      t = (c.textContent || "").trim();
+    } catch (e) { t = (el.textContent || "").trim(); }
+    /* «يتم التحميل...» مش محتوى: كان بيخلي الهيكل يختفي والشاشة تفضل فاضية لحد ما الجدول يجه */
+    if (/^(يتم التحميل|جاري التحميل|جارٍ التحميل)/.test(t) && t.length < 40) return false;
+    return t.length > 30; /* textContent مش innerText: الأخير بيعمل reflow */
   }
   function ensure() {
     var el = contentEl();
