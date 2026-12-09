@@ -72,7 +72,8 @@
         '[role="dialog"] table.nur-pay-tbl th:nth-child(1){width:26%!important}' +
         '[role="dialog"] table.nur-pay-tbl th:nth-child(3){width:22%!important}' +
         '[role="dialog"] table.nur-pay-tbl th:nth-child(5){width:22%!important}' +
-        '@media (max-width:430px){[role="dialog"] table.nur-pay-tbl th:nth-child(6),[role="dialog"] table.nur-pay-tbl td:nth-child(6),' +
+        '@media (max-width:430px){[role="dialog"] table.nur-pay-tbl th:nth-child(4),[role="dialog"] table.nur-pay-tbl td:nth-child(4),' +
+        '[role="dialog"] table.nur-pay-tbl th:nth-child(6),[role="dialog"] table.nur-pay-tbl td:nth-child(6),' +
         '[role="dialog"] table.nur-pay-tbl th:nth-child(7),[role="dialog"] table.nur-pay-tbl td:nth-child(7){display:none!important}}' +
         '.nur-pay-sub{display:block;margin-top:2px;font-size:10px;color:#8a7b55;white-space:normal}';
       document.head.appendChild(st);
@@ -133,7 +134,9 @@
         if (!tr.cells || tr.cells.length < 7 || tr.querySelector(".nur-pay-sub")) return;
         var actor = (tr.cells[5].textContent || "").trim();
         var notes = (tr.cells[6].textContent || "").trim();
+        var method = (tr.cells[3].textContent || "").trim();
         var bits = [];
+        if (method && method !== "—") bits.push("الطريقة: " + method);
         if (actor && actor !== "—") bits.push("سجّلها: " + actor);
         if (notes && notes !== "—") bits.push("ملاحظات: " + notes);
         if (!bits.length) return;
