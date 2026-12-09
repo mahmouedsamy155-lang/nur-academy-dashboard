@@ -81,15 +81,10 @@
       }
     }
   }
-  function fixLabels() {
-    var els = document.querySelectorAll("h1,h2,h3,h4,span,div");
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i];
-      if (e.children.length) continue;
-      var t = (e.textContent || "").trim();
-      if (t === "أكاديميات أخرى") e.textContent = "أكاديميات";
-    }
-  }
+  /* اتشال: كان بيغيّر «أكاديميات أخرى» → «أكاديميات».
+     والقديم فيه «أكاديميات أخرى» حرفيًا (academies-_RMPw4KQ.js) — يعني ده تغيير
+     على الأصل من غير دليل. القاعدة: من غير دليل من كود القديم، مفيش تغيير. */
+  function fixLabels() { }
   function run() {
     try { swapLogo(); } catch (e) { }
     try { fixLabels(); } catch (e) { }
