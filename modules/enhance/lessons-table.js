@@ -822,6 +822,19 @@
     root = null;
   }
 
+  /* التطبيق عنده كارت حصص؟ (جدول أو عنوان «تسجيل الحصص») — حتى لو فاضي */
+  function appHasLessonsCard(pn) {
+    if (document.querySelector(".route-content table:not(#nur-lessons table)")) return true;
+    var nodes = pn.querySelectorAll("h1,h2,h3,h4,span,p,div");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest("#nur-lessons")) continue;
+      if (el.children.length > 1) continue;
+      if ((el.textContent || "").indexOf("تسجيل الحصص") === 0) return true;
+    }
+    return false;
+  }
+
   function sync() {
     if (writing) return;
     var h = location.hash || "";
@@ -830,11 +843,11 @@
     S.acadMode = h.indexOf("#/academies") === 0;
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
-    /* التطبيق بيرسم جدول الحصص بنفسه (٦٠ صف ظاهرين في أقل من ثانية). جدولنا بياخد
-       ٦ ثواني على الموبايل عشان يرسم، وكان بيخفي كارت التطبيق في الفترة دي = تاب فاضي.
-       فبنخليه هو المرجع، وموديولنا بيشتغل بس لما مفيش جدول حقيقي. */
-    var nat = document.querySelector(".route-content table:not(#nur-lessons table)");
-    if (nat && nat.querySelectorAll("tbody tr").length > 3) {
+    /* التطبيق بيرسم كارت الحصص بنفسه (عنوان «تسجيل الحصص» + جدوله + فلتره + شرائحه).
+       ده المصدر الوحيد: موديولنا بيقف برّه بالكامل — مفيش هيدر ولا شيبس ولا فلتر ولا جدول
+       موازي، حتى لو كارت التطبيق فاضي (٠ حصة معروضة). قبل كده كنا بنقف بس لما الجدول
+       فيه >٣ صفوف، فمع فلتر فترة فاضي كان جدولنا بيفضل شغال = واجهتين وأرقام متناقضة. */
+    if (appHasLessonsCard(pn)) {
       if (root || hidden.length) restore();
       return;
     }

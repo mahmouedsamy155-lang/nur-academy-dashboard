@@ -152,6 +152,12 @@
   /* عنوان التاب (h2) جوّه اللوحة النشطة — القديم بيرسمه حتى وهو فاضي */
   function ensureHead(card, spec) {
     if (document.getElementById("nur-acad-h")) return; /* فيه عنوان للتاب خلاص */
+    /* التطبيق بيرسم عنوان كارت التاب بنفسه — عنوانه هو الصح، ومنضيفش عنوان تاني
+       برقم مختلف (كان بيطلع «تسجيل الحصص (٠ حصة معروضة)» فوق «الحصص (٣٢٧)»). */
+    var anyH = card.querySelectorAll("h1,h2,h3,h4");
+    for (var hi = 0; hi < anyH.length; hi++) {
+      if (shown(anyH[hi]) && (anyH[hi].textContent || "").trim()) return;
+    }
     if (stem(card.innerText || "").indexOf(stem(spec.title)) > -1) return;
     function stem(x) { return (x || "").replace(/[\(（][^\)）]*[\)）]/g, "").replace(/[\s\u00a0]+/g, " ").trim(); }
     var hs = card.querySelectorAll("h2,h3");
@@ -201,7 +207,9 @@
        وكان بينط عليها ويسمّيها «إدارة الطلاب» */
     if ((location.hash || "").indexOf("#/noor") !== 0) return;
     var base = String(spec.title || "").replace(/\s*\(.*$/, "");
-    if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات", "تسجيل الحصص"].indexOf(base) === -1) return;
+    /* «تسجيل الحصص» مش في اللستة: التطبيق بيكتب عنوانه «الحصص (٣٢٧)» بعدّاد صحيح،
+       وإحنا كنا بنستبدله بـ«(٠ حصة معروضة)» المحسوب من جدولنا الفاضي = تناقض. */
+    if (["إدارة الطلاب", "إدارة المعلمين", "الاشتراكات"].indexOf(base) === -1) return;
     var want = titleFor(spec);
     /* العنوان مش دايمًا جوه .route-content — بنلف على كل العناوين الظاهرة
        اللي بتبدأ باسم التاب */
