@@ -102,14 +102,15 @@
     "#nur-img-lib .nil-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}",
     "#nur-img-lib .nil-chip{border-radius:999px;border:1px solid #e2d7bd;background:#fff;color:#5c5340;font-family:inherit;font-size:12.5px;padding:7px 12px;cursor:pointer;min-height:36px}",
     "#nur-img-lib .nil-chip.on{background:#f7f1e3;border-color:#c9a227;color:#7a5c14;font-weight:600}",
-    "#nur-img-lib .nil-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}",
+    "#nur-img-lib .nil-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}",
     "#nur-img-lib .nil-card{border:1px solid #e6dcc4;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 6px 18px -14px rgba(0,0,0,.35)}",
     "#nur-img-lib .nil-thumb{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f4efe2;cursor:zoom-in}",
     "#nur-img-lib .nil-meta{padding:7px 9px 9px}",
     "#nur-img-lib .nil-name{font-size:12.5px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     "#nur-img-lib .nil-tag{display:inline-block;margin-top:4px;font-size:11px;color:#7a5c14;background:#f7f1e3;border-radius:999px;padding:2px 8px}",
-    "#nur-img-lib .nil-row{display:flex;align-items:center;gap:6px;margin-top:7px}",
-    "#nur-img-lib .nil-mini{flex:1;border:1px solid #e2d7bd;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;padding:6px 4px;cursor:pointer;color:#5c5340;min-height:34px}",
+    "#nur-img-lib .nil-row{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}",
+    "#nur-img-lib .nil-mini{flex:1 1 auto;min-width:0;border:1px solid #e2d7bd;background:#fff;border-radius:8px;font-family:inherit;font-size:11.5px;padding:6px 4px;cursor:pointer;color:#5c5340;min-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    "#nur-img-lib .nil-mini.share{flex:1 1 100%}",
     "#nur-img-lib .nil-mini.del{color:#a33a2b;border-color:#edcdc6}",
     "#nur-img-lib .nil-empty{border:1px dashed #e0d5bb;border-radius:14px;background:#fdfbf5;padding:26px 14px;text-align:center}",
     "#nur-img-lib .nil-empty p{margin:0 0 10px;font-size:13px;color:#7a7059}",
@@ -130,7 +131,10 @@
     ".nil-add-nm{font-size:12px;color:#7a7059;overflow:hidden;text-overflow:ellipsis;max-width:190px;white-space:nowrap}",
     ".nil-add-prev{display:block;margin-top:8px;max-width:100%;max-height:180px;border-radius:10px;border:1px solid #eee3ca}",
     ".nil-add-err{min-height:16px;margin:2px 0 8px;font-size:12px;color:#b4453b}",
-    ".nil-add-foot{display:flex;gap:8px;justify-content:flex-start}"
+    ".nil-add-foot{display:flex;gap:8px;justify-content:flex-start}",
+    ".nil-add .nil-btn{border:1px solid #e2d7bd;background:#fff;color:#2b2419;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}",
+    ".nil-add .nil-btn.pri{background:#c9a227;border-color:#c9a227;color:#fff}",
+    ".nil-add .nil-btn[disabled]{opacity:.5;cursor:not-allowed}"
   ].join("");
 
   function injectCSS() {
@@ -463,7 +467,7 @@
         var dn = ce("button", "nil-mini sq", "↓"); dn.title = "لأسفل"; dn.setAttribute("aria-label", "تحريك لأسفل");
         dn.onclick = function () { moveItem(it, 1); };
         row.appendChild(openB); row.appendChild(up); row.appendChild(dn);
-        var share = ce("button", "nil-mini", "مشاركة");
+        var share = ce("button", "nil-mini share", "مشاركة");
         share.onclick = function () {
           if (navigator.canShare && it.data) {
             fetch(it.data).then(function (r) { return r.blob(); }).then(function (blob) {
