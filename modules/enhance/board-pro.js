@@ -129,6 +129,9 @@
     "@media (pointer:coarse),(max-width:767px){.bp-cbar{display:flex;position:fixed;left:0;right:0;z-index:91;justify-content:center;gap:2px;padding:4px 2px;background:#fff;border-top:1px solid rgba(0,0,0,.1);box-shadow:0 -6px 14px -12px rgba(0,0,0,.4)}.bp-cbar.wrap{flex-wrap:wrap}.bp-cbar .bp-cb{width:44px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:10px}.bp-cbar .bp-cb i{display:block;width:26px;height:26px;border-radius:999px;border:1px solid rgba(0,0,0,.18)}.bp-cbar .bp-cb.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E}.bp-cbar .bp-cb.more{font-family:inherit;font-size:11px;font-weight:800;color:#8a6d2f;background:rgba(183,138,46,.12);border:1px solid rgba(183,138,46,.35)}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{display:none!important}}",
     ".bp-overlay[data-dock='bottom'] .bp-tools .bp-primary{order:-3!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{order:-2!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-dot{order:-1!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sep{order:0!important}}",
     ".bp-dot i{display:block;border-radius:999px;background:currentColor}",
+    /* النقط كانت شفافة لأن currentColor كان transparent — لون صريح */
+    ".bp-overlay .bp-tools .bp-dot{color:#243024}",
+    ".bp-overlay.dark .bp-tools .bp-dot{color:#e8efe8}",
     ".bp-dot.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E;color:#243024}",
     ".bp-overlay.dark .bp-dot.on{color:#e8efe8}",
     ".bp-toggle{position:relative;width:44px;height:26px;border-radius:999px;background:rgba(0,0,0,.18);border:0;padding:0;flex:none;cursor:pointer;transition:background .18s}",
@@ -164,6 +167,11 @@
     ".bp-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(0,0,0,.14);border-radius:8px;padding:3px 8px;font-size:11.5px;background:#fff}",
     ".bp-chip i{width:8px;height:8px;border-radius:999px;display:block;flex:none}",
     ".bp-menu{position:relative}",
+    /* قائمة «إدراج» لازم تطلع فوق الكانفس: شريط الأدوات كان z-index 20 والكانفس بيرسم فوقه */
+    ".bp-overlay .bp-tools{z-index:120!important;overflow:visible!important}",
+    ".bp-overlay .bp-menu>div{z-index:130!important}",
+    ".bp-overlay .bp-tools .bp-menu>summary.bp-lab{row-gap:2px!important;line-height:1!important}",
+    ".bp-overlay .bp-tools .bp-menu>summary.bp-lab svg{width:18px!important;height:18px!important;flex:0 0 auto}",
     ".bp-menu>summary{list-style:none;cursor:pointer}",
     ".bp-menu>summary::-webkit-details-marker{display:none}",
     ".bp-menu>div{position:absolute;z-index:60;top:calc(100% + 4px);inset-inline-start:0;width:max-content;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 14px 30px -14px rgba(0,0,0,.4);padding:4px}",
@@ -587,8 +595,10 @@
       b.title = "حجم " + w;
       b.setAttribute("aria-label", "حجم " + w);
       var dot = ce("i");
-      var d = Math.min(13, w + 2);
+      var d = Math.min(18, w + 2); /* زي القديم بالحرف: Math.min(18, w+2) */
       dot.style.width = d + "px"; dot.style.height = d + "px";
+      /* لون النقطة صريح — currentColor من الـCSS كان بيطلع شفاف */
+      dot.style.background = "currentColor";
       b.appendChild(dot);
       b.onclick = function () { S.width = w; S.eraser = false; sync(); };
       tools.appendChild(b);
@@ -602,11 +612,20 @@
       b.addEventListener("click", function () { S.color = c; S.eraser = false; sync(); });
       tools.appendChild(b);
     });
+    /* «لون مخصص» زي القديم: دايرة قوس قزح والـinput مخفي جواها */
+    var customWrap = ce("label", "bp-sw bp-rain");
+    customWrap.title = "لون مخصص"; customWrap.setAttribute("aria-label", "لون مخصص");
+    customWrap.style.background = "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)";
+    customWrap.style.position = "relative"; customWrap.style.overflow = "hidden";
+    customWrap.style.display = "block"; customWrap.style.cursor = "pointer";
     var custom = ce("input");
-    custom.type = "color"; custom.value = "#2B2B2B"; custom.className = "bp-sw";
-    custom.title = "لون مخصص"; custom.style.padding = "0"; custom.style.border = "2px dashed rgba(0,0,0,.25)";
+    custom.type = "color"; custom.value = "#2B2B2B";
+    custom.style.position = "absolute"; custom.style.inset = "0";
+    custom.style.width = "100%"; custom.style.height = "100%";
+    custom.style.opacity = "0"; custom.style.padding = "0"; custom.style.border = "0"; custom.style.cursor = "pointer";
     custom.addEventListener("input", function () { S.color = custom.value; S.eraser = false; sync(); });
-    tools.appendChild(custom);
+    customWrap.appendChild(custom);
+    tools.appendChild(customWrap);
 
     tools.appendChild(ce("span", "bp-sep"));
     tools.appendChild(ib("sliders", "الإضافات", openBarConfig));
@@ -625,6 +644,14 @@
         b.onclick = function () { S.color = c; S.eraser = false; sync(); cbarBuild(cbar.classList.contains("wrap")); };
         cbar.appendChild(b);
       });
+      var rb = ce("button", "bp-cb"); rb.type = "button"; rb.title = "لون مخصص";
+      rb.setAttribute("aria-label", "لون مخصص"); rb.style.position = "relative";
+      var ri = ce("i"); ri.style.background = "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"; rb.appendChild(ri);
+      var rin = ce("input"); rin.type = "color"; rin.value = "#2B2B2B";
+      rin.style.position = "absolute"; rin.style.inset = "0"; rin.style.width = "100%"; rin.style.height = "100%";
+      rin.style.opacity = "0"; rin.style.padding = "0"; rin.style.border = "0";
+      rin.addEventListener("input", function () { S.color = rin.value; S.eraser = false; sync(); });
+      rb.appendChild(rin); cbar.appendChild(rb);
       if (!expanded) {
         var m = ce("button", "bp-cb more");
         m.type = "button"; m.textContent = "المزيد"; m.setAttribute("aria-label", "المزيد من الألوان");
