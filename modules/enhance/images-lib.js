@@ -150,6 +150,29 @@
     setTimeout(function () { t.remove(); }, 2200);
   }
 
+  /* توست فيه زرار «تراجع» ٥ ثواني — للحذف بدل ديالوج تأكيد كل مرة */
+  function toastUndo(msg, undo) {
+    var w = ce("div", "nil-toast undo");
+    w.style.cssText = "position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:130;background:#2f2718;color:#fff;" +
+      "font-family:Cairo,system-ui,sans-serif;font-size:13px;padding:9px 10px 9px 14px;border-radius:999px;display:flex;align-items:center;gap:10px;" +
+      "box-shadow:0 12px 30px -12px rgba(0,0,0,.6)";
+    w.appendChild(ce("span", null, msg));
+    var b = ce("button", null, "تراجع");
+    b.type = "button";
+    b.style.cssText = "border:0;background:#c9a227;color:#2a2415;font-family:inherit;font-weight:800;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer";
+    var done = false;
+    b.onclick = function () {
+      if (done) return; done = true;
+      clearTimeout(tm);
+      try { undo(); } catch (e) { }
+      w.remove();
+      toast("تم رجوع الصورة");
+    };
+    w.appendChild(b);
+    document.body.appendChild(w);
+    var tm = setTimeout(function () { if (!done) { done = true; w.remove(); } }, 5000);
+  }
+
   /* ديالوج «إضافة صورة»: عنوان · قسم (افتراضي «أخرى») · الصورة · حفظ/إلغاء */
   function addDialog(defSection) {
     var chosen = null;
@@ -196,6 +219,20 @@
       pickFile(function (f) {
         chosen = f;
         pickName.textContent = f.name || "صورة";
+        err.textContent = "";
+        if (!isImageFile(f)) {
+          /* مش صورة: مفيش معاينة ولا أيقونة مكسورة — الرسالة بس */
+          prev.style.display = "none";
+          prev.removeAttribute("src");
+          err.textContent = "الملف مش صورة — المسموح PNG أو JPG أو WebP";
+          return;
+        }
+        if (f.size > MAX_BYTES) {
+          prev.style.display = "none";
+          prev.removeAttribute("src");
+          err.textContent = "الصورة أكبر من ٢٥ ميجا — اختار صورة أصغر";
+          return;
+        }
         var r = new FileReader();
         r.onload = function () { prev.src = r.result; prev.style.display = "block"; };
         r.readAsDataURL(f);
@@ -250,7 +287,7 @@
         .then(function () { return saveImage(chosen, sec, inTitle.value); })
         .then(function () { close(); return load(); })
         .then(render)
-        .then(function () { toast("تمت إضافة الصورة"); })
+        .then(function () { toast("تم حفظ الصورة"); })
         .catch(function (e) {
           ok.disabled = false;
           err.textContent = (e && e.message) ? e.message : "تعذر حفظ الصورة";
@@ -313,16 +350,29 @@
         var img = new Image();
         img.onerror = function () { rej(new Error("الملف مش صورة سليمة")); };
         img.onload = function () {
-          var max = 1000, w = img.width, h = img.height;
+          var max = 1200, w = img.width, h = img.height;
+          var mt = String(file.type || "").toLowerCase();
+          /* GIF (متحركة) والأصول الصغيرة بتتخزن زي ما هي — من غير أي إعادة ترميز */
+          var keepRaw = /gif/i.test(mt) || (w <= max && h <= max);
+          if (keepRaw) {
+            var idR = uid("img");
+            var nmR = String(title || file.name || "صورة").replace(/\.[a-z0-9]+$/i, "").trim() || "صورة";
+            putRow({ table: "images", key: "images:" + idR, value: { id: idR, name: nmR, section: section || "other", data: fr.result, order: nextOrder(), created_at: new Date().toISOString() } })
+              .then(res, rej);
+            return;
+          }
           if (w > max || h > max) {
             var k = Math.min(max / w, max / h);
             w = Math.round(w * k); h = Math.round(h * k);
           }
           var cv = ce("canvas");
           cv.width = w; cv.height = h;
-          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          var cx = cv.getContext("2d");
+          cx.drawImage(img, 0, 0, w, h);
+          /* نفس نوع الصورة: PNG يفضل PNG (والشفافية تتحفظ)، WebP يفضل WebP */
+          var outType = /png/i.test(mt) ? "image/png" : (/webp/i.test(mt) ? "image/webp" : "image/jpeg");
           var data;
-          try { data = cv.toDataURL("image/jpeg", 0.82); } catch (e) { data = fr.result; }
+          try { data = cv.toDataURL(outType, outType === "image/png" ? undefined : 0.9); } catch (e) { data = fr.result; }
           var id = uid("img");
           var name = String(title || file.name || "صورة").replace(/\.[a-z0-9]+$/i, "").trim() || "صورة";
           putRow({ table: "images", key: "images:" + id, value: { id: id, name: name, section: section || "other", data: data, order: nextOrder(), created_at: new Date().toISOString() } })
@@ -479,7 +529,12 @@
         };
         var del = ce("button", "nil-mini del", "حذف");
         del.onclick = function () {
-          delRow("images:" + it.id).then(load).then(render).then(function () { toast("تم حذف الصورة"); });
+          var backup = it;
+          delRow("images:" + it.id).then(load).then(render).then(function () {
+            toastUndo("تم حذف الصورة", function () {
+              return putRow({ table: "images", key: "images:" + backup.id, value: backup }).then(load).then(render);
+            });
+          });
         };
         row.appendChild(share); row.appendChild(del);
         meta.appendChild(row);
