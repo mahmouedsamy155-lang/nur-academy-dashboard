@@ -47,7 +47,7 @@
       var k = kindOf(tr);
       if (k && kinds.indexOf(k) < 0) kinds.push(k);
     });
-    if (kinds.length < 2) return;   /* نوع واحد = فلتر بلا معنى */
+    /* نوع واحد = فلتر بلا معنى، بس الضغط (الأعمدة + سطر التفاصيل) لازم يتطبّق دايماً */
 
     /* الجدول لازم يفضل جوّه الشاشة على ٣٦٠: السكرول جوه الحاوية مش برّه الشاشة */
     var host = tbl.parentElement;
@@ -116,6 +116,7 @@
     }
     wrap.appendChild(chip("الكل", ""));
     kinds.forEach(function (k) { wrap.appendChild(chip(k, k)); });
+    if (kinds.length < 2) wrap.style.display = "none";   /* نوع واحد: الفلتر يتخفي، الجدول يتضغط */
 
     function apply(val) {
       activeKind = val;
