@@ -1,43 +1,35 @@
-/* tabs-strip.js — شريط تابات نور الدين ما بيتقصش: أول تاب يبان، ولو فيه تابات تانية يبان إن فيه (تلاشي على الحرف). */
+/* tabs-strip.js — كل تابات نور الدين تبان من غير سحب:
+   الشريط بيلفّ على صفين/تلاتة (wrap) بدل ما يتقص، فمفيش تاب مستخبي ومفيش سحب بيتبلع. */
 (function () {
   "use strict";
   if (window.__nurTabsStrip) return;
   window.__nurTabsStrip = true;
 
-  var CSS = ".nur-tabs-sticky{position:relative}" +
-    ".nur-tabs-sticky[data-nur-more='1']::after{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(to left,rgba(250,247,240,0),rgba(250,247,240,.95));border-start-start-radius:12px;border-end-start-radius:12px}";
+  var CSS = [
+    ".route-content [role=tablist]{flex-wrap:wrap!important;overflow:visible!important;height:auto!important;max-height:none!important;row-gap:4px;justify-content:flex-start!important}",
+    ".route-content [role=tablist]>button,.route-content [role=tablist]>[role=tab]{flex:0 0 auto!important;font-size:11.5px!important;padding-inline:8px!important;padding-block:4px!important;height:30px!important;min-height:30px!important}",
+    ".nur-tabs-sticky{position:relative;overflow:visible!important}",
+    ".nur-tabs-sticky .mb-3,.nur-tabs-sticky>div{height:auto!important;max-height:none!important}"
+  ].join("\n");
   function css() {
     if (document.getElementById("nur-tabs-css")) return;
     var s = document.createElement("style"); s.id = "nur-tabs-css"; s.textContent = CSS;
     document.head.appendChild(s);
   }
-  function scroller(st) {
-    var cands = [].slice.call(st.querySelectorAll("*"));
-    for (var i = 0; i < cands.length; i++) {
-      var e = cands[i];
-      if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return e;
-    }
-    return null;
-  }
-  function run(reset) {
-    var st = document.querySelector(".nur-tabs-sticky");
-    if (!st) return;
-    var sc = scroller(st);
-    if (!sc) { st.removeAttribute("data-nur-more"); return; }
-    if (reset && sc.scrollLeft < 0) sc.scrollLeft = 0; /* RTL: الصفر = بداية الشريط (أول تاب) */
-    var first = st.querySelector("button, [role=tab]");
-    var fr = first ? first.getBoundingClientRect() : null;
-    var sr = st.getBoundingClientRect();
-    var clipped = fr ? (fr.left < sr.left - 1 || fr.right > sr.right + 1) : false;
-    if (clipped) sc.scrollLeft = 0;
-    st.setAttribute("data-nur-more", sc.scrollWidth > sc.clientWidth + 2 ? "1" : "0");
+  function run() {
+    var lists = [].slice.call(document.querySelectorAll(".route-content [role=tablist]"));
+    lists.forEach(function (tl) {
+      tl.setAttribute("data-nur-wrap", "1");
+      /* لو فيه سكرول متبقي من قبل، نصفّره مرة واحدة بس — مفيش سحب أصلاً بعد اللف */
+      if (tl.scrollWidth > tl.clientWidth + 2 && tl.scrollLeft < 0) tl.scrollLeft = 0;
+    });
   }
   function boot() {
     css();
-    run(true);
-    setTimeout(function () { run(true); }, 1200);
-    setInterval(function () { run(false); }, 1500);
-    window.addEventListener("hashchange", function () { setTimeout(function () { run(true); }, 250); });
+    run();
+    setTimeout(run, 600);
+    setInterval(run, 2000);
+    window.addEventListener("hashchange", function () { setTimeout(run, 200); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
