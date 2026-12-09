@@ -222,3 +222,14 @@
     st.textContent = ".nur-select-menu{position:fixed!important;z-index:2147483000!important}";
     document.head.appendChild(st);
   })();
+
+  /* التوست كان بيتقطع على الشمال: Tailwind بتحط start-1/2 (right:50%) و- translate-x-1/2
+     اللي بيدفعه لبرّه الشمال في RTL. بنوسّطه بالـinset + auto margins (مستقل عن الاتجاه). */
+  (function () {
+    if (document.getElementById("nur-toast-css")) return;
+    var st = document.createElement("style");
+    st.id = "nur-toast-css";
+    st.textContent = '[class*="start-1/2"]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important}' +
+      '[class*="start-1/2"] *{overflow-wrap:anywhere}';
+    document.head.appendChild(st);
+  })();

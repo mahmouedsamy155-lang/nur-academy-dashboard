@@ -44,6 +44,21 @@
       host.style.overflowX = "auto";
       host.style.maxWidth = "100%";
       host.style.webkitOverflowScrolling = "touch";
+      /* تدرّج على الحرف الشمال يقول «فيه أعمدة كمان» بدل ما يبان مقطوع */
+      host.style.position = host.style.position || "relative";
+      if (!host.parentElement.querySelector(".nur-pay-fade")) {
+        var fw = document.createElement("div");
+        fw.className = "nur-pay-fade";
+        fw.style.cssText = "position:absolute;top:0;bottom:0;left:0;width:26px;pointer-events:none;border-radius:8px;" +
+          "background:linear-gradient(to left,rgba(255,255,255,0),rgba(250,246,236,.95));z-index:2";
+        host.parentElement.appendChild(fw);
+        var upd = function () {
+          var more = host.scrollWidth - host.clientWidth - Math.abs(host.scrollLeft) > 4;
+          fw.style.display = more ? "block" : "none";
+        };
+        host.addEventListener("scroll", upd);
+        setTimeout(upd, 120);
+      }
     }
     /* الجدول لازم يتّسع في ٣٦٠: أعمدة مضغوطة ومحتوى بيلف بدل ما يخرج برّه الشاشة */
     tbl.classList.add("nur-pay-tbl");
