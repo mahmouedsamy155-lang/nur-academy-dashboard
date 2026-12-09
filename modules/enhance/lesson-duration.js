@@ -7,7 +7,7 @@
 
   var STEPS = [15, 20, 25, 30, 35, 40, 45, 50, 55];
   var CSS = [
-    ".nur-dur{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0}",
+    ".nur-dur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0}",
     ".nur-dur button{width:100%;min-width:0;height:34px;border:1px solid #e2d7bd;background:#fff;color:#5b5344;border-radius:999px;font-family:inherit;font-size:12px;padding:0 9px;cursor:pointer}",
     ".nur-dur button.on{background:#c9a227;border-color:#c9a227;color:#fff;font-weight:700}"
   ].join("\n");

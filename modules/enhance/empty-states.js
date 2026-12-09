@@ -76,20 +76,11 @@
     var hides = [wrap];
     var inps = [].slice.call(root.querySelectorAll('input[placeholder*="بحث"], input[type="search"]'));
     inps.forEach(function (e) { hides.push(e); if (e.parentElement) hides.push(e.parentElement); });
-    var inp = inps[0];
-    if (inp) {
-      var row = inp.parentElement;
-      for (var i = 0; i < 3 && row && row !== root; i++) {
-        if (row.contains(tbl)) { row = row.parentElement; continue; }
-        if (row.querySelectorAll("button").length) { hides.push(row); break; }
-        row = row.parentElement;
-      }
-    }
     var cols = [].slice.call(root.querySelectorAll("button")).filter(function (b) { return /الأعمدة/.test(b.textContent || ""); })[0];
     if (cols && !cols.contains(tbl)) hides.push(cols);
     return {
       sig: sig + "|list", title: title, text: text,
-      actions: cta ? [{ label: cta.label, find: cta.find }] : [],
+      actions: [],
       host: wrap.parentElement || root, before: wrap, hide: hides
     };
   }
@@ -104,7 +95,7 @@
         sig: "home|0",
         title: "مفيش بيانات لسه",
         text: "ابدأ بإضافة أول طالب أو معلم، وبعدها الحصص والرواتب هتتحسب لوحدها.",
-        actions: [{ label: "طالب جديد", find: /طالب جديد/ }, { label: "معلم جديد", ghost: true, find: /معلم جديد/ }],
+        actions: [],
         host: root, before: root.firstChild
       };
     }
@@ -151,30 +142,10 @@
     p.host.insertBefore(c, p.before || null);
   }
 
-  /* تاب الحصص: التطبيق عنده صندوق فاضي في مكان الجدول — بنسيب صندوقه وبس، ونضيف زرار «حصة جديدة» جواه */
-  function lessonCta() {
-    if (!/^الحصص/.test(activeTab())) return;
-    var root = rc();
-    if (!root) return;
-    var leaf = [].slice.call(root.querySelectorAll("div,p,span")).filter(function (e) {
-      return e.children.length === 0 && /لا توجد حصص مسجلة/.test((e.textContent || "").trim());
-    })[0];
-    if (!leaf) return;
-    var box = leaf.parentElement;
-    if (!box || box.querySelector("[data-nur-lesson-cta]")) return;
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("data-nur-lesson-cta", "1");
-    b.textContent = "حصة جديدة";
-    b.style.cssText = "margin-top:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;border-radius:12px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:800";
-    b.onclick = function () { clickByLabel(/حصة جديدة/); };
-    box.appendChild(b);
-  }
-
   function boot() {
     css();
     run();
-    setInterval(function () { run(); lessonCta(); }, 700);
+    setInterval(run, 700);
     window.addEventListener("hashchange", function () { setTimeout(run, 150); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
