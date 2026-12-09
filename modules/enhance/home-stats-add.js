@@ -27,18 +27,28 @@
     return null;
   }
 
-  function openNewLesson() {
-    var bs = document.querySelectorAll("button");
+  /* «حصة جديدة» لازم تفتح فورم إضافة الحصة الموجود في التطبيق نفسه —
+     اسم الزرار في التقويم «إضافة حصة»، وفي نور «حصة جديدة». بنجرّب الاتنين مع إعادة محاولة
+     لحد ما الشاشة تتركب، بدل ما نرمي المستخدم على التقويم ويقف. */
+  function findAddLesson() {
+    var RE = /^(حصة جديدة|إضافة حصة|حصة جديدة \+)$/;
+    var bs = document.querySelectorAll("button,[role=button]");
     for (var i = 0; i < bs.length; i++) {
-      if ((bs[i].textContent || "").trim() === "حصة جديدة") { bs[i].click(); return true; }
+      if (bs[i].offsetParent && RE.test((bs[i].textContent || "").trim())) return bs[i];
     }
-    location.hash = "#/noor";
-    setTimeout(function () {
-      var bs2 = document.querySelectorAll("button");
-      for (var j = 0; j < bs2.length; j++) {
-        if ((bs2[j].textContent || "").trim() === "حصة جديدة") { bs2[j].click(); return; }
-      }
-    }, 700);
+    return null;
+  }
+  function openNewLesson() {
+    var b = findAddLesson();
+    if (b) { b.click(); return true; }
+    if (!/^#\/(calendar|noor)/.test(location.hash || "")) location.hash = "#/calendar";
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var b2 = findAddLesson();
+      if (b2) { clearInterval(iv); b2.click(); return; }
+      if (tries > 16) clearInterval(iv);
+    }, 220);
     return false;
   }
 

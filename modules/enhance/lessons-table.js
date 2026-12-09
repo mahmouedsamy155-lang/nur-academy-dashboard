@@ -598,7 +598,21 @@
       var target = vis || origAdd;
       if (target && target.isConnected && window.__nurOrigClick) window.__nurOrigClick(target);
       else if (target && target.isConnected) target.click();
-      else { hideApp(); location.hash = "#/calendar"; return; }
+      else {
+        /* مفيش زرار في التطبيق: نروح التقويم ونفتح فورم «إضافة حصة» بنفسنا —
+           بدل ما نرمي المستخدم على شاشة التقويم ويقف (شكوى محمود) */
+        hideApp(); location.hash = "#/calendar";
+        var tries = 0;
+        var iv = setInterval(function () {
+          tries++;
+          var b2 = Array.prototype.slice.call(document.querySelectorAll("button,[role=button]")).filter(function (x) {
+            return x.offsetParent && /^(إضافة حصة|حصة جديدة)$/.test((x.textContent || "").trim());
+          })[0];
+          if (b2) { clearInterval(iv); b2.click(); return; }
+          if (tries > 16) clearInterval(iv);
+        }, 220);
+        return;
+      }
       watchDialog();
     };
     chips.appendChild(add);
