@@ -46,6 +46,29 @@
       dlg.style.setProperty("margin", "auto", "important");
       dlg.style.setProperty("transform", "none", "important");
     }
+    /* حقول الأرقام بتبدأ بـ«0» فالمستخدم يكتب ١٥٠ فيطلعله 0150.
+       React بيرجّع القيمة، فالحل: عند التركيز بنحدد المحتوى كله فالكلام الجديد يستبدله. */
+    [].slice.call(dlg.querySelectorAll('input[type=number]')).forEach(function (n) {
+      if (!n.placeholder) n.placeholder = "0";
+    });
+    if (!window.__nurNumSel) {
+      window.__nurNumSel = true;
+      document.addEventListener("focusin", function (e) {
+        var t = e.target;
+        if (t && t.tagName === "INPUT" && t.type === "number" && String(t.value) === "0") {
+          setTimeout(function () { try { t.select(); } catch (err) { } }, 0);
+        }
+      }, true);
+    }
+    /* حقول التاريخ/الوقت: كانت نص شفاف مع طبقة فوقها، فالمستخدم مش شايف اللي بيكتبه */
+    var dtCss = document.getElementById("nur-dlg-dt-css");
+    if (!dtCss) {
+      dtCss = document.createElement("style");
+      dtCss.id = "nur-dlg-dt-css";
+      dtCss.textContent = '[role="dialog"] input[type=date],[role="dialog"] input[type=time],[role="dialog"] input[type=date]::-webkit-datetime-edit,[role="dialog"] input[type=time]::-webkit-datetime-edit{color:inherit!important;opacity:1!important}' +
+        '[role="dialog"] .nur-dl{display:none!important}';
+      (document.head || document.documentElement).appendChild(dtCss);
+    }
     /* أي حقل لازم يفضل قابل للسكرول لحد ما يبان كامل بين الهيدر والفوتر */
     var hdrH = 0, ftH = 0;
     var sh = dlg.querySelector('[class*="sticky"]');
@@ -126,8 +149,15 @@
   /* شيتات التطبيق الداخلية بتاعتنا (.ntf/.nsf/.nur-mo-p): نفس المعالجة —
      الفوتر يلزق تحت والمحتوى ياخد مسافة بقده، وإلا زرار الحفظ بيبقى على بعد ١٢٠٠px */
   function fixSheet(box) {
-    if (!box || box.__nurFit) return;
-    box.__nurFit = true;
+    if (!box) return;
+    box.__nurFit = (box.__nurFit || 0) + 1;
+    if (box.__nurFit > 4) return;
+    /* لازم يكون فيه ارتفاع محدود وسكرول داخلي، وإلا الـsticky مش بيشتغل */
+    var cs0 = getComputedStyle(box);
+    if (cs0.overflowY === "visible") {
+      box.style.setProperty("max-height", "calc(100dvh - 40px)", "important");
+      box.style.setProperty("overflow-y", "auto", "important");
+    }
     var btns = [].slice.call(box.querySelectorAll("button"));
     var cancel = btns.filter(function (b) { return /^(إلغاء|رجوع|إغلاق)$/.test((b.textContent || "").trim()); })[0];
     var save = btns.filter(function (b) { return /^(حفظ|حفظ البيانات|حفظ التعديلات|إضافة)$/.test((b.textContent || "").trim()); })[0];
@@ -164,8 +194,17 @@
       t = setTimeout(function () {
         var dlg = document.querySelector('[role="dialog"]');
         if (dlg !== last) { last = dlg; if (dlg) fit(); }
-        var box = document.querySelector(".ntf-ov .ntf, .nsf-ov .nsf, .ntf-ov > div, .nsf-ov > div");
-        if (box && !box.__nurFit) fixSheet(box);
+        /* الشيت الحقيقي هو .ntf/.nsf — مش أي div جوه الغلاف (كان بياخد عنصر مخفي ٠×٠) */
+        var box = document.querySelector(".ntf-ov .ntf") || document.querySelector(".nsf-ov .nsf");
+        if (!box) {
+          var ovx = document.querySelector(".ntf-ov, .nsf-ov");
+          if (ovx) {
+            var kidsX = [].slice.call(ovx.children);
+            kidsX.sort(function (a, b) { return b.getBoundingClientRect().height - a.getBoundingClientRect().height; });
+            box = kidsX[0];
+          }
+        }
+        if (box) { [0, 300, 900].forEach(function (d) { setTimeout(function () { fixSheet(box); }, d); }); }
       }, 150);
     }).observe(document.body, { childList: true, subtree: true });
   }

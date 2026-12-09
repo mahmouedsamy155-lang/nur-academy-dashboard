@@ -362,7 +362,14 @@
   }
 
   function openForm(rec) {
-    if (document.querySelector(".ntf-ov")) return;
+    /* لو فيه نسخة قديمة مخفية (٠×٠) من الشيت، نشيلها ونفتح واحدة سليمة —
+       الشرط القديم كان بيرجع بصمت لما يلاقي نسخة مخفية، فالشيت ماكانش بيفتح أصلاً */
+    /* شيت واحد بس: نشيل أي نسخة سابقة (ظاهرة أو مخفية ٠×٠) قبل ما نفتح الجديد.
+       النسخ المكررة هي اللي كانت بتخلي القياس يلاقي زرار حفظ ٠×٠. */
+    var prevs = document.querySelectorAll(".ntf-ov");
+    for (var pi = 0; pi < prevs.length; pi++) {
+      if (prevs[pi].parentNode) prevs[pi].parentNode.removeChild(prevs[pi]);
+    }
     css();
     var ov = ce("div", "ntf-ov");
     ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "بيانات المعلم");
@@ -443,6 +450,13 @@
     var o0 = ce("option", null, "اختر..."); o0.value = ""; ac.appendChild(o0);
     S.academies.forEach(function (a) { var o = ce("option", null, a.name || ""); o.value = a.id; ac.appendChild(o); });
     if (rec && rec.academy_id) ac.value = rec.academy_id;
+    else {
+      /* معلم جديد: مربوط افتراضيًا بالأكاديمية الحالية (وإلا قايمة المعلم في فورم الحصة تفضل فاضية) */
+      var curA = "";
+      try { curA = localStorage.getItem("nur.currentAcademy") || ""; } catch (e) { }
+      if (!curA && S.academies.length === 1) curA = S.academies[0].id;
+      if (curA) ac.value = curA;
+    }
     f.appendChild(ac);
     var join = field("تاريخ الانضمام", "ntf-join", "date", (rec && (rec.join_date || "")) || "");
     f.appendChild(ce("label", null, "الحالة"));

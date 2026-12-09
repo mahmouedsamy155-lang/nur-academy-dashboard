@@ -45,7 +45,12 @@
   }
 
   function open() {
-    if (document.querySelector(".nsf-ov")) return;
+    var prevS = document.querySelector(".nsf-ov");
+    if (prevS) {
+      var ps = prevS.getBoundingClientRect();
+      if (ps.width > 0 && ps.height > 0) return;
+      if (prevS.parentNode) prevS.parentNode.removeChild(prevS);
+    }
     css();
     rows().then(function (rs) {
       var acs = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
