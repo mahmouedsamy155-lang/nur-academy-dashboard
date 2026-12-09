@@ -360,9 +360,13 @@
     return wrap;
   }
 
+  var lastKey = "";
   function run() {
     var tab = selTab();
     if (!tab || !COLS[tab]) return;
+    var key = (location.hash || "") + "|" + tab;
+    if (key === lastKey && document.querySelector("#nur-salt-wrap, #nur-salt-wrap-m")) return;
+    lastKey = key;
     style();
     var head = leafWith(/^(رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|ملفات المعلمين واتفاقات الحصص|دورات اشتراكات الطلاب|سجل الحضور المالي|الحصص المحتسبة|الدورات المالية|فترات المحاسبية)$/);
     var card = null;
