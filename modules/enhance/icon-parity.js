@@ -52,7 +52,7 @@
     for (var i = 0; i < btns.length; i++) {
       var lbl = (btns[i].getAttribute("aria-label") || btns[i].title || "").trim();
       var r = rank[lbl];
-      if (r) btns[i].style.order = String(r);
+      if (r) window.__nurSetOrder(btns[i], String(r));
     }
   }
 

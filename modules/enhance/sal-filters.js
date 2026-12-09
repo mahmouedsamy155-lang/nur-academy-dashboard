@@ -50,12 +50,12 @@
       else if (k.querySelector("table")) table = k;
       else if (/تحديد آخر حصة وصل إليها الطالب/.test(t)) bottom = k;
     }
-    if (tabs) tabs.style.order = 1;
-    if (bottom) bottom.style.order = 2;
-    if (filters) filters.style.order = 3;
-    if (kpis) kpis.style.order = 4;
-    if (mid) mid.style.order = 5;
-    if (table) table.style.order = 6;
+    if (tabs) window.__nurSetOrder(tabs, 1);
+    if (bottom) window.__nurSetOrder(bottom, 2);
+    if (filters) window.__nurSetOrder(filters, 3);
+    if (kpis) window.__nurSetOrder(kpis, 4);
+    if (mid) window.__nurSetOrder(mid, 5);
+    if (table) window.__nurSetOrder(table, 6);
   }
 
   /* عنوان نافذة «دورة اشتراك جديدة» في القديم «دورة اشتراك الطالب» */

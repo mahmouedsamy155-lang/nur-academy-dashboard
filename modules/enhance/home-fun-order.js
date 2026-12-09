@@ -24,7 +24,7 @@
       var t = (k.textContent || "").replace(/\s+/g, " ").trim();
       var idx = -1;
       for (var w = 0; w < WANT.length; w++) if (t.indexOf(WANT[w]) === 0 || t.indexOf(WANT[w]) > -1) { idx = w; break; }
-      if (idx >= 0 && k.style.order !== String(idx + 1)) k.style.order = String(idx + 1);
+      if (idx >= 0 && k.style.order !== String(idx + 1)) window.__nurSetOrder(k, String(idx + 1));
     });
   }
 

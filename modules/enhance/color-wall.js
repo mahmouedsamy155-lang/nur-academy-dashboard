@@ -66,7 +66,7 @@
           /* من الفاتح للغامق */
           return lightness(getComputedStyle(b).backgroundColor) - lightness(getComputedStyle(a).backgroundColor);
         });
-        for (var k = 0; k < sorted.length; k++) sorted[k].style.order = String(k + 1);
+        for (var k = 0; k < sorted.length; k++) window.__nurSetOrder(sorted[k], String(k + 1));
       });
     }
   }

@@ -55,7 +55,7 @@
     var period = btn("آخر ٧ أيام") || btn("هذا الأسبوع");
     if (period) {
       var w = wrapOf(period);
-      if (w) { w.style.order = "-1"; }
+      if (w) { window.__nurSetOrder(w, "-1"); }
       if (!period.classList.contains("nur-week")) {
         period.classList.add("nur-week");
         var st = document.getElementById("nur-week-css");

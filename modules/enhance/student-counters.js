@@ -5,7 +5,9 @@
   if (window.__nurStuCounters) return;
   window.__nurStuCounters = true;
 
-  function ar(n) { return window.__nurAr ? window.__nurAr(String(n)) : String(n); }
+  /* الأرقام لاتينية في كل التطبيق (digits-ar.js بيحوّل أي رقم عربي لاتيني) —
+     استخدام __nurAr هنا كان بيكتب «٠» وdigits-ar يرجّعها «0» كل ٢ث (تعارض). */
+  function ar(n) { return String(n); }
 
   function read() {
     return window.__nurDB().then(function (d) {
@@ -63,7 +65,7 @@
     run();
     setInterval(run, 2000);
     window.addEventListener("hashchange", function () { setTimeout(run, 500); });
-    try { new MutationObserver(function () { queueMicrotask(run); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    try { var dt = 0; new MutationObserver(function () { clearTimeout(dt); dt = setTimeout(run, 400); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

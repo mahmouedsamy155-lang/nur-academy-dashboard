@@ -55,6 +55,53 @@
   window.__NativeMO = NativeMO; /* للموديولات اللي لازم تشتغل قبل الرسم مباشرة (title-dedupe) */
   window.MutationObserver = GuardMO;
 
+
+  /* ٣) كتابات DOM المكررة (نفس القيمة) بتتجاهل: كل موديول كان بيعيد كتابة نفس الستايل/الكلاس/النص
+     كل دورة فيولّد تعديلات بتشغّل باقي الموديولات (حلقة). تجاهل الكتابة المطابقة آمن دلالياً. */
+  try {
+    var CSD = CSSStyleDeclaration.prototype, osp = CSD.setProperty;
+    CSD.setProperty = function (name, value, prio) {
+      try {
+        if (value != null && this.getPropertyValue(name) === String(value) && this.getPropertyPriority(name) === (prio || "")) return;
+      } catch (e) { }
+      return osp.apply(this, arguments);
+    };
+    var osa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      try { if (this.getAttribute(n) === String(v)) return; } catch (e) { }
+      return osa.apply(this, arguments);
+    };
+    var DTL = DOMTokenList.prototype, oadd = DTL.add, orem = DTL.remove, otog = DTL.toggle;
+    DTL.add = function () {
+      var all = true; for (var i = 0; i < arguments.length; i++) if (!this.contains(arguments[i])) { all = false; break; }
+      if (all) return; return oadd.apply(this, arguments);
+    };
+    DTL.remove = function () {
+      var any = false; for (var i = 0; i < arguments.length; i++) if (this.contains(arguments[i])) { any = true; break; }
+      if (!any) return; return orem.apply(this, arguments);
+    };
+    DTL.toggle = function (tok, force) {
+      var has = this.contains(tok);
+      if (force !== undefined && !!force === has) return has;
+      return otog.apply(this, arguments);
+    };
+    var tcd = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+    if (tcd && tcd.set) {
+      Object.defineProperty(Node.prototype, "textContent", {
+        configurable: true, enumerable: tcd.enumerable, get: tcd.get,
+        set: function (v) {
+          try {
+            if (this.nodeType === 1 && this.childNodes.length === 1 && this.firstChild.nodeType === 3 && this.firstChild.data === String(v)) return;
+          } catch (e) { }
+          tcd.set.call(this, v);
+        }
+      });
+    }
+  } catch (e) { }
+
+  /* style.order = x مش بتتعمل wrap (الخاصية على الـinstance)، فالموديولات بتنادي الدالة دي: بتتجاهل نفس القيمة حتى لو الأولوية اختلفت */
+  window.__nurSetOrder = function (el, v) { v = String(v); var st = el.style; if (st.getPropertyPriority("order") === "important") return; /* القيمة المهمة بتكسب بصرياً أصلاً */ if (st.getPropertyValue("order") !== v) st.order = v; };
+
   /* ٢) مؤقّتات الموديولات */
   window.setInterval = function (fn, ms) {
     var args = Array.prototype.slice.call(arguments, 2);
