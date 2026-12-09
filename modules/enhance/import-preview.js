@@ -725,7 +725,7 @@
   var BYPASS = false;
   function handToApp(file) {
     var inp = main().querySelector("input[type=file][accept*='json']");
-    if (!inp) { alert("مش لاقي زر استعادة نسخة في التطبيق."); return; }
+    if (!inp) { window.__nurSay({ body: "مش لاقي زر استعادة نسخة في التطبيق." }); return; }
     try {
       var dt = new DataTransfer();
       dt.items.add(file);
@@ -734,7 +734,7 @@
       inp.dispatchEvent(new Event("change", { bubbles: true }));
       setTimeout(function () { BYPASS = false; }, 1500);
     } catch (e) {
-      alert("تعذّر تمرير الملف للتطبيق: " + e.message);
+      window.__nurSay({ body: "تعذّر تمرير الملف للتطبيق: " + e.message });
     }
   }
 

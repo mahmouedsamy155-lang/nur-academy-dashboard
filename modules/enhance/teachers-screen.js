@@ -292,11 +292,13 @@
       ed.onclick = function () { openForm(x); };
       var dl = ce("button", "tt-del"); dl.type = "button"; dl.setAttribute("aria-label", "حذف"); dl.appendChild(ico("del"));
       dl.onclick = function () {
-        if (!confirm("حذف المعلم «" + (x.name || "") + "»؟")) return;
-        window.__nurDB().then(function (d) {
-          var tx = d.transaction("rows", "readwrite");
-          tx.objectStore("rows").delete("teachers:" + x.id);
-          tx.oncomplete = function () { load().then(render); };
+        window.__nurAsk({ title: "حذف معلم", body: "حذف المعلم «" + (x.name || "") + "»؟", okText: "حذف", danger: true }).then(function (yes) {
+          if (!yes) return;
+          window.__nurDB().then(function (d) {
+            var tx = d.transaction("rows", "readwrite");
+            tx.objectStore("rows").delete("teachers:" + x.id);
+            tx.oncomplete = function () { load().then(render); };
+          });
         });
       };
       box.appendChild(ed); box.appendChild(dl); td.appendChild(box); tr.appendChild(td);

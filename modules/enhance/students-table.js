@@ -527,7 +527,8 @@
   }
 
   window.__nurDeleteStudentByName = function (name) {
-    if (!window.confirm("حذف الطالب «" + (name || "") + "»؟")) return false;
+    return window.__nurAsk({ title: "حذف طالب", body: "حذف الطالب «" + (name || "") + "»؟", okText: "حذف", danger: true }).then(function (yes) {
+    if (!yes) return false;
     var st = null;
     for (var i = 0; i < S.students.length; i++) if (S.students[i].name === name) { st = S.students[i]; break; }
     if (st && st.id) {
@@ -541,8 +542,9 @@
     var row = appRowFor(name);
     var b = row ? pickDeleteBtn(row) : null;
     if (b) { b.click(); return true; }
-    try { alert("مسار الحذف غير متاح"); } catch (e) { }
+    window.__nurSay({ body: "مسار الحذف غير متاح" });
     return false;
+    });
   };
 
   window.__nurOpenStudentForm = function (name) {

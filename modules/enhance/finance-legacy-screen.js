@@ -461,7 +461,7 @@
 
   function payDialog(kind, row) {
     var items = kind === "salary" ? K.salaries : K.subs;
-    if (!items.length) { alert("مفيش " + (kind === "salary" ? "اتفاقات أجر" : "اشتراكات") + " مطابقة للتصفية"); return; }
+    if (!items.length) { window.__nurSay({ body: "مفيش " + (kind === "salary" ? "اتفاقات أجر" : "اشتراكات") + " مطابقة للتصفية" }); return; }
     dialog(kindTitle(kind), function (box, close) {
       var cur = row || items[0];
       var sum = el("div", "nur-fin-sum", rowName(kind, cur) + " — المتبقي " + E.money(cur.due));
@@ -503,7 +503,7 @@
       var go = el("button", "go", kind === "salary" ? "حفظ الصرف" : "حفظ الدفعة");
       go.onclick = function () {
         var amount = E.num(amt.value);
-        if (!cur || !(amount > 0)) { alert("اكتب مبلغ أكبر من صفر"); return; }
+        if (!cur || !(amount > 0)) { window.__nurSay({ body: "اكتب مبلغ أكبر من صفر" }); return; }
         var id = "pay-" + Date.now();
         var now = new Date().toISOString();
         var pay = {
@@ -556,7 +556,7 @@
       var go = el("button", "go", "حفظ التعديل");
       go.onclick = function () {
         var amount = E.num(amt.value);
-        if (!(amount > 0)) { alert("اكتب مبلغ أكبر من صفر"); return; }
+        if (!(amount > 0)) { window.__nurSay({ body: "اكتب مبلغ أكبر من صفر" }); return; }
         var now = new Date().toISOString();
         var next = Object.assign({}, p, {
           amount: amount, date: dt.value || todayIso(), method: mth.value || "كاش",
@@ -680,7 +680,7 @@
       var cancel = el("button", null, "إلغاء"); cancel.onclick = close;
       var go = el("button", "go", "حفظ الدورة");
       go.onclick = function () {
-        if (!stSel.value) { alert("اختر الطالب"); return; }
+        if (!stSel.value) { window.__nurSay({ body: "اختر الطالب" }); return; }
         var id = "sub-" + Date.now();
         var v = {
           id: id, student_id: stSel.value, teacher_id: teSel.value || null, academy_id: acSel.value || null,

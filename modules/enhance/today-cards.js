@@ -130,7 +130,7 @@
         ["note", "ملاحظات", function () { var t = prompt("ملاحظة على الحصة:", l.notes || ""); if (t === null) return; var v = Object.assign({}, l); v.notes = t; putLesson(v).then(function () { S.sig = ""; load().then(render); }); }],
         ["clock", "المدة", function () { var t = prompt("مدة الحصة بالدقايق:", String(l.duration_min || 45)); if (t === null) return; var v = Object.assign({}, l); v.duration_min = Number(t) || 45; putLesson(v).then(function () { S.sig = ""; load().then(render); }); }],
         ["money", "سعر الحصة", function () { var t = prompt("سعر الحصة:", String(l.price || 0)); if (t === null) return; var v = Object.assign({}, l); v.price = Number(t) || 0; putLesson(v).then(function () { S.sig = ""; load().then(render); }); }],
-        ["close", "إلغاء الحصة", function () { if (!confirm("تحذف الحصة دي؟")) return; delLesson(l.id).then(function () { S.sig = ""; load().then(render); }); }]
+        ["close", "إلغاء الحصة", function () { window.__nurAsk({ title: "إلغاء الحصة", body: "تحذف الحصة دي؟", okText: "حذف", danger: true }).then(function (ok) { if (!ok) return; delLesson(l.id).then(function () { S.sig = ""; load().then(render); }); }); }]
       ];
       acts.forEach(function (a) {
         var b = ce("button", "nur-tc-ic"); b.type = "button"; b.title = a[1]; b.setAttribute("aria-label", a[1]);

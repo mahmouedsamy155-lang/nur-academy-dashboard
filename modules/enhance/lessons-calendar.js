@@ -585,8 +585,8 @@
       box.appendChild(foot);
 
       go.onclick = function () {
-        if (!dIn.value) { alert("اختر التاريخ"); return; }
-        if (!tIn.value) { alert("حدد الوقت"); return; }
+        if (!dIn.value) { window.__nurSay({ body: "اختر التاريخ" }); return; }
+        if (!tIn.value) { window.__nurSay({ body: "حدد الوقت" }); return; }
         var payload = {
           academy_id: academySel.value || null,
           teacher_id: teacherSel.value || null,

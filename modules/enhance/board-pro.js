@@ -955,9 +955,9 @@
     S.i = S.pages.length - 1;
     redraw(); label(); autosave();
   }
-  function delPage() {
+  async function delPage() {
     if (S.pages.length <= 1) return toast("لازم تفضل صفحة واحدة على الأقل");
-    if (!confirm("حذف هذه الصفحة؟")) return;
+    if (!(await window.__nurAsk({ title: "حذف صفحة", body: "حذف هذه الصفحة؟", okText: "حذف", danger: true }))) return;
     S.pages.splice(S.i, 1);
     S.pdfTags.splice(S.i, 1);
     S.noGrid.splice(S.i, 1);
@@ -1213,9 +1213,9 @@
     S.pages[S.i] = u.img; strokes[S.i] = u.st || [];
     redraw(); autosave();
   }
-  function clearPage() {
+  async function clearPage() {
     if (!cur()) return;
-    if (!confirm("مسح كل محتوى الصفحة؟")) return;
+    if (!(await window.__nurAsk({ title: "مسح الصفحة", body: "مسح كل محتوى الصفحة؟", okText: "مسح", danger: true }))) return;
     pushUndo();
     S.pages[S.i] = blankSrc();
     strokes[S.i] = [];
@@ -1295,9 +1295,9 @@
     for (var i = 0; i < S.pdfTags.length; i++) { var g = S.pdfTags[i]; if (g && g.id === id) n++; }
     return n;
   }
-  function removePdf() {
+  async function removePdf() {
     var c = pdfCur(); if (!c) return;
-    if (!confirm("إزالة ملف PDF من السبورة؟")) return;
+    if (!(await window.__nurAsk({ title: "إزالة PDF", body: "إزالة ملف PDF من السبورة؟", okText: "إزالة", danger: true }))) return;
     var keep = [], kt = [], ks = [], first = null;
     for (var i = 0; i < S.pages.length; i++) {
       var g = S.pdfTags[i];
@@ -2307,8 +2307,8 @@
         b.onclick = function () { certState.tplId = t.id; render(); renderSections(); };
         var del = ce("button", "bp-cert-tpldel", "✕");
         del.type = "button"; del.setAttribute("aria-label", "حذف القالب"); del.title = "حذف القالب";
-        del.onclick = function () {
-          if (!confirm("حذف القالب «" + t.name + "»؟ الشهادات المحفوظة لن تُحذف.")) return;
+        del.onclick = async function () {
+          if (!(await window.__nurAsk({ title: "حذف قالب", body: "حذف القالب «" + t.name + "»؟ الشهادات المحفوظة لن تُحذف.", okText: "حذف", danger: true }))) return;
           certState.templates = tpls.filter(function (x) { return x.id !== t.id; });
           cDel("t", t.id, function () { if (certState.tplId === t.id) certState.tplId = ""; render(); renderSections(); });
         };
@@ -2351,8 +2351,8 @@
           r.appendChild(open);
           var del = ce("button", "bp-btn bp-cert-hdel", "🗑");
           del.type = "button"; del.title = "حذف من السجل"; del.setAttribute("aria-label", "حذف من السجل");
-          del.onclick = function () {
-            if (!confirm("حذف هذه الشهادة من السجل؟")) return;
+          del.onclick = async function () {
+            if (!(await window.__nurAsk({ title: "حذف شهادة", body: "حذف هذه الشهادة من السجل؟", okText: "حذف", danger: true }))) return;
             certState.history = hist.filter(function (x) { return x.id !== h.id; });
             cDel("h", h.id, function () { renderSections(); });
           };

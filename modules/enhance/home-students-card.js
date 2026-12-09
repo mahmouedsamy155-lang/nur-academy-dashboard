@@ -87,7 +87,7 @@
     };
     var dl = ce("button", "nsc-del"); dl.type = "button"; dl.innerHTML = NICON.del;
     dl.onclick = function () {
-      if (!window.__nurDeleteStudentByName) { alert("مسار الحذف غير متاح في التطبيق"); return; }
+      if (!window.__nurDeleteStudentByName) { window.__nurSay({ body: "مسار الحذف غير متاح في التطبيق" }); return; }
       window.__nurDeleteStudentByName(st.name);
     };
     acts.appendChild(wa); acts.appendChild(ed); acts.appendChild(dl);

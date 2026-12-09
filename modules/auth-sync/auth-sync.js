@@ -1408,8 +1408,8 @@
       if (state.backups.length) {
         var restoreBtn = el('button', 'as__btn', 'استعادة آخر نسخة');
         restoreBtn.type = 'button';
-        restoreBtn.addEventListener('click', function () {
-          if (!confirm('سيتم استرجاع آخر نسخة احتياطية واستبدال البيانات الحالية. هل نكمل؟')) return;
+        restoreBtn.addEventListener('click', async function () {
+          if (!(await window.__nurAsk({ title: 'استعادة نسخة', body: 'سيتم استرجاع آخر نسخة احتياطية واستبدال البيانات الحالية. هل نكمل؟', okText: 'استعادة', danger: true }))) return;
           store
             .restoreBackup(state.backups[0].id)
             .then(function () {
@@ -1418,7 +1418,7 @@
             })
             .then(render)
             .catch(function (err) {
-              alert('تعذّر الاسترجاع: ' + (err.message || err));
+              window.__nurSay({ body: 'تعذّر الاسترجاع: ' + (err.message || err) });
             });
         });
         actions.appendChild(restoreBtn);
