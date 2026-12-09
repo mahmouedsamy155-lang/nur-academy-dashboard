@@ -57,19 +57,25 @@
     if (!/^#\/finance/.test(location.hash || "")) return;
     busy = true;
     rows().then(function (all) {
-      var due = 0, paidSal = 0, collected = 0, subsTotal = 0;
+      var due = 0, paidSal = 0, collected = 0, subsTotal = 0, paidSubs = 0, paidAgree = 0;
       all.forEach(function (row) {
         var v = row.value || {};
         if (row.table === "agreements") {
           if (v.status && v.status !== "active") return;
           due += num(v.rate);
+          paidAgree += num(v.paid);
         } else if (row.table === "payments") {
           if (v.target === "salary") paidSal += num(v.amount);
           else if (v.target === "subscription") collected += num(v.amount);
         } else if (row.table === "subscriptions") {
           subsTotal += num(v.amount);
+          paidSubs += num(v.paid);
         }
       });
+      /* شبكة أمان: الرقم ما ينقصش أبدًا عن المسجَّل في السجلات نفسها،
+         حتى لو صفوف الدفتر القديمة لسه ما اترحّلتش */
+      paidSal = Math.max(paidSal, paidAgree);
+      collected = Math.max(collected, paidSubs);
       var sig = [due, paidSal, collected, subsTotal].join("|");
       if (sig === lastSig) { busy = false; return; }
       lastSig = sig;

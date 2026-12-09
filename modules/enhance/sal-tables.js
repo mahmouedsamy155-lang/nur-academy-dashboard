@@ -165,7 +165,10 @@
           if (st && st !== "active") return;
           sal += Number(g(a, "rate")) || 0;
         });
-        PAYS.forEach(function (p) { if (String(g(p, "target")) === "salary") paidSum += Number(g(p, "amount")) || 0; });
+        var fromPay = 0, fromAgree = 0;
+        PAYS.forEach(function (p) { if (String(g(p, "target")) === "salary") fromPay += Number(g(p, "amount")) || 0; });
+        AGREE.forEach(function (a) { fromAgree += Number(g(a, "paid")) || 0; });
+        paidSum = Math.max(fromPay, fromAgree);
       } else {
         DATA.salary.forEach(function (r) {
           var id = String(g(r, "teacher_id", "teacherId"));

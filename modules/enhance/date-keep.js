@@ -82,6 +82,32 @@
     } catch (e) { }
     return _put.apply(this, arguments);
   };
+
+  /* الحفظ بيترفض قبل الستور لما الـstate يبقى فاضي («اختر التاريخ»).
+     فقبل ما زرار الحفظ يشتغل: لو الحقل فاضي وفيه قيمة مخزَّنة، نرجّعها ونبعت الحدث
+     عشان تتخزن في الـstate، وبنمنع الضغطة الأولى ونعيدها بعد لحظة — فالتحقق بيلاقي التاريخ. */
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    var label = (b.textContent || "").trim();
+    if (!/^حفظ|^حفظ البيانات|^تسجيل$/.test(label)) return;
+    var dlg = b.closest('[role="dialog"]');
+    if (!dlg) return;
+    var fix = null, list = dlg.querySelectorAll(SEL);
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.value) continue;
+      var k = keyOf(el, dlg);
+      if (STORE[k]) { fix = { el: el, k: k }; break; }
+    }
+    if (!fix) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    nativeSet(fix.el, STORE[fix.k]);
+    if (b.__nurRetried) return;          /* محاولة واحدة بس — مفيش حلقة */
+    b.__nurRetried = 1;
+    setTimeout(function () { b.__nurRetried = 0; b.click(); }, 80);
+  }, true);
   setInterval(sweep, 250);
   new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
   window.__nurDateKeepStore = function () { return STORE; };
