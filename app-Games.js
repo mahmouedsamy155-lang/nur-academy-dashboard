@@ -1902,6 +1902,10 @@ function Play({ game, cfg, quran, onExit, onHome }) {
   const [grades, setGrades] = useState([]);
   const [phase, setPhase] = useState("play");
   const [round, setRound] = useState(0);
+  /* قيم الهيدر بقت state كمان: أي re-render كان بيرجّعها ٠ ويمسح النتيجة بعد الفوز */
+  const [hudScore, setHudScore] = useState(0);
+  const [hudLives, setHudLives] = useState(3);
+  const [hudTime, setHudTime] = useState(0);
   const [showText, setShowText] = useState(!cfg.hideText);
   const [teacherText, setTeacherText] = useState(false);
   const pinRef = useRef({});
@@ -1936,9 +1940,9 @@ function Play({ game, cfg, quran, onExit, onHome }) {
 
   function hud(o) {
     if (!o) return;
-    if (o.score != null && scoreEl.current) scoreEl.current.textContent = N(o.score);
-    if (o.lives != null && livesEl.current && livesPill.current) { livesEl.current.textContent = N(Math.max(0, o.lives)); livesPill.current.style.display = ""; }
-    if (o.time != null && timeEl.current && timePill.current) { timeEl.current.textContent = N(Math.ceil(o.time)); timePill.current.style.display = ""; }
+    if (o.score != null) { setHudScore(o.score); if (scoreEl.current) scoreEl.current.textContent = N(o.score); }
+    if (o.lives != null) { setHudLives(Math.max(0, o.lives)); if (livesEl.current && livesPill.current) { livesEl.current.textContent = N(Math.max(0, o.lives)); livesPill.current.style.display = ""; } }
+    if (o.time != null) { setHudTime(Math.ceil(o.time)); if (timeEl.current && timePill.current) { timeEl.current.textContent = N(Math.ceil(o.time)); timePill.current.style.display = ""; } }
     if (o.progress != null && progEl.current) progEl.current.style.width = Math.round(Math.min(1, Math.max(0, o.progress)) * 100) + "%";
     if (o.sub != null && subEl.current) subEl.current.textContent = o.sub;
   }
@@ -1949,7 +1953,7 @@ function Play({ game, cfg, quran, onExit, onHome }) {
     win(d) {
       if (phaseRef.current !== "play") return;
       const sc = d && d.score != null ? d.score : 0;
-      setScore(sc); setBest((b) => (sc > b ? (saveBest(game.id, sc), sc) : b));
+      setScore(sc); setHudScore(sc); setBest((b) => (sc > b ? (saveBest(game.id, sc), sc) : b));
       if (d && d.surah) setWonSurah(d.surah);
       setPhase("won"); beep("win");
     },
@@ -2101,10 +2105,10 @@ function Play({ game, cfg, quran, onExit, onHome }) {
         null
       ),
       C("div", { className: "ng-hud" },
-        C("span", null, "نقاط ", C("b", { ref: scoreEl }, "٠")),
+        C("span", null, "نقاط ", C("b", { ref: scoreEl }, N(hudScore))),
         C("div", { className: "ng-pills" },
-          C("span", { className: "ng-pill", ref: livesPill, style: { display: "none" } }, "محاولات ", C("b", { ref: livesEl }, "٣")),
-          C("span", { className: "ng-pill", ref: timePill, style: { display: "none" } }, "الوقت ", C("b", { ref: timeEl }, "٠")),
+          C("span", { className: "ng-pill", ref: livesPill, style: { display: "none" } }, "محاولات ", C("b", { ref: livesEl }, N(hudLives))),
+          C("span", { className: "ng-pill", ref: timePill, style: { display: "none" } }, "الوقت ", C("b", { ref: timeEl }, N(hudTime))),
           best > 0 && C("span", { className: "ng-pill" }, "أفضل: " + N(best)),
           stage.ayahs && stage.ayahs.length > 0 &&
             C("button", { className: "ng-opt" + (teacherText ? " on" : ""), style: { padding: "4px 9px", fontSize: 11.5 }, onClick: () => setTeacherText((v) => !v) }, teacherText ? "إخفاء النص" : "نص السورة"),

@@ -1,4 +1,4 @@
-const CACHE = "nur-v727";
+const CACHE = "nur-v728";
 const PAGES = "nur-mushaf-pages-v1";
 const CORE = [
   "./",
