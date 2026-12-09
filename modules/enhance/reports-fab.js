@@ -25,10 +25,17 @@
     document.head.appendChild(s);
   }
 
+  /* التاب النشط بدل innerText على الصفحة كلها: innerText بيفرض layout على شجرة كاملة
+     (كان أغلى بند في البروفايل مع ٣٢٧ صف). */
   function screens() {
-    var t = (document.querySelector(".route-content") || document.body).innerText || "";
+    var act = document.querySelector('.route-content [role=tab][aria-selected="true"]');
+    var t = act ? (act.textContent || "").trim() : "";
+    if (!t) {
+      var rc = document.querySelector(".route-content") || document.body;
+      t = (rc.textContent || "").slice(0, 600);
+    }
     return {
-      prices: /أسعار الحصص/.test(t),
+      prices: t.indexOf("أسعار الحصص") > -1,
       show: /الطلاب|الحصص|أسعار الحصص/.test(t)
     };
   }
@@ -55,7 +62,9 @@
     var rc = document.querySelector(".route-content");
     /* المسح الثقيل (كل عناصر الصفحة + getBoundingClientRect/getComputedStyle) بيتعمل بس لما الصفحة تتغيّر فعلاً —
        كان بيشتغل كل ٢٥٠ms–١٨٠٠ms ويحتل أعلى بند في البروفايل. */
-    var sig = location.hash + "|" + innerWidth + "x" + innerHeight + "|" + (rc ? rc.getElementsByTagName("*").length : 0) + "|" + (btn.className || "");
+    /* من غير عدد العناصر: العدّاد كان بيتغيّر مع كل رسمة فالمسح التقيل كان بيعيد نفسه
+       عشرات المرات في التحميل الواحد. */
+    var sig = location.hash + "|" + innerWidth + "x" + innerHeight + "|" + (btn.className || "");
     if (sig === window.__nurFabSig) return;
     window.__nurFabSig = sig;
     var strip = rc && rc.querySelector(".nur-tabs-sticky");
@@ -69,34 +78,43 @@
       btn.style.setProperty("bottom", "auto", "important");
       btn.style.setProperty("top", Math.round(strip.getBoundingClientRect().bottom + 8) + "px", "important");
       btn.style.setProperty("right", "12px", "important");
-      /* وأي نص واقف تحت الزرار ننزّل نصه لتحت (padding على العنصر نفسه) */
-      for (var it = 0; it < 3; it++) {
-        var fr = btn.getBoundingClientRect();
-        var moved = false;
-        var cand = document.querySelectorAll(".route-content *");
-        for (var ci = 0; ci < cand.length; ci++) {
-          var el2 = cand[ci];
-          if (el2 === btn || btn.contains(el2) || el2.contains(btn)) continue;
-          if (el2.children.length > 2) continue;
-          var tx = (el2.textContent || "").trim();
-          if (!tx || tx.length > 60) continue;
-          var r2 = el2.getBoundingClientRect();
-          if (!r2.width || !r2.height || r2.height > 60) continue;
-          if (r2.right < fr.left || r2.left > fr.right || r2.bottom < fr.top || r2.top > fr.bottom) continue;
-          var need = Math.round(fr.bottom - r2.top) + 10;
-          if (need <= 0) continue;
-          var prev = parseFloat(el2.style.marginTop) || 0;
-          el2.style.setProperty("margin-top", (prev + need) + "px", "important");
-          moved = true;
+      /* أي نص واقف تحت الزرار ننزّله لتحت. بدل ما نلف على كل عناصر الصفحة
+         (querySelectorAll("*") + rect لكل واحد = أغلى جزء في الموديول)،
+         بنسأل elementFromPoint عن اللي تحت الزرار بالظبط. */
+      var fr = btn.getBoundingClientRect();
+      var probes = [
+        [Math.round(fr.left + fr.width / 2), Math.round(fr.bottom - 4)],
+        [Math.round(fr.left + fr.width / 2), Math.round(fr.top + 4)]
+      ];
+      for (var pi = 0; pi < probes.length; pi++) {
+        var under = document.elementFromPoint(probes[pi][0], probes[pi][1]);
+        if (!under || under === btn || btn.contains(under)) continue;
+        var host = under;
+        for (var up = 0; up < 4 && host && host !== document.body; up++) {
+          if (host.children.length <= 2) {
+            var tx2 = (host.textContent || "").trim();
+            if (tx2 && tx2.length <= 60) {
+              var r2 = host.getBoundingClientRect();
+              var need = Math.round(fr.bottom - r2.top) + 10;
+              if (need > 0) {
+                var prev = parseFloat(host.style.marginTop) || 0;
+                host.style.setProperty("margin-top", (prev + need) + "px", "important");
+              }
+              break;
+            }
+          }
+          host = host.parentElement;
         }
-        if (!moved) break;
       }
     }
     // شريحة «نسبة الحضور»: لون القديم #F3EBCF بدل #F0E5C0
-    var all = document.querySelectorAll(".route-content *");
-    for (var k = 0; k < all.length; k++) {
-      var el = all[k];
-      if (el.children.length > 1) continue;
+    // بنختار الشريحة بالنص الأول، وبعدين نسأل getComputedStyle عليها لوحدها —
+    // قبل كده كان getComputedStyle على كل عنصر في الصفحة.
+    var chips = document.querySelectorAll(".route-content span");
+    for (var k = 0; k < chips.length; k++) {
+      var el = chips[k];
+      if (el.children.length) continue;
+      if ((el.textContent || "").indexOf("نسبة الحضور") !== 0) continue;
       if (getComputedStyle(el).backgroundColor === "rgb(240, 229, 192)") el.style.setProperty("background-color", "#F3EBCF", "important");
     }
 

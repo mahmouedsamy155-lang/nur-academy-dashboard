@@ -58,12 +58,20 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  /* كانت بتشيل الكلاس وتقرأ offsetWidth وتضيفه تاني = reflow متزامن للصفحة كلها
+     مع كل تنقّل (مع ٣٢٧ صف كان ~٩٦ms للتنقّل على ×6). Web Animations بتعمل نفس
+     الحركة بدون كلاس ولا reflow قسري. */
   function pageIn() {
     var m = document.querySelector("main");
     if (!m) return;
-    m.classList.remove("nur-page-in");
-    void m.offsetWidth;
-    m.classList.add("nur-page-in");
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!m.animate) return;
+      m.animate(
+        [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+        { duration: 200, easing: "cubic-bezier(.2,.8,.3,1)" }
+      );
+    } catch (e) { }
   }
 
   function boot() {
