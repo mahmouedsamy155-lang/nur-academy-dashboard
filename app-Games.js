@@ -31,7 +31,7 @@ const GAMES = [
   { id: "rocket", emoji: "🚀", name: "صاروخ القمر", desc: "الصاروخ يصعد حتى يصل القمر", c: ["#e0e7ff", "#e0f2fe"], kind: "stage", hint: "اسحب الصاروخ ناحية النجوم، وابعد عن الشُهب" },
   { id: "tower", emoji: "🧱", name: "بناء البرج", desc: "كل سورة تضيف طابقًا إلى البرج", c: ["#fff7ed", "#fef3c7"], kind: "stage", hint: "دوس لما الطابق يبقى فوق اللي تحته بالظبط" },
   { id: "climb", emoji: "🧗", name: "تسلّق الجبل", desc: "تسلّق خطوة مع كل سورة حتى القمة", c: ["#fef3c7", "#e7e5e4"], kind: "stage", hint: "دوس على الناحية اللي فيها الصخرة اللي بعدها" },
-  { id: "tree", emoji: "🌳", name: "زراعة الشجرة", desc: "كل سورة تنمّي الشجرة", c: ["#f7fee7", "#d1fae5"], kind: "stage", hint: "دوس لما المؤشر يبقى في النص الذهبي" },
+  { id: "tree", emoji: "🌳", name: "زراعة الشجرة", desc: "كل سورة تنمّي الشجرة", c: ["#f7fee7", "#d1fae5"], kind: "stage", hint: "" },
   { id: "boxes", emoji: "📦", name: "صناديق السور", desc: "كل سورة تفتح صندوقًا جديدًا", c: ["#fef3c7", "#fef08a"], kind: "stage", hint: "تابع الصندوق اللي فيه الجايزة وهو بيتحرك" },
   { id: "apples", emoji: "🧺", name: "جمع التفاح", desc: "كل سورة متقنة تجمع تفاحة في السلة", c: ["#dcfce7", "#bbf7d0"], kind: "stage", hint: "اسحب السلة تحت التفاح" },
   { id: "treasure", emoji: "🗺️", name: "خريطة الكنز", desc: "كل سورة تقرّبك من الكنز", c: ["#fffbeb", "#ffedd5"], kind: "stage", hint: "دوس على أي خانة تمشي ناحيتها، أو اسحب — اجمع الجواهر وابعد عن الفخاخ" },
@@ -1590,10 +1590,10 @@ const CSS = `
 .ng-start.ghost{background:#fff;color:#96762F;border:1.5px solid #e3d9c4;box-shadow:none}
 .ng-arena{position:relative;margin:0 12px 12px;border-radius:18px;overflow:hidden;border:1px solid #e3d9c4;background:#f7f2e4;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
 .ng-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;margin:auto;touch-action:none}
-.ng-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:12.5px;font-weight:700;color:#6b5a35}
-.ng-hud b{color:#2a221a;font-size:14px}
+.ng-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:14px;font-weight:800;color:#6b5a35}
+.ng-hud b{color:#2a221a;font-size:19px;font-weight:900;letter-spacing:.5px}
 .ng-pills{display:flex;gap:6px;align-items:center}
-.ng-pill{background:#f6efdd;border-radius:999px;padding:3px 9px;font-size:11.5px}
+.ng-pill{background:#f6efdd;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800}
 .ng-pill.warn{background:#fdeaea;color:#b04a44}
 .ng-prog{height:6px;background:#efe6d2;border-radius:999px;overflow:hidden;margin:0 14px}
 .ng-prog i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#e3c158);width:0;transition:width .25s}

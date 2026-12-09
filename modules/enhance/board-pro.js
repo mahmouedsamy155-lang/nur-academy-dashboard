@@ -124,7 +124,10 @@
     /* على اللمس: أهداف ≥٤٤px (القلم والممحاة والأحجام والألوان) */
     "@media (pointer:coarse),(max-width:767px){.bp-overlay .bp-tools .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important;border-radius:10px!important}.bp-overlay .bp-tools .bp-dot{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:none!important;max-height:none!important}.bp-overlay .bp-tools .bp-sw{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important}.bp-head .bp-ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}}",
     /* على اللمس: أعمدة الشبكة بعرض الهدف ٤٤px حتى لا تتراكب الأزرار داخل أعمدة ٣٠px */
-    "@media (pointer:coarse),(max-width:767px){.bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:44px!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab{min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:1px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab span{font-size:9px!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-primary{order:-3!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{order:-2!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-dot{order:-1!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sep{order:0!important}}",
+    "@media (pointer:coarse),(max-width:767px){.bp-overlay[data-dock='left'][data-layout='1'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='1'] .bp-tools{grid-template-columns:44px!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='2'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='2'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='3'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='3'] .bp-tools{grid-template-columns:repeat(3,44px)!important;gap:4px!important}.bp-overlay[data-dock='left'][data-layout='grid'] .bp-tools,.bp-overlay[data-dock='right'][data-layout='grid'] .bp-tools{grid-template-columns:repeat(2,44px)!important;gap:4px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab{min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:1px!important}.bp-overlay .bp-tools .bp-menu>summary.bp-lab span{font-size:9px!important}}",
+    ".bp-cbar{display:none}",
+    "@media (pointer:coarse),(max-width:767px){.bp-cbar{display:flex;position:fixed;left:0;right:0;z-index:91;justify-content:center;gap:2px;padding:4px 2px;background:#fff;border-top:1px solid rgba(0,0,0,.1);box-shadow:0 -6px 14px -12px rgba(0,0,0,.4)}.bp-cbar.wrap{flex-wrap:wrap}.bp-cbar .bp-cb{width:44px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:10px}.bp-cbar .bp-cb i{display:block;width:26px;height:26px;border-radius:999px;border:1px solid rgba(0,0,0,.18)}.bp-cbar .bp-cb.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E}.bp-cbar .bp-cb.more{font-family:inherit;font-size:11px;font-weight:800;color:#8a6d2f;background:rgba(183,138,46,.12);border:1px solid rgba(183,138,46,.35)}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{display:none!important}}",
+    ".bp-overlay[data-dock='bottom'] .bp-tools .bp-primary{order:-3!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sw{order:-2!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-dot{order:-1!important}.bp-overlay[data-dock='bottom'] .bp-tools .bp-sep{order:0!important}}",
     ".bp-dot i{display:block;border-radius:999px;background:currentColor}",
     ".bp-dot.on{background:rgba(183,138,46,.2);box-shadow:inset 0 0 0 1px #B78A2E;color:#243024}",
     ".bp-overlay.dark .bp-dot.on{color:#e8efe8}",
@@ -303,6 +306,12 @@
     return el.tools.offsetWidth + 8;
   }
   /* كل سطح سفلي يقعد جانب الرف، ما يركبش فوقه */
+  function placeCbar() {
+    if (!el.cbar || !el.tools) return;
+    var tr = el.tools.getBoundingClientRect();
+    var bottom = Math.max(0, Math.round(window.innerHeight - tr.top));
+    el.cbar.style.bottom = bottom + "px";
+  }
   function layoutBars() {
     var inset = railInset();
     var ml = S.bar.dock === "left" ? inset + "px" : "0px";
@@ -316,6 +325,7 @@
       el.stage.style.paddingLeft = S.bar.dock === "left" ? inset + "px" : "0px";
       el.stage.style.paddingRight = S.bar.dock === "right" ? inset + "px" : "0px";
     }
+    placeCbar();
   }
   function applyBar() {
     var root = el.root, tools = el.tools;
@@ -601,6 +611,30 @@
     tools.appendChild(ce("span", "bp-sep"));
     tools.appendChild(ib("sliders", "الإضافات", openBarConfig));
     root.appendChild(tools);
+
+    /* شريط ألوان مثبّت فوق شريط الأدوات على اللمس: ٧ ألوان ظاهرة + «المزيد» */
+    var cbar = ce("div", "bp-cbar");
+    var moreBtn = null;
+    function cbarBuild(expanded) {
+      cbar.innerHTML = "";
+      var list = expanded ? COLORS : COLORS.slice(0, 6);
+      list.forEach(function (c) {
+        var b = ce("button", "bp-cb" + (S.color === c ? " on" : ""));
+        b.type = "button"; b.title = "لون " + c; b.setAttribute("aria-label", "لون " + c);
+        var i = ce("i"); i.style.background = c; b.appendChild(i);
+        b.onclick = function () { S.color = c; S.eraser = false; sync(); cbarBuild(cbar.classList.contains("wrap")); };
+        cbar.appendChild(b);
+      });
+      if (!expanded) {
+        var m = ce("button", "bp-cb more");
+        m.type = "button"; m.textContent = "المزيد"; m.setAttribute("aria-label", "المزيد من الألوان");
+        m.onclick = function () { cbar.classList.add("wrap"); cbarBuild(true); };
+        cbar.appendChild(m);
+      }
+    }
+    cbarBuild(false);
+    el.cbar = cbar;
+    root.appendChild(cbar);
 
     var stage = ce("div", "bp-stage");
     el.stage = stage;
