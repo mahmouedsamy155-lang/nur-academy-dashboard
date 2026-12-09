@@ -66,6 +66,11 @@
   function teachersCleanup() {
     if (!/noor/.test(location.hash)) return;
     var mine = document.querySelectorAll("input.nur-search");
+    /* مانخفيش بحثنا غير لو التطبيق نفسه عنده خانة بحث ظاهرة (غير بتاعتنا) */
+    var nativeSearch = [].slice.call(main().querySelectorAll("input")).some(function (x) {
+      return !x.classList.contains("nur-search") && (x.placeholder || "").indexOf("بحث") === 0 && x.offsetParent;
+    });
+    if (!nativeSearch) mine = [];
     for (var i = 0; i < mine.length; i++) {
       var w = mine[i].closest("div.relative") || mine[i].parentNode;
       if (w && w.style.display !== "none") w.style.display = "none";

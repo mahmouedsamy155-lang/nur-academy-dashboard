@@ -47,9 +47,15 @@
     var tables = document.querySelectorAll(".route-content table");
     for (var i = 0; i < tables.length; i++) {
       var rows = tables[i].querySelectorAll("tbody tr");
+      var ql = q.toLowerCase();
+      var stud = /noor-students|acad-students/.test((screen() || {}).key || "");
       for (var j = 0; j < rows.length; j++) {
         var t = (rows[j].textContent || "").trim();
-        if (!q || t.indexOf(q) > -1) rows[j].style.removeProperty("display");
+        if (stud && rows[j].children.length > 3) {
+          /* القديم بيبحث في الاسم والهاتف واسم الوالد بس */
+          t = [0, 1, 2].map(function (ci) { return (rows[j].children[ci].textContent || "").trim(); }).join(" ");
+        }
+        if (!q || t.toLowerCase().indexOf(ql) > -1) rows[j].style.removeProperty("display");
         else rows[j].style.setProperty("display", "none", "important");
       }
     }
@@ -64,7 +70,10 @@
     i.className = "nur-search";
     i.placeholder = "بحث...";
     i.style.cssText = "height:38px;width:100%;border:1px solid #e6dcc4;border-radius:10px;background:#fff;font-family:inherit;font-size:12.5px;padding:0 10px;color:#3d3527";
-    i.addEventListener("input", function () { filterRows((i.value || "").trim()); });
+    i.value = lastVal;
+    i.addEventListener("focus", function () { if (own && typeof own === "object") own.focused = true; });
+    i.addEventListener("blur", function () { if (own && typeof own === "object") own.focused = false; });
+    i.addEventListener("input", function () { lastVal = i.value; filterRows((i.value || "").trim()); });
     w.appendChild(i);
     if (own) return w;
     if (prev && prev.parentNode) prev.parentNode.insertBefore(w, prev);
@@ -167,100 +176,75 @@
     document.head.appendChild(st);
   }
 
-  var lastKey = "";
+  var lastKey = "", lastVal = "", own = null;
+
+  function detachOwn() {
+    try {
+      if (own && own.wrap && own.wrap.parentNode) own.wrap.parentNode.removeChild(own.wrap);
+      var olds = document.querySelectorAll(".nur-search-wrap");
+      for (var i = 0; i < olds.length; i++) if (olds[i].parentNode && (!own || olds[i] !== own.wrap)) olds[i].parentNode.removeChild(olds[i]);
+    } catch (e) { }
+    own = null;
+  }
+  function visibleTable() {
+    var ts = document.querySelectorAll(".route-content table");
+    for (var i = 0; i < ts.length; i++) {
+      if (ts[i].offsetParent && ts[i].querySelector("tbody tr")) return ts[i];
+    }
+    return null;
+  }
+  function placeOwn() {
+    var tbl = visibleTable();
+    if (!tbl) return false;
+    /* بره شجرة React: أي إعادة رسم بتشيل اللي جوّه، وده كان بيضيّع اللي بيتكتب */
+    var r = tbl.getBoundingClientRect();
+    own.wrap.style.cssText = "position:fixed;z-index:40;display:flex;align-items:center;gap:8px;width:224px;" +
+      "left:" + Math.max(8, Math.round(r.left + 8)) + "px;top:" + Math.max(60, Math.round(r.top - 46)) + "px";
+    if (!document.contains(own.wrap)) document.body.appendChild(own.wrap);
+    /* إعادة الإدراج بتفقد التركيز — نرجّعه عشان الكتابة ماتضيعش */
+    if (own.input && own.focused) {
+      try {
+        own.input.focus();
+        var n = own.input.value.length;
+        own.input.setSelectionRange(n, n);
+      } catch (e) { }
+    }
+    return true;
+  }
+
   function run() {
     css();
     var s = screen();
-    var old = document.querySelectorAll(".nur-search-wrap,.nur-new-btn,.nur-search-row,.nur-bar-btn");
-    for (var i = 0; i < old.length; i++) if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
-    if (!s) { lastKey = ""; return; }
+    if (!s) return;
     if (!document.querySelector(".route-content")) return;
-    var anchor = null;
-    var btns = document.querySelectorAll(".route-content button");
-    for (var k = 0; k < btns.length; k++) {
-      var t = (btns[k].textContent || "").trim();
-      if (shown(btns[k]) && (t === "لقطة شاشة" || t === "مشاركة اللقطة" || t === "فلتر")) { anchor = btns[k]; break; }
-    }
-    if (anchor) {
-      /* سطرنا لوحده فوق صف أدوات التطبيق: البحث ياخد العرض والأزرار جنبه */
-      var host = anchor.parentNode;
-      while (host && host !== document.querySelector(".route-content")) {
-        var pv = host.parentNode;
-        if (!pv || pv === document.querySelector(".route-content")) break;
-        var cs = getComputedStyle(pv);
-        if (cs.display.indexOf("flex") === -1 || cs.flexDirection.indexOf("row") === -1) break;
-        host = pv;
-      }
-      var row = document.createElement("div");
-      row.className = "nur-search-row";
-      row.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;width:100%";
-      row.appendChild(makeInput(null, true));
-      if (s.bar) {
-        var bs1 = document.createElement("button");
-        bs1.type = "button"; bs1.className = "nur-bar-btn"; bs1.textContent = "لقطة شاشة";
-        bs1.onclick = function () { doShot(false); };
-        row.appendChild(bs1);
-        var bs2 = document.createElement("button");
-        bs2.type = "button"; bs2.className = "nur-bar-btn"; bs2.textContent = "مشاركة اللقطة";
-        bs2.onclick = function () { doShot(true); };
-        row.appendChild(bs2);
-      }
-      if (s.add) {
-        /* لو التطبيق عنده زرار الإضافة بنفسه، مانكررش زرار تاني */
-        var own = false, ab = document.querySelectorAll(".route-content button");
-        for (var z2 = 0; z2 < ab.length; z2++) {
-          var t2 = (ab[z2].textContent || "").trim();
-          if (shown(ab[z2]) && t2 && t2.indexOf(s.add) > -1) { own = true; break; }
-        }
-        if (!own) row.appendChild(makeBtn(s.add));
-      }
-      if (host && host.parentNode) host.parentNode.insertBefore(row, host);
-    } else {
-      var tbl = document.querySelector(".route-content table");
-      if (!tbl || !tbl.parentNode) return;
-      var box = document.createElement("div");
-      box.className = "nur-search-row";
-      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:6px 0 2px;flex-wrap:nowrap;width:100%";
-      box.appendChild(makeInput(null, true));
-      if (s.add) box.appendChild(makeBtn(s.add));
-      if (s.bar) {
-        var q1 = document.createElement("button");
-        q1.type = "button"; q1.className = "nur-bar-btn"; q1.textContent = "لقطة شاشة";
-        q1.onclick = function () { doShot(false); };
-        box.appendChild(q1);
-        var q2 = document.createElement("button");
-        q2.type = "button"; q2.className = "nur-bar-btn"; q2.textContent = "مشاركة اللقطة";
-        q2.onclick = function () { doShot(true); };
-        box.appendChild(q2);
-      }
-      /* السطر جوه الكارت في سطر العنوان زي القديم */
-      var hd = [].slice.call(document.querySelectorAll(".route-content h1,.route-content h2,.route-content h3,.route-content h4")).filter(function (h) { return h.offsetParent && /الاشتراكات/.test(h.textContent || ""); })[0];
-      if (hd && hd.parentNode) hd.parentNode.insertBefore(box, hd.nextSibling);
-      else {
-        var rc2 = document.querySelector(".route-content");
-        if (rc2) rc2.insertBefore(box, rc2.firstChild);
-      }
-    }
-    /* بعض الموديولات بتفضّي نص الأزرار — بنرجّعه */
+    if (lastKey && lastKey !== s.key) { detachOwn(); lastVal = ""; }
+    lastKey = s.key;
+    if (!own) own = { wrap: makeInput(null, true), input: null, focused: false };
+    own.input = own.wrap.querySelector("input");
+    if (!document.contains(own.wrap) || !own.wrap.offsetParent) placeOwn();
+    if (own.input && own.input.value) filterRows((own.input.value || "").trim());
     var nb = document.querySelectorAll(".nur-new-btn");
     for (var z = 0; z < nb.length; z++) {
       var lab = nb[z].getAttribute("data-label");
       if (lab && !(nb[z].textContent || "").trim()) nb[z].textContent = lab;
     }
-    /* لو موديول تاني رسم جدول مكرر على نفس الصفحة، نخلي جدول التطبيق هو الظاهر */
-    var nat = [].slice.call(document.querySelectorAll(".route-content table:not(#nur-acad-tbl)")).filter(function (t) { return t.querySelectorAll("thead th").length === 6 && t.offsetParent; });
-    if (nat.length) {
-      var dup = document.getElementById("nur-acad-tbl");
-      if (dup) { var dw = dup.closest("#nur-acad-wrap") || dup; dw.style.setProperty("display", "none", "important"); }
-    }
-    lastKey = s.key;
   }
 
   setInterval(function () {
     if (!(location.hash || "").match(/^#\/(noor|academies|home|$)/)) return;
     run();
   }, 1200);
-  window.addEventListener("hashchange", function () { setTimeout(run, 500); });
+  var mo = null;
+  try {
+    mo = new MutationObserver(function () {
+      if (!own || !lastKey) return;
+      if (!document.contains(own.wrap) || !own.wrap.offsetParent) placeOwn();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
+  window.addEventListener("scroll", function () { if (own && lastKey) placeOwn(); }, true);
+  window.addEventListener("resize", function () { if (own && lastKey) placeOwn(); });
+  window.addEventListener("hashchange", function () { detachOwn(); lastKey = ""; lastVal = ""; setTimeout(run, 500); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 })();
