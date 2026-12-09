@@ -194,7 +194,7 @@ IMPL.football = function (api) {
     }
     msg = "الحارس صدّها!"; msgT = 1.2; api.sound("bad");
     shots--; api.hud({ lives: shots });
-    if (shots <= 0) { over = true; api.hud({ lives: 0 }); api.lose(); return; }
+    if (shots <= 0) { over = true; api.lose(); return; }
     phase = "aim"; ball = { x: 180, y: 372 }; keeperTo = 180;
   }
   return {
@@ -830,7 +830,7 @@ IMPL.tower = function (api) {
           const last = stack[stack.length - 1];
           const off = Math.abs(falling.x - last.x);
           if (off > last.w * 0.78) {
-            api.sound("bad"); msg = "الطابق وقع! 🧱"; msgT = 1.2; over = true; api.lose(); return;
+            api.sound("bad"); msg = "الطابق وقع! 🧱"; msgT = 1.2; over = true; api.hud({ lives: 0 }); api.lose(); return;
           }
           const w = Math.max(38, last.w - off * 0.55);
           stack.push({ x: falling.x, w });
@@ -881,8 +881,8 @@ IMPL.tower = function (api) {
 
 /* ---------- تسلّق الجبل ---------- */
 IMPL.climb = function (api) {
-  const PL = 8;
-  let idx = 0, lives = 3, timer = 4, over = false, anim = 0, msg = "", msgT = 0, wrongT = 0;
+  const PL = 8, CLIMB_T = 4;
+  let idx = 0, lives = 3, timer = CLIMB_T, over = false, anim = 0, msg = "", msgT = 0, wrongT = 0;
   const side = (i) => i % 2; // 0 شمال ، 1 يمين
   api.hud({ score: 0, lives: 3, progress: 0, sub: "دوس على الناحية اللي فيها الصخرة اللي بعدها" });
   function ledgeY(i) { return GH - 60 - i * 44; }
@@ -895,7 +895,7 @@ IMPL.climb = function (api) {
       if (anim > 0) { anim = Math.max(0, anim - dt * 3.4); return; }
       timer -= dt;
       if (timer <= 0) {
-        lives--; api.sound("bad"); api.hud({ lives }); timer = 4;
+        lives--; api.sound("bad"); api.hud({ lives }); timer = CLIMB_T;
         msg = "بطّأت! ⏱"; msgT = 1;
         if (lives <= 0) { over = true; api.lose(); }
       }
@@ -923,8 +923,8 @@ IMPL.climb = function (api) {
       const cy = ledgeY(idx) - 18 - (anim > 0 ? (ledgeY(Math.min(idx + 1, PL - 1)) - ledgeY(idx)) * (1 - anim) : 0);
       em(ctx, "🧗", cx + (wrongT > 0 ? Math.sin(Date.now() / 40) * 4 : 0), cy, 34);
       ctx.fillStyle = "rgba(40,40,30,.2)"; rr(ctx, 20, GH - 26, GW - 40, 10, 5); ctx.fill();
-      ctx.fillStyle = timer / 2.8 > 0.35 ? "#6cbc57" : "#d9645d";
-      rr(ctx, 20, GH - 26, (GW - 40) * Math.max(0, timer / 2.8), 10, 5); ctx.fill();
+      ctx.fillStyle = timer / CLIMB_T > 0.35 ? "#6cbc57" : "#d9645d";
+      rr(ctx, 20, GH - 26, (GW - 40) * Math.max(0, timer / CLIMB_T), 10, 5); ctx.fill();
       if (msgT > 0) { ctx.fillStyle = "rgba(40,40,30,.66)"; rr(ctx, 96, 120, 168, 46, 14); ctx.fill(); txt(ctx, msg, 180, 143, 17, "#fff"); }
       txt(ctx, "الصخرة " + N(idx + 1) + " / " + N(PL), 180, 22, 15, "#3a4a3a");
     },
@@ -934,7 +934,7 @@ IMPL.climb = function (api) {
       const tapSide = x < GW / 2 ? 0 : 1;
       if (idx + 1 >= PL) return;
       if (tapSide === want) {
-        idx++; anim = 1; timer = 4; api.sound("ok");
+        idx++; anim = 1; timer = CLIMB_T; api.sound("ok");
         api.hud({ score: idx, progress: idx / (PL - 1) });
         if (idx >= PL - 1) { over = true; api.sound("win"); api.win({ score: PL }); }
       } else {
