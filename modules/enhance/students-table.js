@@ -8,7 +8,7 @@
   window.__nurStudentsTable = true;
 
   var S = { students: [], teachers: [], academies: [], lessons: [], q: "" };
-  var root = null, hidden = [], writing = false, origAdd = null, editing = false;
+  var root = null, hidden = [], writing = false, origAdd = null, editing = false, guardT = null, hiddenDone = false;
 
   var NS = "http://www.w3.org/2000/svg";
   function ico(kind) {
@@ -572,6 +572,7 @@
     var keep = tl ? (tl.closest(".mb-3") || tl.parentElement) : null;
     var targets = [];
     Array.prototype.slice.call(pn.children).forEach(function (ch) {
+      if (ch === root || (ch.id || "").indexOf("nur-") === 0) return;
       if (keep && (ch === keep || ch.contains(keep))) {
         Array.prototype.slice.call(ch.children).forEach(function (sib) {
           if (sib === keep || sib.contains(keep)) return;
@@ -586,7 +587,24 @@
     targets.forEach(function (t) { hidden.push({ el: t, disp: t.style.display }); t.style.display = "none"; });
   }
 
+  /* صفوف ظاهرة = موجودة في الـDOM وارتفاعها أكبر من صفر (مش مخفية بـdisplay أو ارتفاع ٠) */
+  function visibleRows(t) {
+    var n = 0, rows = t.querySelectorAll("tbody tr");
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.getBoundingClientRect().height > 0) n++;
+    }
+    return n;
+  }
+  /* حارس دوري خفيف: بيقرأ ارتفاع الصفوف بس (من غير أي كتابة في الـDOM)،
+     ولو التطبيق مبقى بيرسم صفوف ظاهرة بنبني جدولنا في نفس اللحظة. */
+  function armGuard(ms) {
+    if (guardT) return;
+    guardT = setTimeout(function () { guardT = null; try { sync(); } catch (e) { } }, ms);
+  }
   function restore() {
+    if (guardT) { clearTimeout(guardT); guardT = null; }
+    hiddenDone = false;
     hidden.forEach(function (h) { if (h.el && h.el.style) h.el.style.display = (h.disp === "none" ? "" : h.disp); });
     hidden = [];
     if (root && root.parentNode) root.parentNode.removeChild(root);
@@ -605,12 +623,15 @@
     /* قرار: جدول التطبيق هو الجدول — لو بيرسم صفوف حقيقية منبنيش جدول موازي،
        وبنشيل جدولنا من الـDOM (كان بيبقى جدول مخفي بيتعملّه رندر على الفاضي). */
     var nat = pn.querySelector("table.w-full");
-    if (nat && nat.querySelectorAll("tbody tr").length > 0) {
+    if (nat && visibleRows(nat) > 0) {
       if (root && root.parentNode) root.parentNode.removeChild(root);
       root = null;
-      nat.style.removeProperty("display");
+      if (nat.style.display) nat.style.removeProperty("display");
       var box = nat.closest(".overflow-x-auto") || nat.parentElement;
-      if (box && box.style) box.style.removeProperty("display");
+      if (box && box.style && box.style.display) box.style.removeProperty("display");
+      /* حارس الظهور: بنشيل جدولنا بس لما التطبيق بيرسم صفوف ظاهرة فعلاً.
+         لو الصفوف اختفت بعدين (راوت/تحميل/فشل) بنرجع جدولنا في نفس اللحظة. */
+      armGuard(1500);
       return;
     }
     if (root && root.parentNode === pn) return;
@@ -620,7 +641,6 @@
       if (c) origAdd = c;
     }
     injectCSS();
-    hideContent(pn, hidden);
     root = ce("div"); root.id = "nur-students";
     pn.appendChild(root);
     writing = true; root.innerHTML = ""; writing = false;
@@ -628,25 +648,34 @@
     var loadBox = ce("div", "st-loading", "بيتم التحميل…");
     loadBox.style.cssText = "padding:28px 12px;text-align:center;color:#8a7f6a;font-size:13px";
     root.appendChild(loadBox);
+    /* مش بنخفي محتوى التطبيق غير لما جدولنا يبقى فيه صفوف ظاهرة فعلًا.
+       لو مفيش صفوف (بيانات لسه/فشل)، بنشيل جدولنا ونسيب شاشة التطبيق زي ما هي
+       — الصفحة الفاضية أسوأ من التكرار. */
+    function settle() {
+      if (!root || root.parentNode !== pn) return;
+      var shown = root.querySelectorAll("table tbody tr").length;
+      if (shown > 0) { if (!hiddenDone) { hideContent(pn, hidden); hiddenDone = true; } }
+      else { restore(); }
+    }
     /* نرندر على طول — وأي داتا توصل بعدين (hydration) بتعمل re-render */
     var firstN = -1;
     load().then(function () {
       firstN = S.students.length;
-      render();
+      render(); settle();
       [300, 800, 1500, 2500, 4000].forEach(function (ms) {
         setTimeout(function () {
           load().then(function () {
-            if (S.students.length !== firstN && root) { firstN = S.students.length; render(); }
+            if (S.students.length !== firstN && root) { firstN = S.students.length; render(); settle(); }
           }).catch(function () { });
         }, ms);
       });
-    }).catch(function () { render(); });
+    }).catch(function () { render(); settle(); });
     /* حارس: لو «بيتم التحميل…» لسه ظاهر بعد ٢٫٥ث (قاعدة البيانات بطيئة/اتأخرت) نعيد المحاولة ونرسم،
        بدل ما يفضل عالق. بيتكرر لحد ٣ مرات. */
     (function guard(n) {
       setTimeout(function () {
         if (!root || !root.querySelector(".st-loading")) return;
-        load().then(function () { render(); }, function () { render(); });
+        load().then(function () { render(); settle(); }, function () { render(); settle(); });
         if (n < 3) guard(n + 1);
       }, 2500);
     })(1);
@@ -660,7 +689,20 @@
       if (old && old.parentNode) old.parentNode.removeChild(old);
       root = null;
       sync();
-    } catch (e) { /* تجاهل */ }
+    } catch (e) { try { console.warn("[nur-students] sync error", e && e.message); } catch (_) { } }
+  };
+  window.__nurStudentsDebug = function () {
+    var h = location.hash || "";
+    var pn = document.querySelector(".route-content");
+    var nat = pn ? pn.querySelector("table.w-full") : null;
+    var sels = Array.prototype.slice.call(document.querySelectorAll('button[aria-selected="true"]')).map(function (b) { return (b.textContent || "").trim(); });
+    return {
+      hash: h, tab: activeTab(), sels: sels,
+      hasPn: !!pn, pns: document.querySelectorAll(".route-content").length,
+      nat: !!nat, natRows: nat ? nat.querySelectorAll("tbody tr").length : -1,
+      natVis: nat ? visibleRows(nat) : -1,
+      root: !!root, hiddenN: hidden.length, editing: editing, writing: writing
+    };
   };
   function start() {
     var t = null;
