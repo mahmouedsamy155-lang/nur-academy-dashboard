@@ -61,20 +61,21 @@
       }
     }
     /* الجدول لازم يتّسع في ٣٦٠: أعمدة مضغوطة ومحتوى بيلف بدل ما يخرج برّه الشاشة */
+    dlg.classList.add("nur-pay-log");
     tbl.classList.add("nur-pay-tbl");
     tbl.style.minWidth = "0";
     tbl.style.width = "100%";
     if (!document.getElementById("nur-pay-css")) {
       var st = document.createElement("style");
       st.id = "nur-pay-css";
-      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
-        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
-        '[role="dialog"] table.nur-pay-tbl th:nth-child(1){width:26%!important}' +
-        '[role="dialog"] table.nur-pay-tbl th:nth-child(3){width:22%!important}' +
-        '[role="dialog"] table.nur-pay-tbl th:nth-child(5){width:22%!important}' +
-        '@media (max-width:430px){[role="dialog"] table.nur-pay-tbl th:nth-child(4),[role="dialog"] table.nur-pay-tbl td:nth-child(4),' +
-        '[role="dialog"] table.nur-pay-tbl th:nth-child(6),[role="dialog"] table.nur-pay-tbl td:nth-child(6),' +
-        '[role="dialog"] table.nur-pay-tbl th:nth-child(7),[role="dialog"] table.nur-pay-tbl td:nth-child(7){display:none!important}}' +
+      st.textContent = '[role="dialog"].nur-pay-log table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
+        '[role="dialog"].nur-pay-log table th,[role="dialog"].nur-pay-log table td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(1){width:26%!important}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(3){width:22%!important}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(5){width:22%!important}' +
+        '@media (max-width:430px){[role="dialog"].nur-pay-log table th:nth-child(4),[role="dialog"].nur-pay-log table td:nth-child(4),' +
+        '[role="dialog"].nur-pay-log table th:nth-child(6),[role="dialog"].nur-pay-log table td:nth-child(6),' +
+        '[role="dialog"].nur-pay-log table th:nth-child(7),[role="dialog"].nur-pay-log table td:nth-child(7){display:none!important}}' +
         '.nur-pay-sub{display:block;margin-top:2px;font-size:10px;color:#8a7b55;white-space:normal}';
       document.head.appendChild(st);
     }
@@ -130,7 +131,8 @@
     }
 
     if (window.innerWidth <= 430) {
-      rows(tbl).forEach(function (tr) {
+      [].slice.call(dlg.querySelectorAll("table")).forEach(function (tb) {
+      rows(tb).forEach(function (tr) {
         if (!tr.cells || tr.cells.length < 7 || tr.querySelector(".nur-pay-sub")) return;
         var actor = (tr.cells[5].textContent || "").trim();
         var notes = (tr.cells[6].textContent || "").trim();
@@ -144,6 +146,7 @@
         sp.className = "nur-pay-sub";
         sp.textContent = bits.join(" · ");
         tr.cells[0].appendChild(sp);
+      });
       });
     }
 
