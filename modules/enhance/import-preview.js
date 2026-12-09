@@ -802,6 +802,8 @@
       if (inp.getAttribute("data-nur-imp") === "1") return;
       /* ملفات السبورة/الأدوات ليها قارئها الخاص — مش نسخة احتياطية */
       if (inp.hasAttribute("data-nur-board-open") || (inp.closest && inp.closest(".bp-overlay"))) return;
+      /* صور مكتبة الصور ليها قارئها — مش نسخة احتياطية */
+      if (inp.getAttribute("data-nur-img") === "1") return;
       if (BYPASS) return;
       var file = inp.files && inp.files[0];
       if (!file) return;

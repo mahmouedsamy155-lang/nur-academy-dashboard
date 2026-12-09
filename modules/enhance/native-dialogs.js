@@ -135,7 +135,8 @@
       box.appendChild(row);
       ov.appendChild(box);
 
-      function check() {
+      var touched = false;
+      function check(show) {
         var v = String(inp.value == null ? "" : inp.value);
         var msg = "";
         if (o.validate) { msg = o.validate(v) || ""; }
@@ -147,17 +148,19 @@
         } else if (kind !== "textarea" && !v.trim()) {
           msg = "الحقل مطلوب";
         }
-        err.textContent = msg;
+        /* الرسالة الحمرا متظهرش قبل ما يلمس الحقل أو يدوس حفظ */
+        err.textContent = (touched || show) ? msg : "";
         ok.disabled = !!msg;
         return !msg;
       }
-      inp.addEventListener("input", check);
-      ok.addEventListener("click", function () { if (check()) close(String(inp.value).trim()); });
+      inp.addEventListener("input", function () { touched = true; check(); });
+      inp.addEventListener("blur", function () { touched = true; check(); });
+      ok.addEventListener("click", function () { if (check(true)) close(String(inp.value).trim()); });
       cancel.addEventListener("click", function () { close(null); });
       ov.addEventListener("mousedown", function (e) { if (e.target === ov) close(null); });
       var onKey = function (e) {
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(null); }
-        else if (e.key === "Enter" && kind !== "textarea") { e.preventDefault(); e.stopPropagation(); if (check()) close(String(inp.value).trim()); }
+        else if (e.key === "Enter" && kind !== "textarea") { e.preventDefault(); e.stopPropagation(); if (check(true)) close(String(inp.value).trim()); }
       };
       document.addEventListener("keydown", onKey, true);
       document.body.appendChild(ov);
