@@ -194,7 +194,7 @@ IMPL.football = function (api) {
     }
     msg = "الحارس صدّها!"; msgT = 1.2; api.sound("bad");
     shots--; api.hud({ lives: shots });
-    if (shots <= 0) { over = true; api.lose(); return; }
+    if (shots <= 0) { over = true; api.hud({ lives: 0 }); api.lose(); return; }
     phase = "aim"; ball = { x: 180, y: 372 }; keeperTo = 180;
   }
   return {
@@ -882,7 +882,7 @@ IMPL.tower = function (api) {
 /* ---------- تسلّق الجبل ---------- */
 IMPL.climb = function (api) {
   const PL = 8;
-  let idx = 0, lives = 3, timer = 2.8, over = false, anim = 0, msg = "", msgT = 0, wrongT = 0;
+  let idx = 0, lives = 3, timer = 4, over = false, anim = 0, msg = "", msgT = 0, wrongT = 0;
   const side = (i) => i % 2; // 0 شمال ، 1 يمين
   api.hud({ score: 0, lives: 3, progress: 0, sub: "دوس على الناحية اللي فيها الصخرة اللي بعدها" });
   function ledgeY(i) { return GH - 60 - i * 44; }
@@ -895,7 +895,7 @@ IMPL.climb = function (api) {
       if (anim > 0) { anim = Math.max(0, anim - dt * 3.4); return; }
       timer -= dt;
       if (timer <= 0) {
-        lives--; api.sound("bad"); api.hud({ lives }); timer = 2.8;
+        lives--; api.sound("bad"); api.hud({ lives }); timer = 4;
         msg = "بطّأت! ⏱"; msgT = 1;
         if (lives <= 0) { over = true; api.lose(); }
       }
@@ -934,7 +934,7 @@ IMPL.climb = function (api) {
       const tapSide = x < GW / 2 ? 0 : 1;
       if (idx + 1 >= PL) return;
       if (tapSide === want) {
-        idx++; anim = 1; timer = 2.8; api.sound("ok");
+        idx++; anim = 1; timer = 4; api.sound("ok");
         api.hud({ score: idx, progress: idx / (PL - 1) });
         if (idx >= PL - 1) { over = true; api.sound("win"); api.win({ score: PL }); }
       } else {
@@ -949,7 +949,7 @@ IMPL.climb = function (api) {
 
 /* ---------- زراعة الشجرة ---------- */
 IMPL.tree = function (api) {
-  let marker = 0, dir = 1, speed = 0.85, stage = 0, lives = 3, over = false, zone = [0.42, 0.58], msg = "", msgT = 0;
+  let marker = 0, dir = 1, speed = 0.85, stage = 0, lives = 3, over = false, zone = [0.34, 0.66], msg = "", msgT = 0;
   api.hud({ score: 0, lives: 3, progress: 0, sub: "دوس في المنطقة الذهبية ٥ مرات" });
   return {
     update(dt) {
@@ -1656,6 +1656,11 @@ const CSS = `
 .ng-lock .ng-panel{width:100%;max-width:100%}
 .ng-lock h4{font-family:Amiri,serif;font-size:22px;margin:0}
 .ng-lock p{margin:0;font-size:13px;color:#8a7550}
+/* --- عرض الكانفس: يملأ عرض الكارت بدل 201-278px --- */
+.ng-play{overflow-y:auto;overflow-x:hidden}
+.ng-play .ng-arena{flex:0 0 auto;min-height:0}
+.ng-play .ng-canvas{width:100%;height:auto;max-height:none;max-width:100%}
+.ng-hint{font-size:11.5px;line-height:1.35}
 `;
 function useCss() {
   useEffect(() => {
