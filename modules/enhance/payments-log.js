@@ -67,9 +67,11 @@
     if (!document.getElementById("nur-pay-css")) {
       var st = document.createElement("style");
       st.id = "nur-pay-css";
-      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;font-size:11px!important}' +
-        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:5px 3px!important;white-space:nowrap!important;font-size:11px!important;line-height:1.35}' +
-        '[role="dialog"] table.nur-pay-tbl td:first-child{white-space:normal!important}' +
+      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
+        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
+        '[role="dialog"] table.nur-pay-tbl th:nth-child(1){width:26%!important}' +
+        '[role="dialog"] table.nur-pay-tbl th:nth-child(3){width:22%!important}' +
+        '[role="dialog"] table.nur-pay-tbl th:nth-child(5){width:22%!important}' +
         '@media (max-width:430px){[role="dialog"] table.nur-pay-tbl th:nth-child(6),[role="dialog"] table.nur-pay-tbl td:nth-child(6),' +
         '[role="dialog"] table.nur-pay-tbl th:nth-child(7),[role="dialog"] table.nur-pay-tbl td:nth-child(7){display:none!important}}' +
         '.nur-pay-sub{display:block;margin-top:2px;font-size:10px;color:#8a7b55;white-space:normal}';
