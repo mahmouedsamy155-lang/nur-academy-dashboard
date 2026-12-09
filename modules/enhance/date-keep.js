@@ -124,43 +124,6 @@
   document.addEventListener("blur", function (e) { syncToModel(e.target); }, true);
   document.addEventListener("change", function (e) { syncToModel(e.target); }, true);
 
-  /* بند ٥ — درع أخير: أي كود بيمسح قيمة حقل تاريخ/وقت جوّه نافذة، بنمسكه من الـsetter نفسه.
-     المستخدم لو مسح بنفسه، حدث `input` الموثوق بيوصل في نفس اللحظة → مفيش إرجاع.
-     المسح البرمجي (إعادة رسم/ريسِت) مبيلحقش يبعت حدث موثوق → بنرجّع القيمة بعد ١٥٠ مللي. */
-  var lastUserInputAt = 0;
-  document.addEventListener("input", function (e) {
-    if (e.isTrusted && e.target && e.target.tagName === "INPUT") lastUserInputAt = Date.now();
-  }, true);
-  var _vdesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-  var _vset = _vdesc.set, _vget = _vdesc.get;
-  Object.defineProperty(HTMLInputElement.prototype, "value", {
-    configurable: true,
-    get: function () { return _vget.call(this); },
-    set: function (v) {
-      var el = this;
-      var t = Date.now();
-      if (String(v) === "" && (el.type === "date" || el.type === "time") && el.closest && el.closest('[role="dialog"]')) {
-        var dlg = el.closest('[role="dialog"]');
-        var k = null, stored = null;
-        try { k = keyOf(el, dlg); stored = STORE[k]; } catch (e) { }
-        var userEdit = t - lastUserInputAt < 400;
-        if (stored && !userEdit) {
-          _vset.call(el, v);
-          setTimeout(function () {
-            try {
-              if (el.isConnected && !el.value && STORE[k]) {
-                nativeSet(el, STORE[k]);
-                console.warn("[nur-date-keep] منعت مسح الحقل ورجّعت:", STORE[k]);
-              }
-            } catch (e) { }
-          }, 150);
-          return;
-        }
-      }
-      return _vset.call(el, v);
-    }
-  });
-
   /* مفيش بولينج: البولينج كان بيكتب الموديل الفاضي فوق اللي المستخدم كتبه. */
   new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
   window.__nurDateKeepStore = function () { return STORE; };

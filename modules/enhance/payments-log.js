@@ -1,0 +1,124 @@
+/* ============================================================
+   payments-log.js — «سجل الدفعات»: فلتر بنوع العملية.
+   القديم بيسجّل كل حركة مالية في سجل واحد بأنواع (تحصيل اشتراك / صرف راتب / تسوية…)،
+   فالفلتر بيعرض نفس الأنواع اللي في السجل نفسه — مفيش نوع مخترع من عندنا.
+   مفيش أي كتابة في البيانات: الفلتر بيخفي صفوف بس.
+   ============================================================ */
+(function () {
+  "use strict";
+  if (window.__nurPaymentsLog) return;
+  window.__nurPaymentsLog = true;
+
+  function logDialog() {
+    var dlgs = document.querySelectorAll('[role="dialog"]');
+    for (var i = 0; i < dlgs.length; i++) {
+      var t = (dlgs[i].querySelector("h2,[role=heading]") || {}).textContent || "";
+      if (/سجل الدفعات/.test(t)) return dlgs[i];
+    }
+    return null;
+  }
+  function rows(tbl) {
+    return [].slice.call(tbl.querySelectorAll("tbody tr"));
+  }
+  function kindOf(tr) {
+    var c = tr.cells && tr.cells[0];
+    return c ? (c.textContent || "").trim() : "";
+  }
+
+  var activeKind = "";
+
+  function build(dlg) {
+    var tbl = dlg.querySelector("table");
+    if (!tbl) return;
+    if (dlg.querySelector(".nur-pay-filter")) { reapply(dlg, tbl); return; }
+    var kinds = [];
+    rows(tbl).forEach(function (tr) {
+      var k = kindOf(tr);
+      if (k && kinds.indexOf(k) < 0) kinds.push(k);
+    });
+    if (kinds.length < 2) return;   /* نوع واحد = فلتر بلا معنى */
+
+    var wrap = document.createElement("div");
+    wrap.className = "nur-pay-filter";
+    wrap.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px";
+
+    var lab = document.createElement("span");
+    lab.textContent = "نوع العملية:";
+    lab.style.cssText = "font-size:12px;font-weight:700;color:#6b5a24";
+    wrap.appendChild(lab);
+
+    function chip(txt, val) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = txt;
+      b.setAttribute("data-val", val);
+      b.style.cssText = "height:30px;padding:0 10px;border-radius:9px;border:1px solid #e2d7bd;background:#fff;color:#3d3527;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer";
+      b.onclick = function () { apply(val); };
+      return b;
+    }
+    wrap.appendChild(chip("الكل", ""));
+    kinds.forEach(function (k) { wrap.appendChild(chip(k, k)); });
+
+    function apply(val) {
+      activeKind = val;
+      [].slice.call(wrap.querySelectorAll("button")).forEach(function (b) {
+        var on = b.getAttribute("data-val") === val;
+        b.style.background = on ? "#c9a227" : "#fff";
+        b.style.color = on ? "#fff" : "#3d3527";
+        b.style.borderColor = on ? "#c9a227" : "#e2d7bd";
+      });
+      var shown = 0;
+      rows(tbl).forEach(function (tr) {
+        var ok = !val || kindOf(tr) === val;
+        if (ok) tr.style.removeProperty("display");
+        else tr.style.setProperty("display", "none", "important");
+        if (ok) shown++;
+      });
+      var empty = dlg.querySelector(".nur-pay-empty");
+      if (!shown) {
+        if (!empty) {
+          empty = document.createElement("div");
+          empty.className = "nur-pay-empty";
+          empty.textContent = "مفيش حركات من النوع ده";
+          empty.style.cssText = "padding:10px;font-size:12px;color:#8a7b55";
+          tbl.parentElement.insertBefore(empty, tbl.nextSibling);
+        }
+      } else if (empty) { empty.remove(); }
+      wrap.setAttribute("data-active", val);
+    }
+
+    tbl.parentElement.insertBefore(wrap, tbl);
+    var tbody = tbl.querySelector("tbody");
+    if (tbody) new MutationObserver(function () { reapply(dlg, tbl); }).observe(tbody, { childList: true, subtree: true });
+    apply("");
+    wrap.setAttribute("data-kinds", String(kinds.length));
+  }
+
+  /* إعادة الرسم بتعيد بناء الصفوف، فالفلتر لازم يترجع يتطبّق بعد كل تغيير */
+  function reapply(dlg, tbl) {
+    if (!activeKind) return;
+    var shown = 0;
+    rows(tbl).forEach(function (tr) {
+      var ok = kindOf(tr) === activeKind;
+      if (ok) tr.style.removeProperty("display");
+      else tr.style.setProperty("display", "none", "important");
+      if (ok) shown++;
+    });
+    var empty = dlg.querySelector(".nur-pay-empty");
+    if (!shown && !empty) {
+      empty = document.createElement("div");
+      empty.className = "nur-pay-empty";
+      empty.textContent = "مفيش حركات من النوع ده";
+      empty.style.cssText = "padding:10px;font-size:12px;color:#8a7b55";
+      if (tbl.parentElement) tbl.parentElement.insertBefore(empty, tbl.nextSibling);
+    } else if (shown && empty) { empty.remove(); }
+  }
+
+  function run() {
+    var dlg = logDialog();
+    if (dlg) build(dlg);
+  }
+  new MutationObserver(function () { setTimeout(run, 60); })
+    .observe(document.body, { childList: true, subtree: true });
+  setTimeout(run, 800);
+})();
