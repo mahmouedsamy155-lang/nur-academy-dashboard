@@ -150,7 +150,7 @@
     var head = ce("div", "at-head");
     var box = ce("div");
     box.appendChild(ce("h3", "at-title", "قوالب الرسائل"));
-    box.appendChild(ce("p", "at-sub", "ثمانية قوالب جاهزة — عدّل القالب ثم أرسله على واتساب أو انسخه."));
+    box.appendChild(ce("p", "at-sub", "ثمانية قوالب — اكتب نص القالب ثم أرسله على واتساب أو انسخه."));
     head.appendChild(box);
     root.appendChild(head);
 
@@ -272,14 +272,22 @@
     writing = false;
   }
 
-  function activeTab() {
-    var b = document.querySelector('button[aria-selected="true"]');
-    return b ? (b.textContent || "").trim() : "";
+  /* التاب المختار — جوّه حاوية التابات بس.
+     كان بيمسك أول [aria-selected=true] في المستند كله، وده دايماً التاب الخارجي
+     («الأكاديميات») فالشاشة ماكانتش بتفتح. */
+  function tabOn(name) {
+    var list = document.querySelectorAll('[role="tab"],[role="tablist"] button');
+    for (var i = 0; i < list.length; i++) {
+      if ((list[i].textContent || "").trim() !== name) continue;
+      return list[i].getAttribute("aria-selected") === "true" ||
+        /(^|\s)(active|selected|is-active)(\s|$)/.test(list[i].className || "");
+    }
+    return false;
   }
 
   function sync() {
     if (writing) return;
-    var on = activeTab() === "نظام الأكاديمية";
+    var on = tabOn("نظام الأكاديمية");
     var pn = document.querySelector(".route-content");
     if (!on || !pn) {
       if (root && root.parentNode) root.parentNode.removeChild(root);
