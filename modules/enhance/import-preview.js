@@ -574,6 +574,8 @@
       var inp = e.target;
       if (!inp || inp.tagName !== "INPUT" || inp.type !== "file") return;
       if (inp.getAttribute("data-nur-imp") === "1") return;
+      /* ملفات السبورة/الأدوات ليها قارئها الخاص — مش نسخة احتياطية */
+      if (inp.hasAttribute("data-nur-board-open") || (inp.closest && inp.closest(".bp-overlay"))) return;
       if (BYPASS) return;
       var file = inp.files && inp.files[0];
       if (!file) return;

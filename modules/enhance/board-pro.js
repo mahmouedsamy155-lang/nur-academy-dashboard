@@ -2919,7 +2919,7 @@
       loadBoardFile(f);
       setTimeout(function () { if (inp.parentNode) inp.parentNode.removeChild(inp); }, 1500);
     };
-    inp.addEventListener("change", take);
+    inp.addEventListener("change", function (e) { e.stopPropagation(); take(); });
     inp.addEventListener("input", take);
     inp.click();
   }
