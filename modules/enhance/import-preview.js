@@ -312,19 +312,66 @@
       }
       if (payRows.length) putRows(payRows);
 
-      /* قوالب الشهادات وسجلاتها: بتتحفظ في جداول مستقلة عشان شاشة الشهادات
-         تقرا منها (كانت بتتحفظ ومش بتتعرض أصلًا). */
-      var certRows = [];
-      [["certTemplates", m.certTemplates], ["certRecords", m.certRecords]].forEach(function (pair) {
-        var tname = pair[0], arr = pair[1];
-        if (!Array.isArray(arr)) return;
-        arr.forEach(function (it, i) {
-          if (!it || typeof it !== "object") return;
-          var id = it.id || (tname + "-" + i);
-          certRows.push({ key: tname + ":" + id, table: tname, value: it });
+      /* الشهادات: مصدر واحد للحقيقة هو جدول certificates (شاشة «الشهادات
+         الصادرة» هي اللي بتقراه). القوالب القديمة بتتحول لنفس الجدول كسجل
+         بعنوان «قالب شهادة» عشان تفتح وتتطبع من غير ما تضيع. */
+      var tplRows = [];
+      (m.certTemplates || []).forEach(function (it, i) {
+        if (!it || typeof it !== "object") return;
+        var id = it.id || ("tpl-" + i);
+        tplRows.push({
+          key: "certificates:" + id,
+          table: "certificates",
+          value: {
+            id: id,
+            title: "قالب شهادة" + (it.name ? " — " + it.name : ""),
+            student_name: null,
+            body: JSON.stringify({
+              items: it.items || [],
+              bg: it.bg || "",
+              bgImage: it.image || it.bgImage || it.dataUrl || ""
+            }),
+            date: "",
+            legacy: it
+          }
         });
       });
-      if (certRows.length) putRows(certRows);
+      if (tplRows.length) putRows(tplRows);
+
+      /* سجلات الشهادات لازم تدخل جدول certificates اللي شاشة «الشهادات الصادرة»
+         بتقرا منه: {title, student_name, body(JSON نص), date}. */
+      var issued = [];
+      function stuNameOf(it) {
+        var n = it.studentName || it.student_name || it.student || it.name || "";
+        if (n) return String(n);
+        var sid = it.studentId || it.student_id || "";
+        if (!sid) return "";
+        var list = m.students || [];
+        for (var i2 = 0; i2 < list.length; i2++) {
+          if (list[i2] && String(list[i2].id) === String(sid)) return String(list[i2].name || "");
+        }
+        return "";
+      }
+      (m.certRecords || []).forEach(function (it, i) {
+        if (!it || typeof it !== "object") return;
+        var id = it.id || ("cert-" + i);
+        var items = it.items || it.fields || it.rows || [];
+        var bg = it.bg || it.background || "";
+        var img = it.image || it.bgImage || it.dataUrl || it.png || it.src || "";
+        issued.push({
+          key: "certificates:" + id,
+          table: "certificates",
+          value: {
+            id: id,
+            title: it.title || it.templateName || it.certTitle || "شهادة تقدير",
+            student_name: stuNameOf(it),
+            body: JSON.stringify({ items: items, bg: bg, bgImage: img }),
+            date: it.date || it.issueDate || it.issuedAt || it.createdAt || "",
+            legacy: it
+          }
+        });
+      });
+      if (issued.length) putRows(issued);
 
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
