@@ -164,7 +164,7 @@
           var td = document.createElement("td");
           td.colSpan = 3;
           td.textContent = bits.join(" · ");
-          td.style.cssText = "padding:0 1px 6px;font-size:10px;color:#8a7b55;border:0;white-space:normal";
+          td.style.cssText = "padding:0 1px 6px;font-size:10px;color:#8a7b55;border:0;white-space:normal;text-align:start";
           sub.appendChild(td);
           tr.parentNode.insertBefore(sub, tr.nextSibling);
         });
