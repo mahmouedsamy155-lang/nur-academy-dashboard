@@ -19,7 +19,12 @@
     "cursor:pointer;border:1px solid #e2d7bd;background:#fff;color:#5c5344}" +
     "#nur-dlg-ov button.ok{background:#c9a227;border-color:#c9a227;color:#fff}" +
     "#nur-dlg-ov button.ok.danger{background:#b4453b;border-color:#b4453b}" +
-    "#nur-dlg-ov button:focus-visible{outline:2px solid #c9a227;outline-offset:2px}";
+    "#nur-dlg-ov button:focus-visible{outline:2px solid #c9a227;outline-offset:2px}" +
+    "#nur-dlg-ov .nur-dlg-in{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;color:#2f2718;" +
+    "border:1px solid #e2d7bd;border-radius:10px;padding:10px 12px;margin:0 0 6px;background:#fffdf8}" +
+    "#nur-dlg-ov .nur-dlg-in:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 2px #f6ecc9}" +
+    "#nur-dlg-ov .nur-dlg-err{min-height:16px;margin:0 0 10px;font-size:12px;color:#b4453b}" +
+    "#nur-dlg-ov button[disabled]{opacity:.45;cursor:not-allowed}";
 
   function style() {
     if (document.getElementById("nur-dlg-css")) return;
@@ -87,6 +92,82 @@
     });
   }
 
+  function buildPrompt(a) {
+    var o = norm(a);
+    var kind = o.kind || "text";
+    style();
+    if (open) close(false);
+    return new Promise(function (resolve) {
+      var ov = document.createElement("div");
+      ov.id = "nur-dlg-ov";
+      ov.setAttribute("role", "alertdialog");
+      ov.setAttribute("aria-modal", "true");
+      var box = document.createElement("div");
+      box.className = "nur-dlg-box";
+      var h = document.createElement("h3");
+      h.textContent = o.title || "إدخال";
+      box.appendChild(h);
+      if (o.body) { var p0 = document.createElement("p"); p0.textContent = o.body; box.appendChild(p0); }
+      var inp;
+      if (kind === "textarea") {
+        inp = document.createElement("textarea");
+        inp.rows = 3;
+      } else {
+        inp = document.createElement("input");
+        inp.type = kind === "number" ? "number" : "text";
+        if (kind === "number") { inp.setAttribute("inputmode", "numeric"); inp.min = "1"; inp.step = "1"; }
+      }
+      inp.className = "nur-dlg-in";
+      if (o.placeholder) inp.placeholder = o.placeholder;
+      if (o.value != null) inp.value = String(o.value);
+      box.appendChild(inp);
+      var err = document.createElement("p");
+      err.className = "nur-dlg-err";
+      box.appendChild(err);
+      var row = document.createElement("div");
+      row.className = "nur-dlg-row";
+      var ok = document.createElement("button");
+      ok.className = "ok" + (o.danger ? " danger" : "");
+      ok.textContent = o.okText || "حفظ";
+      var cancel = document.createElement("button");
+      cancel.textContent = o.cancelText || "إلغاء";
+      row.appendChild(ok); row.appendChild(cancel);
+      box.appendChild(row);
+      ov.appendChild(box);
+
+      function check() {
+        var v = String(inp.value == null ? "" : inp.value);
+        var msg = "";
+        if (o.validate) { msg = o.validate(v) || ""; }
+        else if (kind === "number") {
+          var n = Number(v);
+          if (v.trim() === "") msg = "اكتب رقم";
+          else if (!isFinite(n)) msg = "الرقم غير صحيح";
+          else if (!(n > 0)) msg = "لازم يكون أكبر من صفر";
+        } else if (kind !== "textarea" && !v.trim()) {
+          msg = "الحقل مطلوب";
+        }
+        err.textContent = msg;
+        ok.disabled = !!msg;
+        return !msg;
+      }
+      inp.addEventListener("input", check);
+      ok.addEventListener("click", function () { if (check()) close(String(inp.value).trim()); });
+      cancel.addEventListener("click", function () { close(null); });
+      ov.addEventListener("mousedown", function (e) { if (e.target === ov) close(null); });
+      var onKey = function (e) {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(null); }
+        else if (e.key === "Enter" && kind !== "textarea") { e.preventDefault(); e.stopPropagation(); if (check()) close(String(inp.value).trim()); }
+      };
+      document.addEventListener("keydown", onKey, true);
+      document.body.appendChild(ov);
+      open = { ov: ov, onKey: onKey, resolve: resolve };
+      check();
+      try { inp.focus(); inp.select && inp.select(); } catch (e) { }
+    });
+  }
+
+  window.__nurPrompt = function (a) { return buildPrompt(a); };
   window.__nurAsk = function (a) { return build(a); };
   window.__nurSay = function (a) {
     var o = norm(a);

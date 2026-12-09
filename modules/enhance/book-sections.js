@@ -218,10 +218,21 @@
   function renameSection(id) {
     var sec = st.sections.filter(function (s) { return String(s.id) === String(id); })[0];
     if (!sec) return;
-    var name = prompt("اسم القسم:", sec.title || "");
-    if (name == null) return;
-    sec.title = String(name).trim();
-    putRow("bookSections", sec).then(refresh);
+    window.__nurPrompt({
+      title: "اسم القسم", kind: "text", value: sec.title || "", okText: "حفظ",
+      validate: function (v) {
+        var n = String(v || "").trim();
+        if (!n) return "اكتب اسم القسم";
+        var dup = st.sections.some(function (s) {
+          return String(s.id) !== String(id) && String(s.title || "").trim() === n;
+        });
+        return dup ? "فيه قسم بالاسم ده بالفعل" : "";
+      }
+    }).then(function (name) {
+      if (name == null) return;
+      sec.title = String(name).trim();
+      putRow("bookSections", sec).then(refresh);
+    });
   }
 
   function bind(host) {
@@ -248,9 +259,18 @@
     });
     host.querySelectorAll("[data-add-sec]").forEach(function (el) {
       el.onclick = function () {
-        var name = prompt("اسم القسم الجديد:");
-        if (name == null || !String(name).trim()) return;
-        putRow("bookSections", { id: uid("bs"), subjectId: st.screen.subjectId, title: String(name).trim() }).then(refresh);
+        window.__nurPrompt({
+          title: "اسم القسم الجديد", kind: "text", okText: "إضافة",
+          validate: function (v) {
+            var n = String(v || "").trim();
+            if (!n) return "اكتب اسم القسم";
+            var dup = st.sections.some(function (s) { return String(s.title || "").trim() === n; });
+            return dup ? "فيه قسم بالاسم ده بالفعل" : "";
+          }
+        }).then(function (name) {
+          if (name == null) return;
+          putRow("bookSections", { id: uid("bs"), subjectId: st.screen.subjectId, title: String(name).trim() }).then(refresh);
+        });
       };
     });
     host.querySelectorAll("[data-add-les]").forEach(function (el) {
