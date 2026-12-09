@@ -830,6 +830,14 @@
     S.acadMode = h.indexOf("#/academies") === 0;
     var pn = document.querySelector(".route-content");
     if (!on || !pn) { if (root || hidden.length) restore(); return; }
+    /* التطبيق بيرسم جدول الحصص بنفسه (٦٠ صف ظاهرين في أقل من ثانية). جدولنا بياخد
+       ٦ ثواني على الموبايل عشان يرسم، وكان بيخفي كارت التطبيق في الفترة دي = تاب فاضي.
+       فبنخليه هو المرجع، وموديولنا بيشتغل بس لما مفيش جدول حقيقي. */
+    var nat = document.querySelector(".route-content table:not(#nur-lessons table)");
+    if (nat && nat.querySelectorAll("tbody tr").length > 3) {
+      if (root || hidden.length) restore();
+      return;
+    }
     if (root && root.parentNode === pn) return;
     restore();
     if (!origAdd) {
@@ -851,12 +859,22 @@
     } else {
       /* مهم: شريط التابات بتاع التطبيق لازم يفضل ظاهر وشغّال، وإلا أي تاب تاني بيبقى مش قابل للوصول.
          بنخفي كارت المحتوى بس (اللي تحت الشريط) ونسيب الشريط. */
-      hideContent(pn, hidden);
       root = ce("div"); root.id = "nur-lessons";
       pn.appendChild(root);
     }
     writing = true; root.innerHTML = ""; writing = false;
-    load().then(render).catch(function () {});
+    /* نخفي كارت التطبيق بعد ما الداتا تجه ونرسم — مش قبلها. كان بيخفي فورًا
+       والجدول بيتأخر ثواني على الموبايل، فيبقى التاب فاضي في النص. */
+    var hideLater = !acad;
+    if (hideLater) { try { root.style.visibility = "hidden"; } catch (e) { } }
+    load().then(function (s) {
+      render(s);
+      if (hideLater) {
+        /* الرسم خلص: نخفي كارت التطبيق ونظهر جدولنا في نفس اللحظة — مفيش وقت فاضي */
+        try { hideContent(pn, hidden); } catch (e) { }
+        try { root.style.visibility = ""; } catch (e) { }
+      }
+    }).catch(function () { try { root.style.visibility = ""; } catch (e) { } });
   }
 
   /* تفعيل التاب من الشريط مبيغيّرش الهاش، فالموديول ممكن يفضل شايف النود القديم
