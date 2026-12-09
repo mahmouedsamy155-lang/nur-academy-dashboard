@@ -123,7 +123,7 @@
           mother_name: (mname.value || "").trim(), mother_phone: (mphone.value || "").trim(),
           academy_id: ac.value || "", teacher_id: tc.value || "",
           nationality: (nat.value || "").trim(), memorized: (mem.value || "").trim(),
-          start_date: start.value || "", status: "active",
+          start_date: start.value || "", status: "نشط", active: true,
           photo: photoData,
           avatar: avField ? avField.value().avatar : "",
           color: avField ? avField.value().color : "",

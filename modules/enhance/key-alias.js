@@ -63,7 +63,8 @@
       "متوقف": "متوقف مؤقتًا", "موقوف": "متوقف مؤقتًا", "متوقف مؤقتًا": "متوقف مؤقتًا",
       "ended": "منتهي", "finished": "منتهي", "منتهي": "منتهي"
     };
-    var isPerson = has(v.name) && (has(v.phone) || has(v.father) || has(v.guardian_name));
+    var isPerson = has(v.name) && (has(v.phone) || has(v.father) || has(v.guardian_name) ||
+      has(v.teacher_id) || has(v.teacherId) || has(v.academy_id) || has(v.academyId));
     if (isPerson && has(v.status)) {
       var k = String(v.status).trim();
       var ar = STAT[k] || STAT[k.toLowerCase()];
