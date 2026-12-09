@@ -65,6 +65,23 @@
     if (t.value) STORE[k] = t.value; else delete STORE[k];
   }, true);
 
+
+  /* شبكة أمان أخيرة وقت الحفظ: لو التطبيق بيحفظ صف حصة和历史 بلا تاريخ
+     (لأن إعادة الرسم مسحت الحقل والـstate فاضي)، بنكتب التاريخ المخزَّن في الصف نفسه.
+     ده بيمنع أسوأ نتيجة ممكنة: المستخدم يكتب التاريخ والحصة ماتتحفظش. */
+  var _put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (val) {
+    try {
+      if (this.name === "rows" && val && val.table === "lessons" && val.value && !val.value.date) {
+        var k = "date:التاريخ";
+        if (STORE[k]) {
+          val.value.date = STORE[k];
+          try { console.warn("[nur-date-keep] كتب التاريخ المخزَّن في صف الحصة:", STORE[k]); } catch (e) { }
+        }
+      }
+    } catch (e) { }
+    return _put.apply(this, arguments);
+  };
   setInterval(sweep, 250);
   new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
   window.__nurDateKeepStore = function () { return STORE; };
