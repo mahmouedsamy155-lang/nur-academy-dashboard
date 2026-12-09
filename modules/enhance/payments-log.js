@@ -38,6 +38,16 @@
     });
     if (kinds.length < 2) return;   /* نوع واحد = فلتر بلا معنى */
 
+    /* الجدول لازم يفضل جوّه الشاشة على ٣٦٠: السكرول جوه الحاوية مش برّه الشاشة */
+    var host = tbl.parentElement;
+    if (host) {
+      host.style.overflowX = "auto";
+      host.style.maxWidth = "100%";
+      host.style.webkitOverflowScrolling = "touch";
+    }
+    tbl.style.minWidth = "max-content";
+    if (dlg.firstElementChild) dlg.firstElementChild.style.maxWidth = "100%";
+
     var wrap = document.createElement("div");
     wrap.className = "nur-pay-filter";
     wrap.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px";

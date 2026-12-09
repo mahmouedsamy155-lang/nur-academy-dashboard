@@ -57,11 +57,13 @@
     }
   }
   /* المستخدم بيمسح بنفسه → نمسح المخزَّن (مفيش تعبئة من عندنا) */
+  var lastUserEditAt = 0;
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t || t.tagName !== "INPUT" || (t.type !== "date" && t.type !== "time")) return;
     var dlg = t.closest && t.closest('[role="dialog"]');
     if (!dlg) return;
+    if (e.isTrusted) lastUserEditAt = Date.now();
     var k = keyOf(t, dlg);
     if (t.value) STORE[k] = t.value; else delete STORE[k];
   }, true);
@@ -124,7 +126,26 @@
   document.addEventListener("blur", function (e) { syncToModel(e.target); }, true);
   document.addEventListener("change", function (e) { syncToModel(e.target); }, true);
 
-  /* مفيش بولينج: البولينج كان بيكتب الموديل الفاضي فوق اللي المستخدم كتبه. */
-  new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
+  /* مفيش بولينج ولا مؤقّت. الإرجاع بيحصل **مع الرسم نفسه**: أي تغيير في الشجرة/الخصائص
+     بيفتح دورة: بنخزّن اللي في الحقول، ولو حقل بقى فاضي وفيه قيمة مخزَّنة بنرجّعها.
+     ولو المستخدم هو اللي فضّى الحقل (حدث موثوق قبل ٤٠٠ مللي) مفيش إرجاع. */
+  function restoreOnRender() {
+    var dlgs = document.querySelectorAll('[role="dialog"]');
+    for (var d = 0; d < dlgs.length; d++) {
+      var dlg = dlgs[d];
+      var list = dlg.querySelectorAll(SEL);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (!el.isConnected || !el.getClientRects().length) continue;
+        var k = keyOf(el, dlg);
+        if (el.value) { STORE[k] = el.value; continue; }
+        if (!STORE[k]) continue;
+        if (Date.now() - lastUserEditAt < 400) continue;   /* المستخدم فضّاه بنفسه */
+        nativeSet(el, STORE[k]);
+      }
+    }
+  }
+  new MutationObserver(function () { restoreOnRender(); })
+    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["value"] });
   window.__nurDateKeepStore = function () { return STORE; };
 })();
