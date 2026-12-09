@@ -497,6 +497,18 @@
     };
   }
 
+  /* التطبيق عنده جدول معلمين فيه صفوف حقيقية؟ (جدولنا مستثنى) */
+  function appTeachersTable() {
+    var ts = document.querySelectorAll(".route-content table:not(#nur-teachers table)");
+    for (var i = 0; i < ts.length; i++) {
+      var trs = ts[i].querySelectorAll("tbody tr");
+      for (var j = 0; j < trs.length; j++) {
+        if ((trs[j].textContent || "").trim().length > 3) return true;
+      }
+    }
+    return false;
+  }
+
   var lastOn = false;
   var offTimer = null;
   function sync() {
@@ -518,6 +530,10 @@
     }
     else lastOn = (cur === "المعلمون");
     if (!lastOn) { if (root || hidden.length) restore(); return; }
+    /* التطبيق بيرسم جدول المعلمين بنفسه في ~٧٤ms. قبل كده كنا بنخفي لوحته
+       ونبني جدولنا، فبين الاتنين كان التاب بيبقى فاضي ~٩٠٠ms (شكوى محمود).
+       التطبيق هو المصدر: لو عنده صفوف حقيقية، موديولنا يقف برّه بالكامل. */
+    if (appTeachersTable()) { lastOn = false; if (root || hidden.length) restore(); return; }
     css();
     if (pn.classList) pn.classList.add("nur-tt-on");
     if (root && root.parentNode === pn) return;
