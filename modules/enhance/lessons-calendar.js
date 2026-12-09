@@ -305,6 +305,13 @@
       var here = list.filter(function (l) { return Math.floor(toMin(l.time) / 30) === Math.floor(toMin(slot) / 30); });
       if (!here.length) body.appendChild(el("span", "free", "متاح"));
       else here.forEach(function (l) { body.appendChild(lessonCard(l)); });
+      /* الخانة كلها قابلة للضغط: فاضية → إضافة حصة بالتاريخ والوقت بتاع الخانة */
+      body.style.cursor = "pointer";
+      body.onclick = function (ev) {
+        var t = ev.target;
+        if (t && t.closest && t.closest("button.les")) return;
+        lessonDialog({ date: iso(S.anchor), time: slot }, false);
+      };
       row.appendChild(body);
       box.appendChild(row);
     });
@@ -443,18 +450,13 @@
     var time0 = seed && seed.time ? seed.time : "16:00";
 
     dialog("حصة", function (box, close) {
-      function field(label) { box.appendChild(el("label", null, label)); }
+      function field(label) { var l = el("label", null, label); box.appendChild(l); return l; }
       var academySel, teacherSel, studentSel;
 
       var dIn = el("input"); dIn.type = "date"; dIn.value = base ? base.date : start;
-      field("التاريخ"); box.appendChild(dIn);
-
       var tIn = el("input"); tIn.type = "time"; tIn.value = base ? base.time : time0;
-      field("بداية الحصة"); box.appendChild(tIn);
-
       var eIn = el("input"); eIn.type = "time";
       eIn.value = base ? (base.endTime || fromMin(toMin(base.time) + base.duration)) : fromMin(toMin(time0) + 30);
-      field("انتهاء الحصة"); box.appendChild(eIn);
 
       academySel = el("select");
       var a0 = el("option", null, "اختر..."); a0.value = ""; academySel.appendChild(a0);
@@ -463,13 +465,9 @@
         if (base && academyOf(base) === a.id) o.selected = true;
         academySel.appendChild(o);
       });
-      field("الأكاديمية"); box.appendChild(academySel);
 
       teacherSel = el("select");
-      field("المعلم (المرتبطون بالأكاديمية)"); box.appendChild(teacherSel);
-
       studentSel = el("select");
-      field("الطالب (المرتبطون بالمعلم هنا)"); box.appendChild(studentSel);
 
       function fillTeachers() {
         var ac = academySel.value;
@@ -502,9 +500,8 @@
       teacherSel.onchange = fillStudents;
       fillTeachers();
 
-      var durIn = el("input"); durIn.type = "number"; durIn.min = "5"; durIn.step = "5";
+      var durIn = el("input"); durIn.type = "number"; durIn.min = "1"; durIn.step = "1";
       durIn.value = String(base ? base.duration : 30);
-      field("مدة الحصة (دقيقة)"); box.appendChild(durIn);
 
       var bill = el("select");
       [["hour", "بالساعة"], ["package", "بالباقة"], ["week", "بالأسبوع"], ["month", "بالشهر"]].forEach(function (p) {
@@ -512,25 +509,14 @@
         if ((base ? base.billing : "package") === p[0]) o.selected = true;
         bill.appendChild(o);
       });
-      field("طريقة الحساب"); box.appendChild(bill);
-
-      var kind = el("select");
-      [["normal", "حصة عادية"], ["trial", "حصة تجريبية"], ["makeup", "حصة تعويضية"], ["private", "حصة خاصة"]].forEach(function (p) {
-        var o = el("option", null, p[1]); o.value = p[0];
-        if ((base ? base.kind : "normal") === p[0]) o.selected = true;
-        kind.appendChild(o);
-      });
-      field("نوع الحصة"); box.appendChild(kind);
 
       var rep = el("select");
-      [["none", "بدون تكرار"], ["daily", "يومي"], ["weekly", "أسبوعي"], ["monthly", "شهري"]].forEach(function (p) {
+      [["none", "بدون"], ["daily", "يومي"], ["weekly", "أسبوعي"], ["monthly", "شهري"]].forEach(function (p) {
         var o = el("option", null, p[1]); o.value = p[0];
         if ((base ? base.repeat : "weekly") === p[0]) o.selected = true;
         rep.appendChild(o);
       });
-      field("التكرار"); box.appendChild(rep);
 
-      field("أيام الأسبوع (للتكرار الأسبوعي)");
       var wdWrap = el("div", "wd");
       var picked = (base && base.weekdays && base.weekdays.length) ? base.weekdays.slice() : [];
       WD_ORDER.forEach(function (n) {
@@ -543,12 +529,9 @@
         };
         wdWrap.appendChild(b);
       });
-      box.appendChild(wdWrap);
 
       var untilIn = el("input"); untilIn.type = "date"; untilIn.value = base ? (base.until || "") : "";
-      field("التكرار حتى (اتركه فارغًا = للأبد)"); box.appendChild(untilIn);
 
-      field("حصة تجريبية (غير محسوبة في الراتب)");
       var swWrap = el("div", "sw");
       var trial = !!(base && base.trial);
       var sw = el("button", trial ? "on" : "");
@@ -561,10 +544,34 @@
         swTxt.textContent = trial ? "نعم" : "لا";
       };
       swWrap.appendChild(sw); swWrap.appendChild(swTxt);
-      box.appendChild(swWrap);
 
       var notes = el("textarea"); notes.value = base ? base.notes : "";
+
+      /* ترتيب الحقول زي القديم بالحرف */
+      field("الأكاديمية"); box.appendChild(academySel);
+      field("المعلم"); box.appendChild(teacherSel);
+      field("الطالب"); box.appendChild(studentSel);
+      field("التاريخ"); box.appendChild(dIn);
+      field("الوقت"); box.appendChild(tIn);
+      field("المدة"); box.appendChild(durIn);
+      field("طريقة الحساب"); box.appendChild(bill);
+      field("التكرار"); box.appendChild(rep);
+      var wdLabel = field("أيام الأسبوع"); box.appendChild(wdWrap);
+      var untilLabel = field("حتى تاريخ"); box.appendChild(untilIn);
+      field("حصة تجريبية"); box.appendChild(swWrap);
       field("ملاحظات"); box.appendChild(notes);
+
+      /* أيام الأسبوع و«حتى تاريخ» بيظهروا بس لما التكرار أسبوعي/يومي/شهري (مش «بدون») */
+      function syncRep() {
+        var weekly = rep.value === "weekly";
+        wdLabel.style.display = weekly ? "" : "none";
+        wdWrap.style.display = weekly ? "" : "none";
+        var rep2 = rep.value !== "none";
+        untilLabel.style.display = rep2 ? "" : "none";
+        untilIn.style.display = rep2 ? "" : "none";
+      }
+      rep.onchange = syncRep;
+      syncRep();
 
       function syncEnd() {
         var s = toMin(tIn.value), e = toMin(eIn.value);
@@ -599,12 +606,12 @@
           duration_min: Number(durIn.value) || 30,
           billing: bill.value,
           calc_method: bill.value === "hour" ? "بالساعة" : bill.value === "package" ? "بالباقة" : bill.value === "week" ? "بالأسبوع" : "بالشهر",
-          kind: kind.value,
+          kind: trial ? "trial" : "normal",
           repeat: rep.value,
           weekdays: picked.slice(),
           until: untilIn.value || "",
-          trial: trial || kind.value === "trial",
-          is_trial: trial || kind.value === "trial",
+          trial: trial,
+          is_trial: trial,
           notes: notes.value || ""
         };
         if (isEdit && base) {
