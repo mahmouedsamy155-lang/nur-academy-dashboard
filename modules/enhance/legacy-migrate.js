@@ -16,11 +16,14 @@
   window.__nurLegacyMigrate = true;
 
   var FLAG = "meta:legacy-migrated-v1";
+  /* المفاتيح اللي البناء ده بيحوّلها. أي مفتاح مش هنا بيفضل في legacy زي ما هو،
+     وبيتحوّل في بناء لاحق لما جدوله يبقى موجود. */
+  var SUPPORTED = ["bookSections", "bookLessons", "certTemplates", "certRecords", "docs", "gallery"];
   var SNAP = "meta:pre-legacy-migration-snapshot";
   var TABLES = ["legacy", "students", "teachers", "academies", "prices", "links", "subscriptions",
     "salaries", "lessons", "tasks", "followUps", "messages"];
   var WATCH = ["certificates", "bookSections", "bookLessons", "charges", "adjustments", "audit",
-    "payments", "docs", "dailyExpectations", "taskTypes", "gallery"];
+    "payments", "docs", "sections", "images", "dailyExpectations", "taskTypes", "gallery"];
 
   function db() { return window.__nurDB ? window.__nurDB() : Promise.reject(new Error("no db")); }
 
@@ -46,12 +49,21 @@
   }
 
   function hasFlag() {
+    /* بنقرا صفوف legacy نفسها: لو فيه مفتاح مدعوم لسه من غير migrated_at يبقى فيه شغل */
     return db().then(function (d) {
       return new Promise(function (res) {
         var tx = d.transaction("rows", "readonly");
-        var g = tx.objectStore("rows").get(FLAG);
-        g.onsuccess = function () { res(!!(g.result && g.result.value && g.result.value.done)); };
-        g.onerror = function () { res(false); };
+        var g = tx.objectStore("rows").getAll();
+        g.onsuccess = function () {
+          var rows = (g.result || []).filter(function (x) { return x && x.table === "legacy"; });
+          var pending = rows.filter(function (x) {
+            var k = x.key || (x.value && x.value.key) || x.id;
+            k = String(k || "").replace(/^legacy:/, "");
+            return SUPPORTED.indexOf(k) > -1 && !x.migrated_at;
+          });
+          res(pending.length === 0);
+        };
+        g.onerror = function () { res(true); };
       });
     });
   }
@@ -101,7 +113,7 @@
       var k = row.key || (row.value && row.value.key) || row.id;
       var d = row.value;
       if (d && typeof d === "object" && d.key === k && "data" in d) d = d.data;   /* شكل موديول المعاينة */
-      if (!k) return;
+      if (!k || SUPPORTED.indexOf(k) < 0) return;
       legacyKeys.push(k);
       legacyRows.push({ key: "legacy:" + k, data: d });
     });
