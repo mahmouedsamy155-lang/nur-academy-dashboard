@@ -1,10 +1,11 @@
 /* parity-cuts.js — حاجات مش موجودة في القديم فبتتشال من واجهتنا (بند: «لو مش في القديم، متضيفهوش»).
-   دلوقتي: زرار «تسجيل صرف» في شاشة الرواتب — القديم عنده «طباعة كشف راتب» بس. */
+   ملاحظة: «تسجيل صرف» **موجود في القديم** (FinanceWorkspace: title:"تسجيل صرف" على صف المستحق
+   → X("salary",…))، فاتشال من قائمة القص — كان بيخفي الزرار ٠×٠ ويمنع تسجيل صرف راتب. */
 (function () {
   "use strict";
   if (window.__nurParityCuts) return;
   window.__nurParityCuts = true;
-  var CUT = [/^تسجيل صرف$/];
+  var CUT = [];
   var CSS = [
     ".card-elegant .stat-label,.card-elegant [class*=label]{font-size:12px!important;font-weight:400!important;line-height:16.8px!important;min-height:34px!important;display:flex!important;align-items:center!important}",
     ".card-elegant .stat-value,.card-elegant [class*=value]{font-size:15px!important;font-weight:700!important;color:oklch(0.26 0.02 70)!important}",

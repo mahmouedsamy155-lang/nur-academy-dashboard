@@ -93,6 +93,9 @@
     if (!k || !INFO[k]) return null;
     if (d.classList.contains("nrd-ov") || d.querySelector(".nrd-card")) return null;
     if (d.classList.contains("nsf-ov")) return null; // فورم الطالب بيرسم حقله بنفسه
+    /* شيتاتنا الداخلية (.ntf/.nsf) بترسم الصورة الرمزية واللون بنفسها. لو حقنّا فيها،
+       سطر إخفاء حقل اللون القديم بياخد أب الليبل — وده كان بيطلع الشيت كله display:none. */
+    if (d.classList.contains("ntf-ov") || d.querySelector(".ntf,.nsf")) return null;
     return INFO[k];
   }
 
@@ -200,7 +203,11 @@
     Array.prototype.slice.call(d.querySelectorAll("label")).forEach(function (l) {
       if ((l.textContent || "").trim() !== info.col) return;
       var w = l.parentElement;
-      if (w && !w.querySelector(".nur-av")) w.style.display = "none";
+      if (!w || w === d || w.contains(d)) return;
+      /* ممنوع نخفي غلاف نافذة أو شيت: ده اللي كان بيخلي .ntf كله ٠×٠ */
+      if (w.matches('[role="dialog"],.ntf,.nsf,.ntf-ov,.nsf-ov')) return;
+      if (w.querySelector('[role="dialog"],.ntf,.nsf')) return;
+      if (!w.querySelector(".nur-av")) w.style.display = "none";
     });
 
     var saveBtn = Array.prototype.slice.call(d.querySelectorAll("button")).filter(function (b) { return /^حفظ$|^إضافة$|^إنشاء$/.test((b.textContent || "").trim()); })[0];
