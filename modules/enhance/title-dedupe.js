@@ -7,7 +7,7 @@
   "use strict";
   if (window.__nurTitleDedupe) return;
   window.__nurTitleDedupe = true;
-  var RE = /^(إدارة الطلاب|إدارة المعلمين|تسجيل الحصص|الاشتراكات|الرواتب|إدارة الأكاديميات)(\s*\([^)]*\))?$/;
+  var RE = /^(إدارة الطلاب|إدارة المعلمين|تسجيل الحصص|الاشتراكات|الرواتب|إدارة الأكاديميات|الرواتب والاشتراكات|رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|الحصص|الصور|التقارير|نظرة عامة)(\s*\([^)]*\))?$/;
   function shown(e) { return !!(e.offsetParent || e.getClientRects().length) && e.getAttribute("data-nur-dup") !== "1"; }
   function run() {
     var rc = document.querySelector(".route-content");

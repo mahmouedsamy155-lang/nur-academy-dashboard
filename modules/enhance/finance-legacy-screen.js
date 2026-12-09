@@ -701,7 +701,12 @@
   var DATA2 = null;
 
   function reload() {
-    if (!onFin()) { document.body.classList.remove("nur-fin-own"); return; }
+    if (!onFin()) {
+      document.body.classList.remove("nur-fin-own");
+      var oldWrap = document.getElementById("nur-fin-wrap");
+      if (oldWrap) oldWrap.remove();
+      return;
+    }
     var ht = tabFromHash();
     if (ht) S.tab = ht;
     E.loadRows().then(function (t) {
