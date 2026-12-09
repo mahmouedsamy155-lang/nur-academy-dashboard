@@ -12,6 +12,10 @@
       if (fw) fw.remove();
       document.body.classList.remove("nur-fin-own");
     }
+    if (on("#/salaries") || on("#/finance")) {
+      var sw = document.getElementById("nur-salt-wrap");
+      if (sw) sw.remove();          /* جدول التطبيق القديم مش بيقعد فوق شاشتنا */
+    }
     if (!on("#/calendar")) {
       CAL.forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
       var dl = document.getElementById("nur-les-dlg");

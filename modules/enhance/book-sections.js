@@ -121,12 +121,13 @@
     return id;
   }
 
+  var lastHtml = null;
   function render() {
     var wrap = document.querySelector(".nur-bk-wrap");
     if (!wrap) return;
     var host = wrap.querySelector(".nur-bk-host");
     if (!host) return;
-    if (st.view === "lib") { document.body.classList.remove("nur-bk-own"); host.innerHTML = ""; return; }
+    if (st.view === "lib") { document.body.classList.remove("nur-bk-own"); if (host.firstChild) host.innerHTML = ""; return; }
     document.body.classList.add("nur-bk-own");
 
     var out = [];
@@ -172,7 +173,10 @@
       }
     }
 
-    host.innerHTML = out.join("");
+    var html = out.join("");
+    if (html === lastHtml && host.firstChild) return;
+    lastHtml = html;
+    host.innerHTML = html;
     bind(host);
   }
 
@@ -325,7 +329,6 @@
     function soon() { if (t) return; t = setTimeout(function () { t = null; try { mount(); } catch (e) { } }, 300); }
     window.addEventListener("hashchange", function () { setTimeout(mount, 250); });
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-    setInterval(mount, 2000);
     mount();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

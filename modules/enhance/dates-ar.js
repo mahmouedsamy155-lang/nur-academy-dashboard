@@ -30,11 +30,26 @@
       inp.parentNode.insertBefore(sp, inp.nextSibling); inp.__nurDl = sp;
     }
     var txt = fmt(inp);
-    if (sp.textContent !== txt) sp.textContent = txt;
-    sp.classList.toggle("ph", !inp.value);sp.style.paddingInline=(inp.type==="number"?"14px":"48px 14px");
-    sp.style.left = inp.offsetLeft + "px"; sp.style.top = inp.offsetTop + "px";
-    sp.style.width = inp.offsetWidth + "px"; sp.style.height = inp.offsetHeight + "px";
-    sp.style.display = inp.offsetWidth ? "flex" : "none";
+    /* القيمة نفسها؟ مفيش كتابة نص خالص. من غير ده كان فيه تعارض مع موديول الأرقام العربية:
+       إحنا بنكتب «10» وهو بيكتب «١٠» كل دورة → طفرة كل ٤٠٠ms على نفس السبَان. */
+    if (sp.__nurVal !== inp.value) {
+      sp.__nurVal = inp.value;
+      if (sp.textContent !== txt) sp.textContent = txt;
+    }
+    /* كل كتابة تحت بتتقارن بالأصل: setInterval(run,400) كان بيكتب نفس القيم كل دورة،
+       وكل كتابة style = mutation بتصحّي كل الموديولات التانية (رعشة). */
+    var ph = !inp.value;
+    if (sp.classList.contains("ph") !== ph) sp.classList.toggle("ph", ph);
+    var pad = inp.type === "number" ? "14px" : "48px 14px";
+    if (sp.style.paddingInline !== pad) sp.style.paddingInline = pad;
+    var L = inp.offsetLeft + "px", T = inp.offsetTop + "px",
+        W = inp.offsetWidth + "px", H = inp.offsetHeight + "px",
+        D = inp.offsetWidth ? "flex" : "none";
+    if (sp.style.left !== L) sp.style.left = L;
+    if (sp.style.top !== T) sp.style.top = T;
+    if (sp.style.width !== W) sp.style.width = W;
+    if (sp.style.height !== H) sp.style.height = H;
+    if (sp.style.display !== D) sp.style.display = D;
   }
   function run() {
     var l = document.querySelectorAll("input[type=date],input[type=time],input[type=number]");

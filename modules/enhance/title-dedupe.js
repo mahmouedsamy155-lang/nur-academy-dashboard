@@ -7,10 +7,10 @@
   "use strict";
   if (window.__nurTitleDedupe) return;
   window.__nurTitleDedupe = true;
-  var RE = /^(إدارة الطلاب|إدارة المعلمين|تسجيل الحصص|الاشتراكات|الرواتب|إدارة الأكاديميات|الرواتب والاشتراكات|رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|الحصص|الصور|التقارير|نظرة عامة)(\s*\([^)]*\))?$/;
+  var RE = /^(إدارة الطلاب|إدارة المعلمين|تسجيل الحصص|الاشتراكات|الرواتب|إدارة الأكاديميات|الرواتب والاشتراكات|رواتب المعلمين|اشتراكات الطلاب|أرباح الحصص|القرآن|السبورة|الكتاب|تقرير المتابعة|أكاديمية نور الدين|الأكاديميات|التقويم|الإعدادات|الرئيسية)(\s*\([^)]*\))?$/;
   function shown(e) { return !!(e.offsetParent || e.getClientRects().length) && e.getAttribute("data-nur-dup") !== "1"; }
   function run() {
-    var rc = document.querySelector(".route-content");
+    var rc = document.body;
     if (!rc) return;
     var all = rc.querySelectorAll("h1,h2,h3,h4,[class*=ttl],[class*=head],[class*=title],[class*=count],#nur-acad-h");
     var groups = {}, i;

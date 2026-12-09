@@ -180,7 +180,7 @@
       window.__nurSalTotals = { sal: sal, disb: paidSum, due: Math.max(0, sal - paidSum) };
     } catch (e) { }
   }
-  setInterval(publishTotals, 2000);
+  if (window.__nurTick) window.__nurTick(publishTotals, 2000, ["#/academies", "#/noor"]); else setInterval(publishTotals, 2000);
   document.addEventListener("nur:sal-filter", publishTotals);
 
   function fillTeachers(tbody, cols) {
@@ -410,15 +410,23 @@
   }
 
   var pending = null;
-  function schedule() { if (pending) return; pending = setTimeout(function () { pending = null; try { run(); } catch (e) { } }, 200); }
+  function schedule() {
+    if ((location.hash || "").indexOf("#/salaries") === 0) {
+      var w = document.getElementById("nur-salt-wrap");
+      if (w) w.remove();
+      return;
+    }
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; try { run(); } catch (e) { } }, 200);
+  }
   function boot() {
     run();
     var mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     document.addEventListener("click", schedule, true);
-    setInterval(schedule, 1200);
-    setInterval(cleanUndef, 700);
+    if (window.__nurTick) window.__nurTick(schedule, 1200, ["#/academies", "#/noor"]); else setInterval(schedule, 1200);
+    if (window.__nurTick) window.__nurTick(cleanUndef, 700, ["#/academies", "#/noor"]); else setInterval(cleanUndef, 700);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

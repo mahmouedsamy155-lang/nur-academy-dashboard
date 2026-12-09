@@ -374,7 +374,7 @@
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("hashchange", schedule);
     document.addEventListener("click", schedule, true);
-    setInterval(schedule, 1200);
+    if (window.__nurTick) window.__nurTick(schedule, 1200, ["#/academies", "#/noor"]); else setInterval(schedule, 1200);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
