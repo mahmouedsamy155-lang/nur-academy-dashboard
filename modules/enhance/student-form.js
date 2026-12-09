@@ -51,6 +51,7 @@
       var acs = rs.filter(function (r) { return r.table === "academies"; }).map(function (r) { return r.value; });
       var tcs = rs.filter(function (r) { return r.table === "teachers"; }).map(function (r) { return r.value; });
       var ov = el("div", "nsf-ov");
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "بيانات الطالب");
       var f = el("div", "nsf");
       f.appendChild(el("h3", null, "طالب جديد"));
       function field(lbl, id, type) {

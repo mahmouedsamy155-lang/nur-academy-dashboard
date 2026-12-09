@@ -365,6 +365,7 @@
     if (document.querySelector(".ntf-ov")) return;
     css();
     var ov = ce("div", "ntf-ov");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "بيانات المعلم");
     var f = ce("div", "ntf");
     f.appendChild(ce("h3", null, "بيانات المعلم"));
     var xb = ce("button", "x", "×"); xb.type = "button"; xb.setAttribute("aria-label", "إغلاق"); f.appendChild(xb);
