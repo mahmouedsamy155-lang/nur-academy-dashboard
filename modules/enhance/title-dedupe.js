@@ -12,7 +12,7 @@
   function run() {
     var rc = document.querySelector(".route-content");
     if (!rc) return;
-    var all = rc.querySelectorAll("h1,h2,h3,h4,div,span,p");
+    var all = rc.querySelectorAll("h1,h2,h3,h4,[class*=ttl],[class*=head],[class*=title],[class*=count],#nur-acad-h");
     var groups = {}, i;
     for (i = 0; i < all.length; i++) {
       var e = all[i];
@@ -45,9 +45,19 @@
   }
   var pend = false;
   function soon() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { run(); } catch (e) { } }); }
+  var last = 0, trail = 0;
   function boot() {
     /* Observer أصلي: بيشتغل قبل الرسم في نفس الإطار (الملفّف بيتأخر إطار) */
-    new (window.__NativeMO || MutationObserver)(function () { try { run(); } catch (e) { } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    new (window.__NativeMO || MutationObserver)(function (recs) {
+      /* تغييرات جوه الجداول مالهاش علاقة بالعناوين */
+      var rel = false;
+      for (var q = 0; q < recs.length; q++) { var tg = recs[q].target; var el = tg.nodeType === 1 ? tg : tg.parentElement; if (el && !el.closest("table")) { rel = true; break; } }
+      if (!rel) return;
+      /* أول تغيير يتنفّذ فوراً (قبل الرسم)، والباقي مجمّع كل ٨٠ms كحد أقصى */
+      var now = Date.now();
+      if (true) { last = now; try { run(); } catch (e) { } }
+      else if (!trail) trail = setTimeout(function () { trail = 0; last = Date.now(); try { run(); } catch (e) { } }, 80);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", soon);
     soon();
   }
