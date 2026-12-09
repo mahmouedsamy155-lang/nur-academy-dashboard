@@ -45,7 +45,17 @@
       host.style.maxWidth = "100%";
       host.style.webkitOverflowScrolling = "touch";
     }
-    tbl.style.minWidth = "max-content";
+    /* الجدول لازم يتّسع في ٣٦٠: أعمدة مضغوطة ومحتوى بيلف بدل ما يخرج برّه الشاشة */
+    tbl.classList.add("nur-pay-tbl");
+    tbl.style.minWidth = "0";
+    tbl.style.width = "100%";
+    if (!document.getElementById("nur-pay-css")) {
+      var st = document.createElement("style");
+      st.id = "nur-pay-css";
+      st.textContent = '[role="dialog"] table.nur-pay-tbl{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
+        '[role="dialog"] table.nur-pay-tbl th,[role="dialog"] table.nur-pay-tbl td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;font-size:10.5px!important;line-height:1.35}';
+      document.head.appendChild(st);
+    }
     if (dlg.firstElementChild) dlg.firstElementChild.style.maxWidth = "100%";
 
     var wrap = document.createElement("div");
