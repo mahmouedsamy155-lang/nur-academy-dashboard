@@ -114,7 +114,7 @@
     if (/^المعلمون/.test(tab) && tableRows() === 0) {
       return listPlan(root, "teachers", "مفيش معلمين لسه", "أضف أول معلم، وبعدها تقدر تحدد له حصص ورواتب.", { label: "معلم جديد", find: /معلم جديد/ });
     }
-    if (/^(الحصص|الاشتراكات|التقارير|الصور)/.test(tab) && tableRows() === 0) {
+    if (/^(الحصص|الاشتراكات|التقارير|الصور)/.test(tab) && tableRows() === 0 && !hasEmptyText(root)) {
       return {
         sig: "tab|" + tab,
         title: "مفيش بيانات في «" + tab + "» لسه",
@@ -151,10 +151,30 @@
     p.host.insertBefore(c, p.before || null);
   }
 
+  /* تاب الحصص: التطبيق عنده صندوق فاضي في مكان الجدول — بنسيب صندوقه وبس، ونضيف زرار «حصة جديدة» جواه */
+  function lessonCta() {
+    if (!/^الحصص/.test(activeTab())) return;
+    var root = rc();
+    if (!root) return;
+    var leaf = [].slice.call(root.querySelectorAll("div,p,span")).filter(function (e) {
+      return e.children.length === 0 && /لا توجد حصص مسجلة/.test((e.textContent || "").trim());
+    })[0];
+    if (!leaf) return;
+    var box = leaf.parentElement;
+    if (!box || box.querySelector("[data-nur-lesson-cta]")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("data-nur-lesson-cta", "1");
+    b.textContent = "حصة جديدة";
+    b.style.cssText = "margin-top:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;border-radius:12px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:800";
+    b.onclick = function () { clickByLabel(/حصة جديدة/); };
+    box.appendChild(b);
+  }
+
   function boot() {
     css();
     run();
-    setInterval(run, 700);
+    setInterval(function () { run(); lessonCta(); }, 700);
     window.addEventListener("hashchange", function () { setTimeout(run, 150); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
