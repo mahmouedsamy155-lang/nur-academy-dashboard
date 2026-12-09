@@ -100,6 +100,9 @@
   }
 
   function run() {
+    var s0 = sig();
+    if (s0 === lastSig && document.querySelector(".nur-stat-card")) return;
+    lastSig = s0;
     css();
     var cards = document.querySelectorAll(".route-content div.card-elegant");
     for (var i = 0; i < cards.length; i++) {
@@ -127,6 +130,12 @@
     for (var j = 0; j < h.length; j++) digits(h[j]);
   }
 
+  var lastSig = "";
+  function sig() {
+    var cards = document.querySelectorAll(".nur-stat-card, .stat-card");
+    var first = cards[0] ? (cards[0].textContent || "").replace(/\s+/g, " ") : "";
+    return cards.length + "|" + first.length;
+  }
   var pending = null;
   function schedule() {
     if (pending) return;
@@ -143,7 +152,7 @@
 
   function boot() {
     run();
-    setInterval(digitsOnly, 400);
+    if (window.__nurTick) window.__nurTick(digitsOnly, 800, ["#/noor", "#/academies", "#/home", "#/students"]); else setInterval(digitsOnly, 400);
     /* أي إعادة رسم من React بترجّع الرقم لاتيني: بنحوّله في نفس اللحظة (microtask) */
     try {
       var mo2 = new MutationObserver(function () { queueMicrotask(digitsOnly); });
@@ -152,7 +161,7 @@
     var mo = new MutationObserver(schedule);
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     window.addEventListener("hashchange", schedule);
-    setInterval(schedule, 1500);
+    if (window.__nurTick) window.__nurTick(schedule, 1500, ["#/noor", "#/academies", "#/home", "#/students"]); else setInterval(schedule, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

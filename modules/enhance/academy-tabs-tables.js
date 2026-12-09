@@ -259,12 +259,13 @@
       if (e.querySelector("table")) continue;
       var t = (e.textContent || "").trim();
       if (/^لا يوجد[^\n]{0,40}بعد$/.test(t) || /^لا توجد[^\n]{0,40}بعد$/.test(t)) {
-        e.style.setProperty("display", "none", "important");
+        if (e.style.getPropertyValue("display") !== "none") e.style.setProperty("display", "none", "important");
       }
     }
   }
 
   var lastStamp = "";
+  var builtCache = {};
   function run() {
     /* الموديول ده لتابات /noor و/academies بس — كان بينط على الرئيسية
        (فيها تاب «الطلاب») ويسمّي كروتها «إدارة الطلاب» ويحط جدول زيادة */
@@ -276,8 +277,12 @@
     }
     pruneEmptyRows();
     var tab = selTab();
-    var stamp = (location.hash || "") + "|" + tab + "|" + ((document.querySelector(".route-content") || {}).textContent || "").length;
-    if (stamp === lastStamp && document.querySelector("#nur-acad-wrap")) return;
+    /* البصمة بعدد الصفوف مش بطول النص: تحويل الأرقام لعربي بيغيّر طول النص كل دورة
+       فيخلّي البصمة تتغير ويعيد بناء الهيدر بلا داعي (حلقة بين موديولين). */
+    var stamp = (location.hash || "") + "|" + tab + "|" +
+      document.querySelectorAll("#nur-acad-wrap tbody tr").length + "|" +
+      document.querySelectorAll(".route-content tbody tr").length;
+    if (stamp === lastStamp && document.getElementById("nur-acad-tbl")) return;
     lastStamp = stamp;
     /* جدول التاب اللي سبناه يفضل في الصفحة بعد ما نغيّر التاب (كان جدول
        «تسجيل الحصص» الفاضي بيقعد فوق تاب الرواتب) — نشيل أي واحد مش بتاع
@@ -345,7 +350,10 @@
     var cur = card.querySelector("#nur-acad-wrap");
     if (cur && cur.getAttribute("data-tab") === tab) return;
     if (cur) cur.parentNode.removeChild(cur);
-    var box = build(spec);
+    /* الجدول بيتبني مرة واحدة لكل تاب ويتعاد استخدامه — كان بيتبني من أول وجديد
+       كل دورة (٣٩ كتابة خلية في ٣ ثواني) لما حد يشيل الحاوية. */
+    var box = builtCache[tab];
+    if (!box) { box = build(spec); builtCache[tab] = box; }
     box.setAttribute("data-tab", tab);
     card.appendChild(box);
     if (!shown(box)) {

@@ -321,6 +321,7 @@
   }
   window.__nurAddStudent = openAdd;
 
+  var lastSig = "";
   function render() {
     /* التطبيق بيرسم جدول الطلاب بنفسه (table.w-full) — يبقى هو المرجع، ومنبنيش جدول
        موازي ١٣ عمود. الجدولين كانوا بيتبدّلوا ورا بعض (١٤ عمود ← ١٣ ← ٤) = ثواني رسم. */
@@ -330,6 +331,10 @@
       return;
     }
     if (!root) return;
+    var sig = (activeTab() || "") + "|" + S.students.length + "|" +
+      S.students.map(function (x) { return (x && x.id) + ":" + ((x && (x.status || x.attendance)) || ""); }).join(",");
+    if (sig === lastSig && root.firstChild) return;
+    lastSig = sig;
     writing = true;
     root.innerHTML = "";
     var bar = ce("div", "st-bar");

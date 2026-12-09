@@ -78,17 +78,17 @@
     for (var i = 0; i < t.length; i++) {
       var el = t[i];
       if (desk) {
-        el.style.setProperty("width", "100%", "important");
-        el.style.setProperty("min-width", "1015px", "important");
-        el.style.setProperty("max-width", "none", "important");
-        el.style.removeProperty("table-layout");
+        put(el.style, "width", "100%");
+        put(el.style, "min-width", "1015px");
+        put(el.style, "max-width", "none");
+        if (el.style.getPropertyValue("table-layout")) el.style.removeProperty("table-layout");
         var cells = el.querySelectorAll("th,td");
         for (var j = 0; j < cells.length; j++) {
-          cells[j].style.setProperty("white-space", "normal", "important");
-          cells[j].style.setProperty("overflow", "visible", "important");
-          cells[j].style.setProperty("text-overflow", "clip", "important");
-          cells[j].style.setProperty("min-width", "0", "important");
-          cells[j].style.setProperty("max-width", "none", "important");
+          put(cells[j].style, "white-space", "normal");
+          put(cells[j].style, "overflow", "visible");
+          put(cells[j].style, "text-overflow", "clip");
+          put(cells[j].style, "min-width", "0");
+          put(cells[j].style, "max-width", "none");
         }
       } else {
         var es = el.style;
@@ -217,8 +217,11 @@
     }
   }
 
+  function put(cs, prop, val) {
+    if (cs.getPropertyValue(prop) !== val) cs.setProperty(prop, val, "important");
+  }
   function all() { add(); try { fixHeaderGap(); widths(); nowrapAll(); colsBtn(); } catch (e) { } }
   all();
-  setInterval(all, 300);
+  if (window.__nurTick) window.__nurTick(all, 1200, ["#/noor", "#/academies", "#/students", "#/home"]); else setInterval(all, 1200);
   window.addEventListener("resize", all);
 })();

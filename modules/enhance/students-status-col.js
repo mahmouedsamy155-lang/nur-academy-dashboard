@@ -124,10 +124,12 @@
       loaded = true;
       try { run(); } catch (e) { }
     });
-    setInterval(function () {
-      try { if (!loaded) return; run(); } catch (e) { }
-    }, 1200);
-    setInterval(function () { loadStudents(function () { try { run(); } catch (e) { } }); }, 15000);
+    var tickRun = function () { try { if (!loaded) return; run(); } catch (e) { } };
+    var tickLoad = function () { loadStudents(function () { try { run(); } catch (e) { } }); };
+    if (window.__nurTick) {
+      window.__nurTick(tickRun, 1200, ["#/noor", "#/academies"]);
+      window.__nurTick(tickLoad, 15000, ["#/noor", "#/academies"]);
+    } else { setInterval(tickRun, 1200); setInterval(tickLoad, 15000); }
     window.addEventListener("resize", function () { setTimeout(function () { try { run(); } catch (e) { } }, 200); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

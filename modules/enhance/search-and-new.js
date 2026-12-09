@@ -230,10 +230,11 @@
     }
   }
 
-  setInterval(function () {
+  function tickRun() {
     if (!(location.hash || "").match(/^#\/(noor|academies|home|$)/)) return;
     run();
-  }, 1200);
+  }
+  if (window.__nurTick) window.__nurTick(tickRun, 1200, ["#/noor", "#/academies", "#/home"]); else setInterval(tickRun, 1200);
   var mo = null;
   try {
     mo = new MutationObserver(function () {
