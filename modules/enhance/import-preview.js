@@ -361,38 +361,22 @@
       /* الشهادات: مصدر واحد للحقيقة هو جدول certificates (شاشة «الشهادات
          الصادرة» هي اللي بتقراه). القوالب القديمة بتتحول لنفس الجدول كسجل
          بعنوان «قالب شهادة» عشان تفتح وتتطبع من غير ما تضيع. */
-      /* الكتاب: أقسام ودروس القديم → قاعدة nur-book اللي شاشة الكتاب بتقرا منها.
-         الدرس بيتنقل بمحتواه كامل، واللي فاضي بيفضل فاضي. */
+      /* الكتاب: أقسام ودروس القديم بنفس شكله (bookSections/bookLessons)
+         عشان شاشة «كتاب الأكاديمية» تقراها زي القديم بالحرف. */
       var bsec = Array.isArray(m.bookSections) ? m.bookSections : [];
       var bles = Array.isArray(m.bookLessons) ? m.bookLessons : [];
-      if (bsec.length || bles.length) {
-        var SUBJ = {
-          aqeedah: "العقيدة", fiqh: "الفقه", hadith: "الحديث", seerah: "السيرة",
-          stories: "القصص الإسلامية", shamail: "شمائل النبي صلى الله عليه وسلم", adab: "الآداب",
-          adhkar: "الأذكار", akhlaq: "الأخلاق والسلوك", tafsir: "التفسير", tajweed: "التجويد"
-        };
-        var byS = {};
-        function subjOf(sid) {
-          sid = String(sid || "");
-          if (!byS[sid]) byS[sid] = { id: sid, name: SUBJ[sid] || sid || "الكتاب", sections: [] };
-          return byS[sid];
-        }
-        bsec.forEach(function (s, i) {
-          if (!s || typeof s !== "object") return;
-          var j = subjOf(s.subjectId || s.subject || "");
-          j.sections.push({ id: String(s.id || ("sec-" + i)), title: s.title || "", lessons: [] });
-        });
-        bles.forEach(function (l, i) {
-          if (!l || typeof l !== "object") return;
-          var j = subjOf(l.subjectId || l.subject || "");
-          var secId = String(l.sectionId || l.section || "");
-          var sec = null;
-          for (var q2 = 0; q2 < j.sections.length; q2++) if (j.sections[q2].id === secId) sec = j.sections[q2];
-          if (!sec) { sec = { id: secId || ("sec-auto-" + i), title: "", lessons: [] }; j.sections.push(sec); }
-          sec.lessons.push({ id: String(l.id || ("bl-" + i)), title: l.title || "", content: l.content || "" });
-        });
-        window.__nurBookImport(byS).then(function () { }, function () { });
-      }
+      var bookRows = [];
+      bsec.forEach(function (s, i) {
+        if (!s || typeof s !== "object") return;
+        var id = String(s.id || ("bs-" + i));
+        bookRows.push({ key: "bookSections:" + id, table: "bookSections", value: { id: id, subjectId: String(s.subjectId || s.subject || ""), title: s.title || "" } });
+      });
+      bles.forEach(function (l, i) {
+        if (!l || typeof l !== "object") return;
+        var id = String(l.id || ("bl-" + i));
+        bookRows.push({ key: "bookLessons:" + id, table: "bookLessons", value: { id: id, subjectId: String(l.subjectId || l.subject || ""), sectionId: String(l.sectionId || l.section || ""), title: l.title || "", content: l.content || "" } });
+      });
+      if (bookRows.length) putRows(bookRows);
 
       var tplRows = [];
       (m.certTemplates || []).forEach(function (it, i) {
@@ -462,22 +446,29 @@
         logoFix.push({ key: "academies:" + a.id, table: "academies", value: null, clearLogo: true, id: a.id });
       });
       if (logoFix.length) {
-        window.__nurDB().then(function (d) {
-          try {
-            var tx = d.transaction("rows", "readwrite");
-            var st = tx.objectStore("rows");
-            logoFix.forEach(function (r) {
-              var g = st.get(r.key);
-              g.onsuccess = function () {
-                var row = g.result;
-                if (!row || !row.value) return;
-                row.value.logo_url = "";
-                if (row.value.avatar && !/^(data:|https?:|blob:)/i.test(String(row.value.avatar))) row.value.avatar = "";
-                st.put(row);
-              };
-            });
-          } catch (e) { }
-        });
+        var logoTries = 0;
+        (function fixLogo() {
+          logoTries++;
+          var left = 0;
+          window.__nurDB().then(function (d) {
+            try {
+              var tx = d.transaction("rows", "readwrite");
+              var st2 = tx.objectStore("rows");
+              logoFix.forEach(function (r) {
+                var g = st2.get(r.key);
+                g.onsuccess = function () {
+                  var row = g.result;
+                  if (!row || !row.value) { left++; return; }
+                  row.value.logo_url = "";
+                  if (row.value.avatar && !/^(data:|https?:|blob:)/i.test(String(row.value.avatar))) row.value.avatar = "";
+                  st2.put(row);
+                };
+              });
+            } catch (e) { }
+          }).then(function () {
+            if (left && logoTries < 8) setTimeout(fixLogo, 700);
+          });
+        })();
       }
 
       var extra = unknown.map(function (k) {

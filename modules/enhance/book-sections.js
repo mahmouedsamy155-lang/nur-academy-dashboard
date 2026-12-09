@@ -1,247 +1,287 @@
-/* book-sections.js — عرض «كتاب الأكاديمية» جوه تاب الكتاب.
-   القديم: مواد ← أقسام ← دروس بمحتواها. المكتبة الحالية تفضل زي ما هي،
-   وفيه سويتش فوق بين الاتنين، والافتراضي كتاب الأكاديمية. */
+/* book-sections.js — «كتاب الأكاديمية» جوه تاب الكتاب، مطابق للقديم بالحرف.
+   المواد ١١ ثابتة، والبيانات في جدولين: bookSections {id,subjectId,title}
+   و bookLessons {id,subjectId,sectionId,title,content}. المكتبة الحالية
+   (nur-book) مش بتتلمس. */
 (function () {
   "use strict";
   if (window.__nurBookSections) return;
   window.__nurBookSections = true;
 
-  var SUBJ = {
-    aqeedah: "العقيدة", fiqh: "الفقه", hadith: "الحديث", seerah: "السيرة",
-    stories: "القصص الإسلامية", shamail: "شمائل النبي صلى الله عليه وسلم", adab: "الآداب",
-    adhkar: "الأذكار", akhlaq: "الأخلاق والسلوك", tafsir: "التفسير", tajweed: "التجويد"
-  };
+  var SUBJECTS = [
+    { id: "aqeedah", name: "العقيدة" },
+    { id: "fiqh", name: "الفقه" },
+    { id: "hadith", name: "الحديث" },
+    { id: "seerah", name: "السيرة" },
+    { id: "stories", name: "القصص الإسلامية" },
+    { id: "shamail", name: "شمائل النبي ﷺ" },
+    { id: "adab", name: "الآداب" },
+    { id: "adhkar", name: "الأذكار" },
+    { id: "akhlaq", name: "الأخلاق والسلوك" },
+    { id: "tafsir", name: "التفسير" },
+    { id: "tajweed", name: "التجويد" }
+  ];
   var VIEW_KEY = "nur-book-view";
-  var state = { view: "own", subjects: [], openSub: "", openSec: "", openLesson: "", editing: null };
+  var st = {
+    view: "own", screen: { type: "subjects" }, sections: [], lessons: [],
+    dialog: null, loaded: false
+  };
 
   var CSS = [
     "body.nur-bk-own main > *:not(.nur-bk-wrap){display:none!important}",
-    ".nur-bk-wrap{padding:10px 4px 90px;font-family:inherit}",
+    ".nur-bk-wrap{padding:10px 4px 96px;font-family:inherit}",
     ".nur-bk-sw{display:flex;gap:8px;margin:0 0 12px}",
     ".nur-bk-sw button{flex:1;height:38px;border-radius:11px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}",
     ".nur-bk-sw button.on{background:#c9a227;border-color:#c9a227;color:#fff}",
-    ".nur-bk-card{background:#fff;border:1px solid #eee3c9;border-radius:14px;margin-bottom:10px;overflow:hidden}",
-    ".nur-bk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;cursor:pointer;font-size:14px;font-weight:800;color:#2b2419}",
+    ".nur-bk-h{display:flex;align-items:center;gap:8px;margin:6px 0 10px}",
+    ".nur-bk-h h3{margin:0;font-size:16px;font-weight:800;color:#2b2419;flex:1}",
+    ".nur-bk-back{width:32px;height:32px;border-radius:9px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-size:15px;font-weight:800;cursor:pointer}",
+    ".nur-bk-acts{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}",
+    ".nur-bk-p{height:34px;padding:0 14px;border-radius:10px;border:1px solid #c9a227;background:#c9a227;color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}",
+    ".nur-bk-g{height:34px;padding:0 14px;border-radius:10px;border:1px solid #e6dcc4;background:#fff;color:#6b5f47;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}",
+    ".nur-bk-lbl{font-size:12.5px;font-weight:800;color:#8b8271;margin:12px 0 6px}",
+    ".nur-bk-card{background:#fff;border:1px solid #eee3c9;border-radius:14px;margin-bottom:9px}",
+    ".nur-bk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;cursor:pointer;font-size:14px;font-weight:800;color:#2b2419}",
     ".nur-bk-row small{font-weight:700;color:#8b8271;font-size:11.5px}",
-    ".nur-bk-sec{padding:9px 12px;border-top:1px dashed #efe6d2;cursor:pointer;font-size:13px;font-weight:700;color:#4a4133;display:flex;justify-content:space-between;gap:8px}",
-    ".nur-bk-les{padding:8px 12px 8px 22px;border-top:1px solid #f6f0e0;font-size:12.5px;color:#5b5343;cursor:pointer}",
-    ".nur-bk-les b{color:#2b2419;font-weight:800}",
-    ".nur-bk-body{padding:10px 14px 14px;border-top:1px solid #f0e8d4;font-size:13px;line-height:1.9;color:#3a332a;white-space:pre-wrap}",
-    ".nur-bk-empty{padding:14px;color:#8b8271;font-size:12.5px;text-align:center}",
-    ".nur-bk-btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #e6dcc4;background:#faf6ea;color:#6b5a24;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}",
-    ".nur-bk-ta{width:100%;min-height:140px;border:1px solid #e6dcc4;border-radius:10px;padding:10px;font-family:inherit;font-size:13px;line-height:1.8;margin-top:8px}",
-    ".nur-bk-in{width:100%;height:36px;border:1px solid #e6dcc4;border-radius:10px;padding:0 10px;font-family:inherit;font-size:13px;margin-top:8px}"
+    ".nur-bk-pen{width:30px;height:30px;border-radius:8px;border:1px solid #eee3c9;background:#faf6ea;color:#8a6d1f;font-size:13px;cursor:pointer;flex:none}",
+    ".nur-bk-empty{padding:16px;color:#8b8271;font-size:12.5px;text-align:center}",
+    ".nur-bk-body{padding:0 14px 16px;font-size:13.5px;line-height:1.95;color:#3a332a;white-space:pre-wrap}",
+    ".nur-bk-ov{position:fixed;inset:0;background:rgba(30,24,12,.45);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px}",
+    ".nur-bk-pan{background:#fff;border-radius:16px;max-width:430px;width:100%;max-height:88vh;overflow:auto;padding:16px;font-family:inherit}",
+    ".nur-bk-pan h4{margin:0 0 10px;font-size:15px;font-weight:800;color:#2b2419}",
+    ".nur-bk-pan input[type=text]{width:100%;height:40px;border:1px solid #e6dcc4;border-radius:10px;padding:0 10px;font-family:inherit;font-size:13.5px;margin-bottom:10px}",
+    ".nur-bk-pan textarea{width:100%;min-height:180px;border:1px solid #e6dcc4;border-radius:10px;padding:10px;font-family:inherit;font-size:13.5px;line-height:1.9}",
+    ".nur-bk-pan .row{display:flex;gap:8px;margin-top:12px}",
+    ".nur-bk-pan .row button{flex:1;height:40px;border-radius:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}",
+    ".nur-bk-ok{background:#c9a227;border:1px solid #c9a227;color:#fff}",
+    ".nur-bk-no{background:#fff;border:1px solid #e6dcc4;color:#6b5f47}"
   ].join("\n");
 
   function css() {
     if (document.getElementById("nur-bk-css")) return;
-    var s = document.createElement("style");
-    s.id = "nur-bk-css"; s.textContent = CSS;
+    var s = document.createElement("style"); s.id = "nur-bk-css"; s.textContent = CSS;
     document.head.appendChild(s);
   }
-
-  function openDB() {
-    return new Promise(function (res) {
-      var r = indexedDB.open("nur-book", 1);
-      r.onupgradeneeded = function () {
-        var d = r.result;
-        if (!d.objectStoreNames.contains("subjects")) d.createObjectStore("subjects", { keyPath: "id" });
-        if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "key" });
-      };
-      r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { res(null); };
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  function uid(p) { return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  function load() {
-    return openDB().then(function (d) {
-      if (!d) return [];
+  function db() { return window.__nurDB(); }
+  function allRows() {
+    return db().then(function (d) {
       return new Promise(function (res) {
         try {
-          var q = d.transaction("subjects", "readonly").objectStore("subjects").getAll();
+          var q = d.transaction("rows", "readonly").objectStore("rows").getAll();
           q.onsuccess = function () { res(q.result || []); };
           q.onerror = function () { res([]); };
         } catch (e) { res([]); }
       });
-    });
+    }).catch(function () { return []; });
   }
-
-  function save(sub) {
-    return openDB().then(function (d) {
-      if (!d) return false;
+  function putRow(table, value) {
+    return db().then(function (d) {
       return new Promise(function (res) {
         try {
-          var tx = d.transaction("subjects", "readwrite");
-          tx.objectStore("subjects").put(sub);
+          var tx = d.transaction("rows", "readwrite");
+          tx.objectStore("rows").put({ key: table + ":" + value.id, table: table, value: value });
           tx.oncomplete = function () { res(true); };
           tx.onerror = function () { res(false); };
         } catch (e) { res(false); }
       });
+    }).catch(function () { return false; });
+  }
+
+  function refresh() {
+    return allRows().then(function (rows) {
+      var secs = [], les = [];
+      rows.forEach(function (r) {
+        if (!r || !r.value) return;
+        if (r.table === "bookSections") secs.push(r.value);
+        else if (r.table === "bookLessons") les.push(r.value);
+      });
+      st.sections = secs;
+      st.lessons = les;
+      st.loaded = true;
+      render();
     });
   }
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  function secsOf(subjectId) {
+    return st.sections.filter(function (s) { return String(s.subjectId) === String(subjectId); });
+  }
+  function lesOf(subjectId, sectionId) {
+    return st.lessons.filter(function (l) {
+      return String(l.subjectId) === String(subjectId) && String(l.sectionId || "") === String(sectionId || "");
     });
   }
-
-  function subjOf(id) {
-    for (var i = 0; i < state.subjects.length; i++) if (String(state.subjects[i].id) === String(id)) return state.subjects[i];
-    return null;
+  function subjName(id) {
+    for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i].name;
+    return id;
   }
 
-  function renderPanel() {
+  function render() {
     var wrap = document.querySelector(".nur-bk-wrap");
     if (!wrap) return;
     var host = wrap.querySelector(".nur-bk-host");
     if (!host) return;
-    var out = [];
-
-    if (state.view === "lib") {
-      document.body.classList.remove("nur-bk-own");
-      host.innerHTML = "";
-      return;
-    }
+    if (st.view === "lib") { document.body.classList.remove("nur-bk-own"); host.innerHTML = ""; return; }
     document.body.classList.add("nur-bk-own");
 
-    if (!state.subjects.length) {
-      out.push("<div class='nur-bk-card'><div class='nur-bk-empty'>مفيش أقسام لسه. الاستيراد بيجيبها من التطبيق القديم.</div></div>");
-    }
-    state.subjects.forEach(function (s) {
-      var secs = Array.isArray(s.sections) ? s.sections : [];
-      var lesCount = 0;
-      secs.forEach(function (x) { lesCount += (x.lessons || []).length; });
-      var openS = state.openSub === String(s.id);
-      out.push("<div class='nur-bk-card'>");
-      out.push("<div class='nur-bk-row' data-sub='" + esc(s.id) + "'><span>" + esc(SUBJ[s.id] || s.name || s.id) + "</span><small>" + lesCount + " درس · " + secs.length + " قسم</small></div>");
-      if (openS) {
-        secs.forEach(function (sec) {
-          var openSec = state.openSec === String(s.id) + "|" + String(sec.id);
-          out.push("<div class='nur-bk-sec' data-sub='" + esc(s.id) + "' data-sec='" + esc(sec.id) + "'><span>" + esc(sec.title || "قسم بدون عنوان") + "</span><small>" + (sec.lessons || []).length + " درس</small></div>");
-          if (openSec) {
-            (sec.lessons || []).forEach(function (l) {
-              var key = String(s.id) + "|" + String(sec.id) + "|" + String(l.id);
-              var isOpen = state.openLesson === key;
-              out.push("<div class='nur-bk-les' data-les='" + esc(key) + "'><b>" + esc(l.title || "درس بدون عنوان") + "</b>" + (l.content ? "" : " <small>(فاضي)</small>") + "</div>");
-              if (isOpen) {
-                if (state.editing === key) {
-                  out.push("<div class='nur-bk-body'><input class='nur-bk-in' data-edit-title='" + esc(key) + "' value='" + esc(l.title || "") + "'><textarea class='nur-bk-ta' data-edit-body='" + esc(key) + "'>" + esc(l.content || "") + "</textarea><div style='display:flex;gap:8px;margin-top:8px'><button class='nur-bk-btn' data-save='" + esc(key) + "'>حفظ</button><button class='nur-bk-btn' data-cancel='" + esc(key) + "'>إلغاء</button></div></div>");
-                } else {
-                  out.push("<div class='nur-bk-body'>" + (l.content ? esc(l.content) : "<span style='color:#8b8271'>الدرس فاضي زي ما هو في القديم.</span>") +
-                    "<div style='margin-top:8px'><button class='nur-bk-btn' data-edit='" + esc(key) + "'>تعديل الدرس</button></div></div>");
-                }
-              }
-            });
-            out.push("<div style='padding:8px 12px'><button class='nur-bk-btn' data-addles='" + esc(s.id) + "|" + esc(sec.id) + "'>+ إضافة درس</button></div>");
-          }
-        });
-        out.push("<div style='padding:8px 12px'><button class='nur-bk-btn' data-addsec='" + esc(s.id) + "'>+ إضافة قسم</button></div>");
+    var out = [];
+    var sc = st.screen;
+
+    if (sc.type === "subjects") {
+      out.push("<div class='nur-bk-h'><h3>كتاب الأكاديمية</h3></div>");
+      SUBJECTS.forEach(function (s) {
+        var n = lesOf(s.id, "").length;
+        secsOf(s.id).forEach(function (sec) { n += lesOf(s.id, sec.id).length; });
+        out.push("<div class='nur-bk-card'><div class='nur-bk-row' data-open-sub='" + esc(s.id) + "'><span>" + esc(s.name) + "</span><small>" + n + " درس</small></div></div>");
+      });
+    } else if (sc.type === "subject") {
+      out.push("<div class='nur-bk-h'><button class='nur-bk-back' data-home='1'>›</button><h3>" + esc(subjName(sc.subjectId)) + "</h3></div>");
+      out.push("<div class='nur-bk-acts'><button class='nur-bk-p' data-add-sec='1'>إضافة قسم</button><button class='nur-bk-g' data-add-les='1'>إضافة درس</button></div>");
+      out.push("<div class='nur-bk-lbl'>الأقسام</div>");
+      var secs = secsOf(sc.subjectId);
+      if (!secs.length) out.push("<div class='nur-bk-card'><div class='nur-bk-empty'>لا توجد أقسام بعد</div></div>");
+      secs.forEach(function (sec) {
+        out.push("<div class='nur-bk-card'><div class='nur-bk-row' data-open-sec='" + esc(sec.id) + "'><span>" + esc(sec.title || "قسم بدون عنوان") + "</span>" +
+          "<button class='nur-bk-pen' data-ren-sec='" + esc(sec.id) + "'>✎</button></div></div>");
+      });
+      out.push("<div class='nur-bk-lbl'>الدروس</div>");
+      var own = lesOf(sc.subjectId, "");
+      if (!own.length) out.push("<div class='nur-bk-card'><div class='nur-bk-empty'>لا توجد دروس بعد</div></div>");
+      own.forEach(function (l) {
+        out.push("<div class='nur-bk-card'><div class='nur-bk-row' data-open-les='" + esc(l.id) + "'><span>" + esc(l.title || "درس بدون عنوان") + "</span><small>" + (l.content ? "" : "فاضي") + "</small></div></div>");
+      });
+    } else if (sc.type === "section") {
+      out.push("<div class='nur-bk-h'><button class='nur-bk-back' data-back-sub='1'>›</button><h3>" + esc(sc.sectionTitle || "قسم") + "</h3></div>");
+      out.push("<div class='nur-bk-acts'><button class='nur-bk-p' data-add-les='1'>إضافة درس</button></div>");
+      var list = lesOf(sc.subjectId, sc.sectionId);
+      if (!list.length) out.push("<div class='nur-bk-card'><div class='nur-bk-empty'>لا توجد دروس بعد</div></div>");
+      list.forEach(function (l) {
+        out.push("<div class='nur-bk-card'><div class='nur-bk-row' data-open-les='" + esc(l.id) + "'><span>" + esc(l.title || "درس بدون عنوان") + "</span><small>" + (l.content ? "" : "فاضي") + "</small></div></div>");
+      });
+    } else if (sc.type === "lesson") {
+      var les = st.lessons.filter(function (x) { return String(x.id) === String(sc.lessonId); })[0];
+      out.push("<div class='nur-bk-h'><button class='nur-bk-back' data-back-from-les='1'>›</button><h3>" + esc(les ? les.title : "") + "</h3></div>");
+      if (les) {
+        out.push("<div class='nur-bk-acts'><button class='nur-bk-g' data-edit-les='" + esc(les.id) + "'>تعديل الدرس</button></div>");
+        out.push("<div class='nur-bk-card'><div class='nur-bk-body'>" + (les.content ? esc(les.content) : "<span style='color:#8b8271'>الدرس فاضي.</span>") + "</div></div>");
       }
-      out.push("</div>");
-    });
+    }
+
     host.innerHTML = out.join("");
     bind(host);
   }
 
-  function findLesson(key) {
-    var p = key.split("|");
-    var s = subjOf(p[0]); if (!s) return null;
-    for (var i = 0; i < (s.sections || []).length; i++) {
-      var sec = s.sections[i];
-      if (String(sec.id) !== String(p[1])) continue;
-      for (var j = 0; j < (sec.lessons || []).length; j++) {
-        if (String(sec.lessons[j].id) === String(p[2])) return { sub: s, sec: sec, les: sec.lessons[j] };
-      }
-    }
-    return null;
+  function openLessonDialog(mode, opts) {
+    st.dialog = { mode: mode, id: opts.id || "", title: opts.title || "", content: opts.content || "", subjectId: opts.subjectId, sectionId: opts.sectionId || "" };
+    var ov = document.createElement("div");
+    ov.className = "nur-bk-ov";
+    ov.innerHTML = "<div class='nur-bk-pan'><h4>" + (mode === "edit" ? "تعديل الدرس" : "درس جديد") + "</h4>" +
+      "<input type='text' class='nur-bk-t' placeholder='عنوان الدرس' value='" + esc(opts.title || "") + "'>" +
+      "<textarea class='nur-bk-c' placeholder='شرح الدرس ومحتواه'>" + esc(opts.content || "") + "</textarea>" +
+      "<div class='row'><button class='nur-bk-no' data-pick-txt='1'>إدخال محتوى محفوظ</button></div>" +
+      "<div class='row'><button class='nur-bk-ok' data-save='1'>حفظ</button><button class='nur-bk-no' data-cancel='1'>إلغاء</button></div>" +
+      "<input type='file' accept='.txt,text/plain' style='display:none' data-txt='1'></div>";
+    document.body.appendChild(ov);
+    var t = ov.querySelector(".nur-bk-t"), c = ov.querySelector(".nur-bk-c"), f = ov.querySelector("[data-txt]");
+    t.focus();
+    ov.querySelector("[data-pick-txt]").onclick = function () { f.click(); };
+    f.onchange = function () {
+      var file = f.files && f.files[0]; if (!file) return;
+      var fr = new FileReader();
+      fr.onload = function () { c.value = String(fr.result || ""); };
+      fr.readAsText(file);
+    };
+    ov.querySelector("[data-cancel]").onclick = function () { ov.remove(); st.dialog = null; };
+    ov.querySelector("[data-save]").onclick = function () {
+      var title = (t.value || "").trim();
+      if (!title) { t.focus(); return; }
+      var row = {
+        id: opts.id || uid("bl"),
+        subjectId: opts.subjectId,
+        sectionId: opts.sectionId || "",
+        title: title,
+        content: c.value || ""
+      };
+      putRow("bookLessons", row).then(function () { ov.remove(); st.dialog = null; refresh(); });
+    };
+  }
+
+  function renameSection(id) {
+    var sec = st.sections.filter(function (s) { return String(s.id) === String(id); })[0];
+    if (!sec) return;
+    var name = prompt("اسم القسم:", sec.title || "");
+    if (name == null) return;
+    sec.title = String(name).trim();
+    putRow("bookSections", sec).then(refresh);
   }
 
   function bind(host) {
-    host.querySelectorAll("[data-sub]").forEach(function (el) {
-      el.addEventListener("click", function (e) {
-        if (e.target.closest("[data-sec]")) return;
-        var id = el.getAttribute("data-sub");
-        state.openSub = state.openSub === id ? "" : id;
-        state.openSec = ""; state.openLesson = "";
-        renderPanel();
-      });
+    host.querySelectorAll("[data-open-sub]").forEach(function (el) {
+      el.onclick = function () { st.screen = { type: "subject", subjectId: el.getAttribute("data-open-sub") }; render(); };
     });
-    host.querySelectorAll("[data-sec]").forEach(function (el) {
-      el.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var k = el.getAttribute("data-sub") + "|" + el.getAttribute("data-sec");
-        state.openSec = state.openSec === k ? "" : k;
-        state.openLesson = "";
-        renderPanel();
-      });
+    host.querySelectorAll("[data-home]").forEach(function (el) {
+      el.onclick = function () { st.screen = { type: "subjects" }; render(); };
     });
-    host.querySelectorAll("[data-les]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        var k = el.getAttribute("data-les");
-        state.openLesson = state.openLesson === k ? "" : k;
-        state.editing = null;
-        renderPanel();
-      });
+    host.querySelectorAll("[data-open-sec]").forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.closest("[data-ren-sec]")) return;
+        var id = el.getAttribute("data-open-sec");
+        var sec = st.sections.filter(function (s) { return String(s.id) === String(id); })[0];
+        st.screen = { type: "section", subjectId: st.screen.subjectId, sectionId: id, sectionTitle: sec ? sec.title : "" };
+        render();
+      };
     });
-    host.querySelectorAll("[data-edit]").forEach(function (el) {
-      el.addEventListener("click", function () { state.editing = el.getAttribute("data-edit"); renderPanel(); });
+    host.querySelectorAll("[data-ren-sec]").forEach(function (el) {
+      el.onclick = function (e) { e.stopPropagation(); renameSection(el.getAttribute("data-ren-sec")); };
     });
-    host.querySelectorAll("[data-cancel]").forEach(function (el) {
-      el.addEventListener("click", function () { state.editing = null; renderPanel(); });
+    host.querySelectorAll("[data-back-sub]").forEach(function (el) {
+      el.onclick = function () { st.screen = { type: "subject", subjectId: st.screen.subjectId }; render(); };
     });
-    host.querySelectorAll("[data-save]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        var k = el.getAttribute("data-save");
-        var t = host.querySelector("[data-edit-title='" + k + "']");
-        var b = host.querySelector("[data-edit-body='" + k + "']");
-        var hit = findLesson(k);
-        if (!hit) return;
-        hit.les.title = t ? t.value : hit.les.title;
-        hit.les.content = b ? b.value : hit.les.content;
-        save(hit.sub).then(function () { state.editing = null; refresh(); });
-      });
-    });
-    host.querySelectorAll("[data-addsec]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        var id = el.getAttribute("data-addsec");
-        var s = subjOf(id); if (!s) return;
+    host.querySelectorAll("[data-add-sec]").forEach(function (el) {
+      el.onclick = function () {
         var name = prompt("اسم القسم الجديد:");
-        if (!name || !String(name).trim()) return;
-        if (!Array.isArray(s.sections)) s.sections = [];
-        s.sections.push({ id: "sec-" + Date.now(), title: String(name).trim(), lessons: [] });
-        save(s).then(refresh);
-      });
+        if (name == null || !String(name).trim()) return;
+        putRow("bookSections", { id: uid("bs"), subjectId: st.screen.subjectId, title: String(name).trim() }).then(refresh);
+      };
     });
-    host.querySelectorAll("[data-addles]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        var p = el.getAttribute("data-addles").split("|");
-        var s = subjOf(p[0]); if (!s) return;
-        var sec = (s.sections || []).filter(function (x) { return String(x.id) === String(p[1]); })[0];
-        if (!sec) return;
-        var name = prompt("عنوان الدرس الجديد:");
-        if (!name || !String(name).trim()) return;
-        if (!Array.isArray(sec.lessons)) sec.lessons = [];
-        sec.lessons.push({ id: "les-" + Date.now(), title: String(name).trim(), content: "" });
-        save(s).then(refresh);
-      });
+    host.querySelectorAll("[data-add-les]").forEach(function (el) {
+      el.onclick = function () {
+        openLessonDialog("new", {
+          subjectId: st.screen.subjectId,
+          sectionId: st.screen.type === "section" ? st.screen.sectionId : ""
+        });
+      };
+    });
+    host.querySelectorAll("[data-open-les]").forEach(function (el) {
+      el.onclick = function () {
+        st.screen = { type: "lesson", subjectId: st.screen.subjectId, sectionId: st.screen.sectionId || "", lessonId: el.getAttribute("data-open-les"), from: st.screen.type };
+        render();
+      };
+    });
+    host.querySelectorAll("[data-back-from-les]").forEach(function (el) {
+      el.onclick = function () {
+        var from = st.screen.from;
+        if (from === "section") st.screen = { type: "section", subjectId: st.screen.subjectId, sectionId: st.screen.sectionId, sectionTitle: "" };
+        else st.screen = { type: "subject", subjectId: st.screen.subjectId };
+        render();
+      };
+    });
+    host.querySelectorAll("[data-edit-les]").forEach(function (el) {
+      el.onclick = function () {
+        var id = el.getAttribute("data-edit-les");
+        var les = st.lessons.filter(function (x) { return String(x.id) === String(id); })[0];
+        if (!les) return;
+        openLessonDialog("edit", { id: les.id, title: les.title, content: les.content, subjectId: les.subjectId, sectionId: les.sectionId });
+      };
     });
   }
 
-  function refresh() {
-    return load().then(function (list) {
-      state.subjects = (list || []).sort(function (a, b) {
-        var ia = Object.keys(SUBJ).indexOf(a.id), ib = Object.keys(SUBJ).indexOf(b.id);
-        if (ia < 0) ia = 99; if (ib < 0) ib = 99;
-        return ia - ib;
-      });
-      renderPanel();
-    });
-  }
-
-  function isBookRoute() {
-    return /#\/tools\/book/.test(location.hash || "");
-  }
+  function isBookRoute() { return /#\/tools\/book/.test(location.hash || ""); }
 
   function mount() {
     if (!isBookRoute()) {
@@ -256,45 +296,38 @@
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.className = "nur-bk-wrap";
-      wrap.innerHTML =
-        "<div class='nur-bk-sw'>" +
-        "<button data-v='own'>كتاب الأكاديمية</button>" +
-        "<button data-v='lib'>المكتبة</button>" +
-        "</div><div class='nur-bk-host'></div>";
+      wrap.innerHTML = "<div class='nur-bk-sw'><button data-v='own'>كتاب الأكاديمية</button><button data-v='lib'>المكتبة</button></div><div class='nur-bk-host'></div>";
       main.insertBefore(wrap, main.firstChild);
       wrap.querySelectorAll("[data-v]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.view = b.getAttribute("data-v");
-          try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { }
-          syncSwitch();
-          renderPanel();
-        });
+        b.onclick = function () {
+          st.view = b.getAttribute("data-v");
+          try { localStorage.setItem(VIEW_KEY, st.view); } catch (e) { }
+          syncSwitch(); render();
+        };
       });
     }
     syncSwitch();
-    renderPanel();
-    if (!state.loaded) { state.loaded = 1; refresh(); }
+    render();
+    if (!st.loaded) refresh();
   }
-
   function syncSwitch() {
     var wrap = document.querySelector(".nur-bk-wrap");
     if (!wrap) return;
     wrap.querySelectorAll("[data-v]").forEach(function (b) {
-      b.classList.toggle("on", b.getAttribute("data-v") === state.view);
+      b.classList.toggle("on", b.getAttribute("data-v") === st.view);
     });
   }
 
   function boot() {
     css();
-    try { state.view = localStorage.getItem(VIEW_KEY) === "lib" ? "lib" : "own"; } catch (e) { }
+    try { st.view = localStorage.getItem(VIEW_KEY) === "lib" ? "lib" : "own"; } catch (e) { }
     var t = null;
-    function soon() { if (t) return; t = setTimeout(function () { t = null; try { mount(); } catch (e) { } }, 350); }
-    window.addEventListener("hashchange", function () { setTimeout(mount, 300); });
+    function soon() { if (t) return; t = setTimeout(function () { t = null; try { mount(); } catch (e) { } }, 300); }
+    window.addEventListener("hashchange", function () { setTimeout(mount, 250); });
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
     setInterval(mount, 2000);
     mount();
   }
-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
