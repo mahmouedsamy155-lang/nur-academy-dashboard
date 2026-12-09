@@ -294,6 +294,21 @@
     /* لو التطبيق نفسه بيرسم جدول بنفس عدد الأعمدة في الصفحة، منضيفش جدول تاني */
     var natives = document.querySelectorAll(".route-content table:not(#nur-acad-tbl)");
     for (var k = 0; k < natives.length; k++) {
+      /* جدول التطبيق فيه صفوف حقيقية؟ يبقى هو جدول التاب مهما كان مخفي —
+         كنا بنبني جدولنا الفاضي ونخفي الأصلي فيطلع «يتم التحميل...» وصف فاضي. */
+      var rr = natives[k].querySelectorAll("tbody tr"), real = 0;
+      for (var rz = 0; rz < rr.length; rz++) { if ((rr[rz].textContent || "").trim().length > 3) { real++; break; } }
+      if (real > 0) {
+        var w0 = document.querySelectorAll("#nur-acad-wrap");
+        for (var q0b = 0; q0b < w0.length; q0b++) if (w0[q0b].parentNode) w0[q0b].parentNode.removeChild(w0[q0b]);
+        var nd = natives[k], hops = 0;
+        while (nd && nd !== document.body && hops++ < 6) {
+          if (nd.style && nd.style.display === "none") { nd.style.removeProperty("display"); }
+          nd = nd.parentElement;
+        }
+        ensureHead(card, spec);
+        return;
+      }
       if (!shown(natives[k])) continue;
       /* جدولنا إحنا اللي بدّل جدول التطبيق (.st-scroll/.tt-scroll/…): ممكن
          يكون فيه عمود زيادة علينا (زي «الحالة») — لسه بيغطي التاب، فمش
