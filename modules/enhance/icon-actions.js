@@ -33,6 +33,7 @@
       var b = bs[i];
       if (b.classList.contains("nur-act-ico")) continue;
       if (b.closest("#nur-lessons")) continue;
+      if (b.closest("#nur-cal-wrap")) continue;   /* تقويم الحصص: الزرار بنصه زي القديم */
       if (b.closest("#nur-teachers")) continue;
       var t = (b.textContent || "").trim();
       if (/^(حصة جديدة|تقارير الحصص|معلم جديد|طالب جديد|أكاديمية جديدة)$/.test(t)) { b.classList.remove("nur-act-ico"); continue; }

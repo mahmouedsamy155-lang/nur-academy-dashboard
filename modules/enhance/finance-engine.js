@@ -15,7 +15,7 @@
   if (window.__nurFinanceLegacy) return;
   window.__nurFinanceLegacy = true;
 
-  var CUR = "ج.م";
+  var CUR = "$";
 
   /* ---------- قراءة البيانات ---------- */
   function loadRows() {
@@ -83,7 +83,7 @@
         studentId: r.student_id || r.studentId || "",
         academyId: r.academy_id || r.academyId || "",
         perLessonRate: r.per_lesson_rate != null ? num(r.per_lesson_rate) : num(r.perLessonRate),
-        rate: r.rate != null ? num(r.rate) : num(r.rate),
+        rate: r.rate != null ? num(r.rate) : (r.per_lesson_rate != null ? num(r.per_lesson_rate) : (r.perLessonRate != null ? num(r.perLessonRate) : 0)),
         deductions: num(r.deductions),
         startDate: r.start_date || r.startDate || "",
         endDate: r.end_date || r.endDate || "",
@@ -115,6 +115,13 @@
     return {
       students: students, teachers: teachers, academies: t.academies || [],
       subscriptions: subs, salaryRecords: salaries, lessons: lessons,
+      agreements: (t.agreements || []).map(function (a) {
+        return Object.assign({}, a, {
+          teacherId: a.teacher_id || a.teacherId || "",
+          studentId: a.student_id || a.studentId || "",
+          rate: num(a.rate), paid: num(a.paid), status: a.status || "active"
+        });
+      }),
       prices: t.prices || [], links: t.links || [],
       payments: payments,
       charges: (t.charges || []).map(function (c) {
@@ -259,6 +266,14 @@
 
   function salaryDue(data, record, from, to) {
     from = from || ""; to = to || "9999-12-31";
+    if (record.fromAgreement) {
+      var pair = executedOccurrences(data).filter(function (o) {
+        return o.lesson.teacherId === record.teacherId && o.lesson.studentId === record.studentId && !o.lesson.trial;
+      });
+      var t1 = Math.max(0, num(record.rate) * pair.length - num(record.deductions));
+      var p1 = paidFor(data, "salary", record, from, to);
+      return { total: t1, paid: p1, due: Math.max(0, t1 - p1), status: statusOf(t1, p1), count: pair.length, charges: [] };
+    }
     var chs = data.charges.filter(function (c) {
       return c.active && c.salaryRecordId === record.id && c.date >= from && c.date <= to;
     });
@@ -296,7 +311,15 @@
       return (!f.academy || x.academyId === f.academy) && (!f.teacher || x.teacherId === f.teacher) &&
         (!f.student || x.record.studentId === f.student) && (!f.payment || x.status === f.payment);
     });
-    var salaries = data.salaryRecords.map(function (r) {
+    var havePair = {};
+    data.salaryRecords.forEach(function (r) { havePair[r.teacherId + ":" + r.studentId] = 1; });
+    var agreeRecords = (data.agreements || []).filter(function (a) {
+      return a.teacherId && a.studentId && a.status !== "stopped" && !havePair[a.teacherId + ":" + a.studentId];
+    }).map(function (a) {
+      return { id: a.id || ("agr-" + a.teacherId + "-" + a.studentId), teacherId: a.teacherId, studentId: a.studentId,
+        rate: a.rate, paid: a.paid, fromAgreement: true, raw: a };
+    });
+    var salaries = data.salaryRecords.concat(agreeRecords).map(function (r) {
       var academyId = r.academyId || ((data.teachers.filter(function (t) { return t.id === r.teacherId; })[0] || {}).academyId || "");
       var due = salaryDue(data, r);
       var prog = executedFor(data, r.studentId, academyId, currentSub(data, r.studentId, academyId, today()) ? "" : "");

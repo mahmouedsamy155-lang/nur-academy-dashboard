@@ -19,11 +19,17 @@
   var STORE = {};          /* "date:التاريخ" → القيمة */
   var emptyTimer = null;
 
+  var setting = 0;   /* حارس إعادة الدخول: dispatchEvent جوه dispatchEvent = RangeError */
   function nativeSet(el, v) {
     var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
     if (d && d.set) d.set.call(el, v); else el.value = v;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
+    if (setting) return;                 /* إحنا جوه حدث من عندنا: منبعتش تاني */
+    setting++;
+    try {
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      el.__nurSynced = el.value;
+    } finally { setting--; }
   }
   function keyOf(el, dlg) {
     var all = [].slice.call(dlg.querySelectorAll(SEL));
@@ -119,6 +125,8 @@
     if (!el || el.tagName !== "INPUT") return;
     if (el.type !== "date" && el.type !== "time") return;
     if (!el.value) return;
+    if (setting) return;                              /* الحدث اللي بعتناه إحنا */
+    if (el.__nurSynced === el.value) return;          /* نفس القيمة اتزامنت خلاص */
     if (!(el.closest && el.closest('[role="dialog"]'))) return;
     nativeSet(el, el.value);
   }

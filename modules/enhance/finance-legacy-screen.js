@@ -7,7 +7,8 @@
   window.__nurFinScreen = true;
 
   var E = null;
-  var S = { tab: "salaries", academy: "", teacher: "", student: "", payment: "" };
+  var S = { tab: "salaries", academy: "", teacher: "", student: "", payment: "", q: "" };
+  var HASHED = false;
   var DATA = null, RAW = null, K = null;
 
   var CSS = [
@@ -29,6 +30,7 @@
     "#nur-fin-wrap table{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #e6dcc3;border-radius:10px;overflow:hidden}",
     "#nur-fin-wrap th{background:#faf6ec;color:#6b6355;font-size:10.5px;padding:8px 6px;text-align:right;border-bottom:1px solid #eee3ca;white-space:nowrap}",
     "#nur-fin-wrap td{padding:8px 6px;border-bottom:1px solid #f2ecdc;white-space:nowrap}",
+    "#nur-fin-wrap .nur-fin-err{background:#fff4f2;color:#b42318;border:1px solid #f5c2bd;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0;direction:rtl}",
     "#nur-fin-wrap td small{display:block;color:#8a8172;font-size:10px}",
     ".nur-fin-st{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700}",
     ".nur-fin-paid{background:#e6f3e8;color:#1f6b34}.nur-fin-partial{background:#fdf1d8;color:#8a5a10}.nur-fin-unpaid{background:#fbe6e4;color:#a12b20}",
@@ -60,6 +62,11 @@
     var p = (location.hash || "").replace(/^#/, "") || location.pathname;
     return /^\/salaries/.test(p) || /\/salaries/.test(p);
   }
+  function tabFromHash() {
+    var m = /^#?\/salaries\/([a-z]+)/.exec(location.hash || "");
+    var t = m ? m[1] : "";
+    return (t === "subscriptions" || t === "earnings" || t === "salaries") ? t : "";
+  }
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 
@@ -87,12 +94,25 @@
 
   /* ---------- رسم ---------- */
   function render() {
+    try { renderInner(); } catch (e) {
+      window.__nurFinErr = String((e && e.message) || e);
+      try { console.error("[finance] render", e); } catch (_) {}
+      var w = document.getElementById("nur-fin-wrap");
+      if (!w) { w = el("div"); w.id = "nur-fin-wrap"; (document.querySelector("main") || document.body).appendChild(w); }
+      if (!w.querySelector(".nur-fin-err")) {
+        w.appendChild(el("div", "nur-fin-err", "تعذر عرض جزء من الشاشة: " + window.__nurFinErr));
+      }
+    }
+  }
+
+  function renderInner() {
     css();
     document.body.classList.add("nur-fin-own");
     var old = document.getElementById("nur-fin-wrap");
     if (old) old.remove();
     var wrap = el("div"); wrap.id = "nur-fin-wrap";
     var host = document.querySelector("main") || document.body;
+    host.appendChild(wrap);
 
     wrap.appendChild(el("h2", null, "الرواتب والاشتراكات"));
 
@@ -164,22 +184,59 @@
     });
     wrap.appendChild(cards);
 
-    if (S.tab === "subscriptions") wrap.appendChild(subsTable());
-    else if (S.tab === "salaries") wrap.appendChild(salariesTable());
-    else wrap.appendChild(earningsTable());
-
-    host.appendChild(wrap);
+    section("الجداول", function () {
+      if (S.tab === "subscriptions") { wrap.appendChild(subsBar()); wrap.appendChild(subsTable()); }
+      else if (S.tab === "salaries") wrap.appendChild(salariesTable());
+      else wrap.appendChild(earningsTable());
+    });
   }
 
   function empty(txt) { return el("div", "nur-fin-empty", txt); }
 
+  function section(label, fn) {
+    try { fn(); } catch (e) {
+      window.__nurFinErr = String((e && e.message) || e);
+      try { console.error("[finance] " + label, e); } catch (_) {}
+      var w = document.getElementById("nur-fin-wrap");
+      if (w) w.appendChild(el("div", "nur-fin-err", "تعذر عرض " + label + ": " + window.__nurFinErr));
+    }
+  }
+
+  function subsBar() {
+    var bar = el("div", "nur-fin-tools");
+    var q = el("input");
+    q.type = "search"; q.placeholder = "بحث..."; q.value = S.q || "";
+    q.style.cssText = "flex:1;min-width:140px;padding:8px 10px;border:1px solid #e6dcc3;border-radius:9px;font-size:12.5px;font-family:inherit";
+    var tmr = null;
+    q.oninput = function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { S.q = q.value; render(); var again = document.querySelector("#nur-fin-subs-q"); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } }, 250);
+    };
+    q.id = "nur-fin-subs-q";
+    var bNew = el("button", null, "اشتراك جديد");
+    bNew.onclick = function () { subDialog(); };
+    var bRef = el("button", null, "تحديث");
+    bRef.onclick = function () { reload(); };
+    bar.appendChild(q); bar.appendChild(bNew); bar.appendChild(bRef);
+    return bar;
+  }
+
   function subsTable() {
+    var list = K.subs.filter(function (x) {
+      if (!S.q) return true;
+      var q = S.q.trim();
+      if (!q) return true;
+      var nm = (x.student && x.student.name) || "";
+      var ph = (x.student && (x.student.phone || x.student.guardian_phone)) || "";
+      return nm.indexOf(q) > -1 || String(ph).indexOf(q) > -1;
+    });
     if (!K.subs.length) return empty("لا يوجد طلاب مطابقون للتصفية");
+    if (!list.length) return empty("لا يوجد طالب بهذا الاسم");
     var t = el("table"), th = el("tr");
     ["الطالب", "الدورة", "الحصص المنفذة", "المستحق", "المدفوع", "المتبقي", "السداد", "البداية والنهاية", "الإجراءات"].forEach(function (h) { th.appendChild(el("th", null, h)); });
     var head = el("thead"); head.appendChild(th); t.appendChild(head);
     var body = el("tbody");
-    K.subs.forEach(function (x) {
+    list.forEach(function (x) {
       var tr = el("tr");
       var c1 = el("td"); c1.appendChild(el("b", null, (x.student && x.student.name) || "—"));
       c1.appendChild(el("small", null, personName(DATA.academies, x.academyId, ["name"]) + " · " + personName(DATA.teachers, x.teacherId, ["name"])));
@@ -206,7 +263,7 @@
   function salariesTable() {
     if (!K.salaries.length) return empty("لا يوجد معلمون مطابقون للتصفية");
     var t = el("table"), th = el("tr");
-    ["المعلم", "الطالب", "تقدم حصص الطالب", "أجر الحصة", "إجمالي المستحق", "المصروف", "المتبقي", "السداد", "الإجراءات"].forEach(function (h) { th.appendChild(el("th", null, h)); });
+    ["المعلم", "الطالب", "تقدم حصص الطالب", "حصص محتسبة", "أجر الحصة", "إجمالي المستحق", "المصروف", "المتبقي", "السداد", "الإجراءات"].forEach(function (h) { th.appendChild(el("th", null, h)); });
     var head = el("thead"); head.appendChild(th); t.appendChild(head);
     var body = el("tbody");
     K.salaries.forEach(function (x) {
@@ -219,7 +276,11 @@
       c3.appendChild(el("span", null, x.progress.executed + "/" + ((x.cycle && x.cycle.lessons) || x.record.lessons)));
       c3.appendChild(el("small", null, "مستحقات " + x.count + " حصة مسجلة"));
       tr.appendChild(c3);
-      tr.appendChild(el("td", null, x.record.financeAgreement ? E.money(x.record.perLessonRate) : "سجل سابق"));
+      tr.appendChild(el("td", null, String(E.num(x.count))));
+      var cRate = el("td");
+      cRate.appendChild(el("span", null, E.money(x.record.perLessonRate)));
+      if (!x.record.financeAgreement) cRate.appendChild(el("small", null, "سجل سابق"));
+      tr.appendChild(cRate);
       tr.appendChild(el("td", null, E.money(x.total)));
       tr.appendChild(el("td", null, E.money(x.paid)));
       var c7 = el("td"); c7.appendChild(el("b", null, E.money(x.due))); tr.appendChild(c7);
@@ -552,18 +613,123 @@
     }, true);
   }
 
+  /* ---------- اشتراك جديد (نفس حقول القديم: دورة اشتراك الطالب) ---------- */
+  function subDialog() {
+    dialog("دورة اشتراك الطالب", function (box, close) {
+      function field(t) { box.appendChild(el("label", null, t)); }
+      var acSel = el("select");
+      var o0 = el("option", null, "اختر..."); o0.value = ""; acSel.appendChild(o0);
+      DATA.academies.forEach(function (a) { var o = el("option", null, a.name || a.id); o.value = a.id; acSel.appendChild(o); });
+      field("الأكاديمية"); box.appendChild(acSel);
+
+      var teSel = el("select");
+      field("المعلم (المرتبطون بالأكاديمية)"); box.appendChild(teSel);
+
+      var stSel = el("select");
+      field("الطالب (المرتبطون بالمعلم هنا)"); box.appendChild(stSel);
+
+      function fillT() {
+        teSel.innerHTML = "";
+        var z = el("option", null, "اختر..."); z.value = ""; teSel.appendChild(z);
+        DATA.teachers.filter(function (t) { return !acSel.value || t.academyId === acSel.value; }).forEach(function (t) {
+          var o = el("option", null, t.name || t.id); o.value = t.id; teSel.appendChild(o);
+        });
+        fillS();
+      }
+      function fillS() {
+        stSel.innerHTML = "";
+        var z = el("option", null, "اختر..."); z.value = ""; stSel.appendChild(z);
+        DATA.students.filter(function (x) {
+          if (acSel.value && x.academyId !== acSel.value) return false;
+          if (teSel.value && x.teacherId !== teSel.value) return false;
+          return true;
+        }).forEach(function (x) { var o = el("option", null, x.name || x.id); o.value = x.id; stSel.appendChild(o); });
+      }
+      acSel.onchange = fillT; teSel.onchange = fillS; fillT();
+
+      var kind = el("select");
+      [["package", "باقة"], ["month", "شهري"], ["hour", "بالساعة"]].forEach(function (k) {
+        var o = el("option", null, k[1]); o.value = k[0]; kind.appendChild(o);
+      });
+      field("نوع الاشتراك"); box.appendChild(kind);
+
+      var lessons = el("input"); lessons.type = "number"; lessons.min = "1"; lessons.value = "8";
+      field("عدد الحصص المتفق عليها"); box.appendChild(lessons);
+
+      var amount = el("input"); amount.type = "number"; amount.min = "0"; amount.value = "0";
+      field("قيمة الاشتراك"); box.appendChild(amount);
+
+      var startD = el("input"); startD.type = "date"; startD.value = todayIso();
+      field("بداية الدورة"); box.appendChild(startD);
+
+      var endD = el("input"); endD.type = "date";
+      field("نهاية الدورة (اختياري)"); box.appendChild(endD);
+
+      field("تأكيد بيانات الدورة");
+      var swWrap = el("div", "nur-fin-tools");
+      var confirmed = true;
+      var sw = el("button", null, "نعم");
+      sw.style.cssText = "max-width:90px";
+      sw.onclick = function () { confirmed = !confirmed; sw.textContent = confirmed ? "نعم" : "لا"; };
+      swWrap.appendChild(sw); box.appendChild(swWrap);
+
+      var notes = el("textarea"); notes.rows = 2;
+      field("ملاحظات"); box.appendChild(notes);
+
+      var row = el("div", "row");
+      var cancel = el("button", null, "إلغاء"); cancel.onclick = close;
+      var go = el("button", "go", "حفظ الدورة");
+      go.onclick = function () {
+        if (!stSel.value) { alert("اختر الطالب"); return; }
+        var id = "sub-" + Date.now();
+        var v = {
+          id: id, student_id: stSel.value, teacher_id: teSel.value || null, academy_id: acSel.value || null,
+          kind: kind.value, lessons: E.num(lessons.value), amount: E.num(amount.value),
+          start_date: startD.value || todayIso(), end_date: endD.value || "",
+          paid: 0, confirmed: confirmed, notes: notes.value || "",
+          financeManaged: true, cycleNumber: 1, source: "app", created_at: new Date().toISOString()
+        };
+        saveRows([{ key: "subscriptions:" + id, table: "subscriptions", value: v }])
+          .then(function () { close(); setTimeout(reload, 250); });
+      };
+      row.appendChild(cancel); row.appendChild(go);
+      box.appendChild(row);
+    });
+  }
+
   /* ---------- تحميل ---------- */
   var DATA2 = null;
 
   function reload() {
     if (!onFin()) { document.body.classList.remove("nur-fin-own"); return; }
+    var ht = tabFromHash();
+    if (ht) S.tab = ht;
     E.loadRows().then(function (t) {
       RAW = t;
-      DATA = E.shape(t);
-      DATA2 = DATA;
-      K = E.compute(DATA, { academy: S.academy, teacher: S.teacher, student: S.student, payment: S.payment });
+      try {
+        DATA = E.shape(t);
+        DATA2 = DATA;
+        K = E.compute(DATA, { academy: S.academy, teacher: S.teacher, student: S.student, payment: S.payment });
+        window.__nurFinCounts = {
+          students: (DATA.students || []).length, teachers: (DATA.teachers || []).length,
+          subs: (DATA.subscriptions || []).length, salaries: (DATA.salaryRecords || []).length,
+          agreements: (DATA.agreements || []).length, lessons: (DATA.lessons || []).length,
+          payments: (DATA.payments || []).length, charges: (DATA.charges || []).length
+        };
+        try { console.log("[finance] counts", JSON.stringify(window.__nurFinCounts)); } catch (_) {}
+      } catch (e) {
+        window.__nurFinErr = "shape/compute: " + String((e && e.message) || e);
+        try { console.error("[finance] shape/compute", e); } catch (_) {}
+        DATA = DATA || { students: [], teachers: [], academies: [], subscriptions: [], salaryRecords: [],
+          lessons: [], prices: [], links: [], payments: [], charges: [], adjustments: [], agreements: [] };
+        K = { subs: [], salaries: [], occurrences: [], totals: { subscription: 0, collected: 0, studentDue: 0, salary: 0, disbursed: 0, teacherDue: 0 } };
+      }
       render();
-    }).catch(function () { });
+    }).catch(function (e) {
+      window.__nurFinErr = "loadRows: " + String((e && e.message) || e);
+      try { console.error("[finance] loadRows", e); } catch (_) {}
+      render();
+    });
   }
 
   var t = null;
