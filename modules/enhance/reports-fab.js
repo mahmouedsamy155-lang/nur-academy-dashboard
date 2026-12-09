@@ -53,6 +53,11 @@
     if (s.show) btn.classList.add("on"); else btn.classList.remove("on");
     // مكان الزرار تحت شريط التابات + مساحة فوق المحتوى عشان العنوان ميتغطاش
     var rc = document.querySelector(".route-content");
+    /* المسح الثقيل (كل عناصر الصفحة + getBoundingClientRect/getComputedStyle) بيتعمل بس لما الصفحة تتغيّر فعلاً —
+       كان بيشتغل كل ٢٥٠ms–١٨٠٠ms ويحتل أعلى بند في البروفايل. */
+    var sig = location.hash + "|" + innerWidth + "x" + innerHeight + "|" + (rc ? rc.getElementsByTagName("*").length : 0) + "|" + (btn.className || "");
+    if (sig === window.__nurFabSig) return;
+    window.__nurFabSig = sig;
     var strip = rc && rc.querySelector(".nur-tabs-sticky");
     if (btn.classList.contains("on") && !strip) {
       btn.style.setProperty("bottom", "auto", "important");
