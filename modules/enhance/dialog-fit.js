@@ -123,6 +123,36 @@
     }
   }
 
+  /* شيتات التطبيق الداخلية بتاعتنا (.ntf/.nsf/.nur-mo-p): نفس المعالجة —
+     الفوتر يلزق تحت والمحتوى ياخد مسافة بقده، وإلا زرار الحفظ بيبقى على بعد ١٢٠٠px */
+  function fixSheet(box) {
+    if (!box || box.__nurFit) return;
+    box.__nurFit = true;
+    var btns = [].slice.call(box.querySelectorAll("button"));
+    var cancel = btns.filter(function (b) { return /^(إلغاء|رجوع|إغلاق)$/.test((b.textContent || "").trim()); })[0];
+    var save = btns.filter(function (b) { return /^(حفظ|حفظ البيانات|حفظ التعديلات|إضافة)$/.test((b.textContent || "").trim()); })[0];
+    var foot = (cancel && cancel.parentElement) || (save && save.parentElement);
+    if (!foot || foot === box || foot.children.length < 2) return;
+    foot.style.setProperty("display", "flex", "important");
+    foot.style.setProperty("flex-direction", "column", "important");
+    foot.style.setProperty("gap", "8px", "important");
+    foot.style.setProperty("position", "sticky", "important");
+    foot.style.setProperty("bottom", "0", "important");
+    foot.style.setProperty("background", "#fffdf8", "important");
+    foot.style.setProperty("border-top", "1px solid #eee3ca", "important");
+    foot.style.setProperty("padding", "8px 0 calc(8px + env(safe-area-inset-bottom,0px))", "important");
+    foot.style.setProperty("z-index", "5", "important");
+    [].slice.call(foot.children).forEach(function (c) {
+      c.style.setProperty("width", "100%", "important");
+      c.style.setProperty("flex", "0 0 auto", "important");
+      c.style.setProperty("min-height", "44px", "important");
+    });
+    var content = foot.previousElementSibling;
+    var fh = Math.round(foot.getBoundingClientRect().height) || 0;
+    if (content && fh) content.style.setProperty("padding-bottom", (fh + 16) + "px", "important");
+    try { save && save.scrollIntoView({ block: "nearest" }); } catch (e) { }
+  }
+
   function start() {
     inject();
     /* مرة واحدة لكل ديالوج بيفتح — ممنوع أي حلقة رسم أو سكرول متكرر:
@@ -134,6 +164,8 @@
       t = setTimeout(function () {
         var dlg = document.querySelector('[role="dialog"]');
         if (dlg !== last) { last = dlg; if (dlg) fit(); }
+        var box = document.querySelector(".ntf-ov .ntf, .nsf-ov .nsf, .ntf-ov > div, .nsf-ov > div");
+        if (box && !box.__nurFit) fixSheet(box);
       }, 150);
     }).observe(document.body, { childList: true, subtree: true });
   }
