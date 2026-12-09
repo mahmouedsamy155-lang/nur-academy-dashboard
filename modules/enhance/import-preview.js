@@ -141,6 +141,52 @@
   /* بعد الاستيراد: مفيش حقل بيضيع.
      ١) وقت النهاية زي ما هو في الملف (هو المصدر، مش البداية + المدة).
      ٢) أي مفتاح مش معروف بيتحفظ كما هو في جدول legacy اللي التطبيق بيصدّره. */
+  /* قاعدة الكتاب (nur-book) منفصلة عن قاعدة التطبيق: subjects + meta. */
+  window.__nurBookImport = function (byS) {
+    return new Promise(function (res) {
+      var req = indexedDB.open("nur-book", 1);
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains("subjects")) d.createObjectStore("subjects", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "key" });
+      };
+      req.onerror = function () { res(false); };
+      req.onsuccess = function () {
+        var d = req.result;
+        try {
+          var tx = d.transaction("subjects", "readwrite");
+          var st = tx.objectStore("subjects");
+          Object.keys(byS).forEach(function (k) {
+            var inc = byS[k];
+            var g = st.get(inc.id);
+            g.onsuccess = function () {
+              var cur = g.result;
+              if (!cur || !Array.isArray(cur.sections)) { st.put(inc); return; }
+              /* دمج: نفس القسم بنفس الـid ما يتكررش، والدرس بيتحدث بمحتواه */
+              inc.sections.forEach(function (s) {
+                var ex = null;
+                for (var i = 0; i < cur.sections.length; i++) if (String(cur.sections[i].id) === String(s.id)) ex = cur.sections[i];
+                if (!ex) { cur.sections.push(s); return; }
+                ex.title = ex.title || s.title;
+                if (!Array.isArray(ex.lessons)) ex.lessons = [];
+                s.lessons.forEach(function (l) {
+                  var hit = null;
+                  for (var j = 0; j < ex.lessons.length; j++) if (String(ex.lessons[j].id) === String(l.id)) hit = ex.lessons[j];
+                  if (hit) { hit.title = l.title || hit.title; hit.content = l.content || hit.content; }
+                  else ex.lessons.push(l);
+                });
+              });
+              st.put(cur);
+            };
+          });
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { res(false); };
+          tx.onabort = function () { res(false); };
+        } catch (e) { res(false); }
+      };
+    });
+  };
+
   function putRows(rows) {
     return window.__nurDB().then(function (d) {
       return new Promise(function (res) {
@@ -315,6 +361,39 @@
       /* الشهادات: مصدر واحد للحقيقة هو جدول certificates (شاشة «الشهادات
          الصادرة» هي اللي بتقراه). القوالب القديمة بتتحول لنفس الجدول كسجل
          بعنوان «قالب شهادة» عشان تفتح وتتطبع من غير ما تضيع. */
+      /* الكتاب: أقسام ودروس القديم → قاعدة nur-book اللي شاشة الكتاب بتقرا منها.
+         الدرس بيتنقل بمحتواه كامل، واللي فاضي بيفضل فاضي. */
+      var bsec = Array.isArray(m.bookSections) ? m.bookSections : [];
+      var bles = Array.isArray(m.bookLessons) ? m.bookLessons : [];
+      if (bsec.length || bles.length) {
+        var SUBJ = {
+          aqeedah: "العقيدة", fiqh: "الفقه", hadith: "الحديث", seerah: "السيرة",
+          stories: "القصص الإسلامية", shamail: "شمائل النبي صلى الله عليه وسلم", adab: "الآداب",
+          adhkar: "الأذكار", akhlaq: "الأخلاق والسلوك", tafsir: "التفسير", tajweed: "التجويد"
+        };
+        var byS = {};
+        function subjOf(sid) {
+          sid = String(sid || "");
+          if (!byS[sid]) byS[sid] = { id: sid, name: SUBJ[sid] || sid || "الكتاب", sections: [] };
+          return byS[sid];
+        }
+        bsec.forEach(function (s, i) {
+          if (!s || typeof s !== "object") return;
+          var j = subjOf(s.subjectId || s.subject || "");
+          j.sections.push({ id: String(s.id || ("sec-" + i)), title: s.title || "", lessons: [] });
+        });
+        bles.forEach(function (l, i) {
+          if (!l || typeof l !== "object") return;
+          var j = subjOf(l.subjectId || l.subject || "");
+          var secId = String(l.sectionId || l.section || "");
+          var sec = null;
+          for (var q2 = 0; q2 < j.sections.length; q2++) if (j.sections[q2].id === secId) sec = j.sections[q2];
+          if (!sec) { sec = { id: secId || ("sec-auto-" + i), title: "", lessons: [] }; j.sections.push(sec); }
+          sec.lessons.push({ id: String(l.id || ("bl-" + i)), title: l.title || "", content: l.content || "" });
+        });
+        window.__nurBookImport(byS).then(function () { }, function () { });
+      }
+
       var tplRows = [];
       (m.certTemplates || []).forEach(function (it, i) {
         if (!it || typeof it !== "object") return;
@@ -372,6 +451,34 @@
         });
       });
       if (issued.length) putRows(issued);
+
+      /* لوجو الأكاديمية: القيمة اللي مش صورة صالحة بتطلع مربع مكسور في الهيدر.
+         بنسيب الصور الحقيقية (data:/http/blob) وبنشيل أي نص غريب. */
+      var logoFix = [];
+      (m.academies || []).forEach(function (a) {
+        if (!a || typeof a !== "object") return;
+        var lg = a.logo || a.logo_url || a.avatar || "";
+        if (!lg || /^(data:|https?:|blob:|\.\/)/i.test(String(lg))) return;
+        logoFix.push({ key: "academies:" + a.id, table: "academies", value: null, clearLogo: true, id: a.id });
+      });
+      if (logoFix.length) {
+        window.__nurDB().then(function (d) {
+          try {
+            var tx = d.transaction("rows", "readwrite");
+            var st = tx.objectStore("rows");
+            logoFix.forEach(function (r) {
+              var g = st.get(r.key);
+              g.onsuccess = function () {
+                var row = g.result;
+                if (!row || !row.value) return;
+                row.value.logo_url = "";
+                if (row.value.avatar && !/^(data:|https?:|blob:)/i.test(String(row.value.avatar))) row.value.avatar = "";
+                st.put(row);
+              };
+            });
+          } catch (e) { }
+        });
+      }
 
       var extra = unknown.map(function (k) {
         return { key: "legacy:" + k, table: "legacy", value: { key: k, data: m[k] } };
