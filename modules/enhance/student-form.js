@@ -6,7 +6,7 @@
   window.__nurStudentForm = true;
 
   var CSS = [
-    ".nsf-ov{position:fixed;inset:0;background:rgba(30,26,18,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center}",
+    ".nsf-ov{position:fixed;inset:0;background:rgba(30,26,18,.45);z-index:99990;display:flex;align-items:flex-end;justify-content:center}",
     ".nsf{background:#fffdf8;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 18px;direction:rtl;font-family:inherit}",
     ".nsf h3{margin:0 0 10px;font-size:16px;font-weight:800;color:#3d3527}",
     ".nsf label{display:block;font-size:12px;color:#6b6252;margin:8px 0 3px;font-weight:600}",

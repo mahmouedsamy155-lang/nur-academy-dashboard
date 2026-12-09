@@ -46,6 +46,16 @@
       dlg.style.setProperty("margin", "auto", "important");
       dlg.style.setProperty("transform", "none", "important");
     }
+    /* أي حقل لازم يفضل قابل للسكرول لحد ما يبان كامل بين الهيدر والفوتر */
+    var hdrH = 0, ftH = 0;
+    var sh = dlg.querySelector('[class*="sticky"]');
+    if (sh && sh.getBoundingClientRect().height < 200) hdrH = Math.round(sh.getBoundingClientRect().height);
+    var fEl = dlg.querySelector(".nur-dlgfoot, div.flex.justify-end");
+    if (fEl) ftH = Math.round(fEl.getBoundingClientRect().height);
+    [].slice.call(dlg.querySelectorAll("input,textarea,select,[role=combobox]")).forEach(function (f) {
+      f.style.setProperty("scroll-margin-top", (hdrH + 16) + "px", "important");
+      f.style.setProperty("scroll-margin-bottom", (ftH + 16) + "px", "important");
+    });
     /* هيدر ثابت جوّه الشيت بيغطي أول حقول — المحتوى ياخد padding-top بقده + ١٦ */
     var hdr = null;
     var kids = [].slice.call(dlg.children);
@@ -115,10 +125,16 @@
 
   function start() {
     inject();
+    /* مرة واحدة لكل ديالوج بيفتح — ممنوع أي حلقة رسم أو سكرول متكرر:
+       الرسم المتكرر كان بيعيد ضبط السكرول فتبان الحقول كأنها بتتمسح */
+    var last = null;
     var t = null;
     new MutationObserver(function () {
       clearTimeout(t);
-      t = setTimeout(fit, 120);
+      t = setTimeout(function () {
+        var dlg = document.querySelector('[role="dialog"]');
+        if (dlg !== last) { last = dlg; if (dlg) fit(); }
+      }, 150);
     }).observe(document.body, { childList: true, subtree: true });
   }
 
