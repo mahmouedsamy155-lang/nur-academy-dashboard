@@ -4,7 +4,7 @@
   "use strict";
   if (window.__nurFabInline) return;
   window.__nurFabInline = true;
-  var SEL = ".cf-fab,.ipx-fab,.lpx-fab,.wa-fab";
+  var SEL = ".cf-fab,.ipx-fab,.lpx-fab"; /* .wa-fab مخفي بالـCSS (home-pro) — نقله كان بيحرّك عنصر React فيعيد الرسم */
   /* زر المساعد ✨: على الموبايل بيتنقل لصف الأدوات فوق المحتوى بدل ما يقف
      فوق كروت الرئيسية (كان بيغطي كارت الإيرادات/الرواتب على ٣٦٠). */
   function dockAssistant() {
@@ -25,7 +25,8 @@
     if (!main) return null;
     var b = document.getElementById("nur-fabbar");
     if (!b) { b = document.createElement("div"); b.id = "nur-fabbar"; }
-    if (b.parentNode !== main || main.firstChild !== b) main.insertBefore(b, main.firstChild);
+    /* بنتبنّاه مرة واحدة: إعادة لزقه في أول main كل دورة كانت بتخلي React يعيد الرسم في حلقة */
+    if (b.parentNode !== main) main.insertBefore(b, main.firstChild);
     return b;
   }
   function run() {
@@ -51,6 +52,8 @@
       if (!node || node === document.body || !node.parentNode) continue;
       var b = bar();
       if (!b || node.parentNode === b || b.contains(node)) continue; /* b.contains: الدورة اللي بعدها كانت بتعيد لزق نفس العنصر كل ٣٥٠ms */
+      if (node.__nurMovedAt && Date.now() - node.__nurMovedAt < 3000) continue; /* React بيرجّع الزرار لمكانه فيعيد الرسم: منعملش النقل أكتر من مرة كل ٣ث */
+      node.__nurMovedAt = Date.now();
       node.style.setProperty("position", "static", "important");
       node.style.setProperty("inset", "auto", "important");
       node.style.setProperty("bottom", "auto", "important");

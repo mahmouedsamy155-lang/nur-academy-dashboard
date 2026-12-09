@@ -33,10 +33,9 @@
     document.head.appendChild(s);
   }
 
-  function killFab() {
-    var f = document.querySelector("button.wa-fab");
-    if (f && f.parentNode) f.parentNode.removeChild(f);
-  }
+  /* شيل الزرار بالـCSS (button.wa-fab{display:none}) مش بـremoveChild:
+     إزالة عنصر بيملكه React بتخلي React يعيد رسم الشاشة، وده كان بيعمل حلقة كل ~٠٫٩ث. */
+  function killFab() { }
 
   function killMic() {
     var btns = document.querySelectorAll(".home-page button");
