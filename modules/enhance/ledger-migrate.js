@@ -68,4 +68,30 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else setTimeout(run, 600);
+
+  /* الترحيل لازم يشتغل لكل صف على حدة وقت الكتابة كمان، مش مرة واحدة عند الإقلاع:
+     «استعادة نسخة» بترجّع صفوف قديمة بعد ما الترحيل يكون خلص، وكانت بتفضل بلا target
+     فالكروت تقرا صفر. أي صف دفعات بيتكتب بلا target بيترحّل قبل ما يتخزّن. */
+  function normTarget(v) {
+    var kind = String((v && v.kind) || "");
+    var isOut = /^صرف/.test(kind) || /^راتب/.test(kind) || /^سلفة/.test(kind);
+    var copy = {};
+    for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) copy[k] = v[k];
+    copy.target = isOut ? "salary" : "subscription";
+    copy.ref = isOut ? "راتب" : "اشتراك";
+    if (!/اشتراك|راتب|تسوية/.test(String(copy.kind || ""))) copy.kind = isOut ? "صرف راتب" : "تحصيل اشتراك";
+    if (!copy.date) copy.date = today();
+    copy.__nurMigrated = 1;
+    return copy;
+  }
+  var _put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (val) {
+    try {
+      if (this.name === "rows" && val && val.table === "payments" && val.value && !val.value.target) {
+        val.value = normTarget(val.value);
+      }
+    } catch (e) { }
+    return _put.apply(this, arguments);
+  };
+
 })();

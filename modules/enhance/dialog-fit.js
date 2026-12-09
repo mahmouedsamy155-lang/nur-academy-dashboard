@@ -212,3 +212,13 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+  /* القائمة المنسدلة المخصّصة (.nur-select-menu) كانت z-index:90 والشيت 99990،
+     فكانت بتترسم تحته: مش باينة واللمس بيعدّي للفورم. لازم تبقى فوق كل حاجة. */
+  (function () {
+    if (document.getElementById("nur-selmenu-css")) return;
+    var st = document.createElement("style");
+    st.id = "nur-selmenu-css";
+    st.textContent = ".nur-select-menu{position:fixed!important;z-index:2147483000!important}";
+    document.head.appendChild(st);
+  })();
