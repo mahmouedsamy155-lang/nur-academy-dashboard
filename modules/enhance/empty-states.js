@@ -88,6 +88,8 @@
   function plan() {
     var root = rc();
     if (!root) return null;
+    /* الكارت ده لشاشة نور الدين بس — مش للرواتب ولا الأكاديميات ولا الإعدادات */
+    if (!/^#\/noor/.test(location.hash || "")) return null;
     var tab = activeTab();
 
     if (/نظرة عامة/.test(tab) && zeroStats()) {
