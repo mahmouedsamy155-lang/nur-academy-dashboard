@@ -18,7 +18,18 @@
     return null;
   }
   function rows(tbl) {
-    return [].slice.call(tbl.querySelectorAll("tbody tr"));
+    return [].slice.call(tbl.querySelectorAll("tbody tr")).filter(function (tr) {
+      return !tr.classList.contains("nur-pay-subrow");
+    });
+  }
+  /* سطر التفاصيل بيتحرك مع صفه */
+  function syncSub(tr, ok) {
+    var nx = tr.nextElementSibling;
+    while (nx && !nx.classList.contains("nur-pay-subrow")) nx = nx.nextElementSibling;
+    if (nx) {
+      if (ok) nx.style.removeProperty("display");
+      else nx.style.setProperty("display", "none", "important");
+    }
   }
   function kindOf(tr) {
     var c = tr.cells && tr.cells[0];
@@ -69,10 +80,10 @@
       var st = document.createElement("style");
       st.id = "nur-pay-css";
       st.textContent = '[role="dialog"].nur-pay-log table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10.5px!important}' +
-        '[role="dialog"].nur-pay-log table th,[role="dialog"].nur-pay-log table td{padding:4px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
-        '[role="dialog"].nur-pay-log table th:nth-child(1){width:26%!important}' +
+        '[role="dialog"].nur-pay-log table th,[role="dialog"].nur-pay-log table td{padding:4px 1px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-size:10.5px!important;line-height:1.35}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(1){width:30%!important}' +
         '[role="dialog"].nur-pay-log table th:nth-child(3){width:22%!important}' +
-        '[role="dialog"].nur-pay-log table th:nth-child(5){width:22%!important}' +
+        '[role="dialog"].nur-pay-log table th:nth-child(5){width:18%!important}' +
         '@media (max-width:430px){[role="dialog"].nur-pay-log table th:nth-child(4),[role="dialog"].nur-pay-log table td:nth-child(4),' +
         '[role="dialog"].nur-pay-log table th:nth-child(6),[role="dialog"].nur-pay-log table td:nth-child(6),' +
         '[role="dialog"].nur-pay-log table th:nth-child(7),[role="dialog"].nur-pay-log table td:nth-child(7){display:none!important}}' +
@@ -115,6 +126,7 @@
         var ok = !val || kindOf(tr) === val;
         if (ok) tr.style.removeProperty("display");
         else tr.style.setProperty("display", "none", "important");
+        syncSub(tr, ok);
         if (ok) shown++;
       });
       var empty = dlg.querySelector(".nur-pay-empty");
@@ -132,21 +144,27 @@
 
     if (window.innerWidth <= 430) {
       [].slice.call(dlg.querySelectorAll("table")).forEach(function (tb) {
-      rows(tb).forEach(function (tr) {
-        if (!tr.cells || tr.cells.length < 7 || tr.querySelector(".nur-pay-sub")) return;
-        var actor = (tr.cells[5].textContent || "").trim();
-        var notes = (tr.cells[6].textContent || "").trim();
-        var method = (tr.cells[3].textContent || "").trim();
-        var bits = [];
-        if (method && method !== "—") bits.push("الطريقة: " + method);
-        if (actor && actor !== "—") bits.push("سجّلها: " + actor);
-        if (notes && notes !== "—") bits.push("ملاحظات: " + notes);
-        if (!bits.length) return;
-        var sp = document.createElement("span");
-        sp.className = "nur-pay-sub";
-        sp.textContent = bits.join(" · ");
-        tr.cells[0].appendChild(sp);
-      });
+        rows(tb).forEach(function (tr) {
+          if (!tr.cells || tr.cells.length < 7) return;
+          var nx = tr.nextElementSibling;
+          if (nx && nx.classList.contains("nur-pay-subrow")) return;
+          var actor = (tr.cells[5].textContent || "").trim();
+          var notes = (tr.cells[6].textContent || "").trim();
+          var method = (tr.cells[3].textContent || "").trim();
+          var bits = [];
+          if (method && method !== "—") bits.push("الطريقة: " + method);
+          if (actor && actor !== "—") bits.push("سجّلها: " + actor);
+          if (notes && notes !== "—") bits.push("ملاحظات: " + notes);
+          if (!bits.length) return;
+          var sub = document.createElement("tr");
+          sub.className = "nur-pay-subrow";
+          var td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = bits.join(" · ");
+          td.style.cssText = "padding:0 1px 6px;font-size:10px;color:#8a7b55;border:0;white-space:normal";
+          sub.appendChild(td);
+          tr.parentNode.insertBefore(sub, tr.nextSibling);
+        });
       });
     }
 
@@ -165,6 +183,7 @@
       var ok = kindOf(tr) === activeKind;
       if (ok) tr.style.removeProperty("display");
       else tr.style.setProperty("display", "none", "important");
+      syncSub(tr, ok);
       if (ok) shown++;
     });
     var empty = dlg.querySelector(".nur-pay-empty");
