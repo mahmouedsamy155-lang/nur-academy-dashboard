@@ -46,6 +46,11 @@
       dlg.style.setProperty("margin", "auto", "important");
       dlg.style.setProperty("transform", "none", "important");
     }
+    /* الحاوية اللي شايلة الديالوج (fixed inset-0 z-50) لازم تعلو على أي شريط sticky في الصفحة،
+       وإلا التابات بترسم فوق الشيت (شوفناها في #/finance) */
+    var host = dlg.parentElement;
+    while (host && host !== document.body && getComputedStyle(host).position !== "fixed") host = host.parentElement;
+    if (host && host !== document.body) host.style.setProperty("z-index", "99995", "important");
     var btns = [].slice.call(dlg.querySelectorAll("button"));
     /* الفوتر: أي حاوية فيها زرار «إلغاء» + زرار تاني = فوتر الديالوج */
     var cancel = btns.filter(function (b) { return /^(إلغاء|رجوع|إغلاق)$/.test((b.textContent || "").trim()); })[0];
