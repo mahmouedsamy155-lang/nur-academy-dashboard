@@ -137,7 +137,18 @@
   /* مفيش بولينج ولا مؤقّت. الإرجاع بيحصل **مع الرسم نفسه**: أي تغيير في الشجرة/الخصائص
      بيفتح دورة: بنخزّن اللي في الحقول، ولو حقل بقى فاضي وفيه قيمة مخزَّنة بنرجّعها.
      ولو المستخدم هو اللي فضّى الحقل (حدث موثوق قبل ٤٠٠ مللي) مفيش إرجاع. */
+  var restoring = 0, restoreBudget = 0, restoreWindow = 0;
   function restoreOnRender() {
+    /* حارس إعادة الدخول: nativeSet جوه restoreOnRender بيبعت change → إعادة رسم → مراقب
+       تاني في نفس اللحظة = Maximum call stack size exceeded. */
+    if (restoring) return;
+    var now = Date.now();
+    if (now - restoreWindow > 500) { restoreWindow = now; restoreBudget = 0; }
+    if (restoreBudget > 40) return;
+    restoring++;
+    try { restorePass(now); } finally { restoring--; }
+  }
+  function restorePass(now) {
     var dlgs = document.querySelectorAll('[role="dialog"]');
     for (var d = 0; d < dlgs.length; d++) {
       var dlg = dlgs[d];
@@ -148,7 +159,10 @@
         var k = keyOf(el, dlg);
         if (el.value) { STORE[k] = el.value; continue; }
         if (!STORE[k]) continue;
-        if (Date.now() - lastUserEditAt < 400) continue;   /* المستخدم فضّاه بنفسه */
+        if (now - lastUserEditAt < 400) continue;   /* المستخدم فضّاه بنفسه */
+        if (el.__nurLastRestore && now - el.__nurLastRestore < 250) continue;
+        el.__nurLastRestore = now;
+        restoreBudget++;
         nativeSet(el, STORE[k]);
       }
     }
