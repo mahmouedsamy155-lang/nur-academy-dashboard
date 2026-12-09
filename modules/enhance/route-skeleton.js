@@ -41,7 +41,7 @@
   }
   function hasContent(el) {
     if (!el) return true;
-    return (el.innerText || "").trim().length > 30;
+    return (el.textContent || "").trim().length > 30; /* textContent مش innerText: الأخير بيعمل reflow */
   }
   function ensure() {
     var el = contentEl();
@@ -54,7 +54,7 @@
     }
     wrap.hidden = false;
     clearTimeout(timer);
-    timer = setTimeout(hide, 4000);
+    timer = setTimeout(hide, 8000);
   }
   function hide() {
     if (wrap) { wrap.hidden = true; if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
@@ -74,6 +74,15 @@
   function boot() {
     css();
     start();
+    /* ضغطة تاب/زرار جوه الشاشة: الهيكل يظهر فوراً بدل شاشة بيضا لحد ما الداتا تجه (كان بيشتغل على hashchange بس) */
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var hit = t.closest('[role=tab], nav a, header button, .route-content button, .route-content a');
+      if (!hit) return;
+      if (hit.closest("[data-nur-empty-state], #nur-fabbar, #nur-ver")) return;
+      start();
+    }, true);
     window.addEventListener("hashchange", function () { hide(); start(); });
     window.addEventListener("load", start);
   }
