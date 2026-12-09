@@ -91,17 +91,18 @@
           cells[j].style.setProperty("max-width", "none", "important");
         }
       } else {
-        el.style.setProperty("width", "max-content", "important");
-        el.style.setProperty("min-width", "0", "important");
-        el.style.setProperty("max-width", "none", "important");
-        el.style.removeProperty("table-layout");
+        var es = el.style;
+        if (es.getPropertyValue("width") !== "max-content") es.setProperty("width", "max-content", "important");
+        if (es.getPropertyValue("min-width") !== "0px" && es.getPropertyValue("min-width") !== "0") es.setProperty("min-width", "0", "important");
+        if (es.getPropertyValue("max-width") !== "none") es.setProperty("max-width", "none", "important");
+        if (es.getPropertyValue("table-layout")) es.removeProperty("table-layout");
         var c2 = el.querySelectorAll("th,td");
         for (var k = 0; k < c2.length; k++) {
-          c2[k].style.removeProperty("white-space");
-          c2[k].style.removeProperty("overflow");
-          c2[k].style.removeProperty("text-overflow");
-          c2[k].style.removeProperty("min-width");
-          c2[k].style.removeProperty("max-width");
+          /* white-space / min-width / max-width بترجّعهم nowrapAll() على طول بعدها كل دورة (تعارض
+             كان بيولّد ~٣٠٠٠ تعديل DOM في الثانية) فمش بنشيلهم هنا. بنشيل الباقي لو موجود بس. */
+          var s2 = c2[k].style;
+          if (s2.getPropertyValue("overflow")) s2.removeProperty("overflow");
+          if (s2.getPropertyValue("text-overflow")) s2.removeProperty("text-overflow");
         }
       }
     }
@@ -153,8 +154,14 @@
       hideIdx.forEach(function (i) {
         var c = cells[i];
         if (!c) return;
-        if (on) { c.style.setProperty("display", "none", "important"); c.classList.add("nur-hid"); }
-        else { c.style.removeProperty("display"); c.classList.remove("nur-hid"); }
+        /* كتابة فقط لو القيمة اتغيّرت: الكتابة المكررة كانت بتولّد آلاف تعديلات DOM كل ثانية */
+        if (on) {
+          if (c.style.getPropertyValue("display") !== "none" || c.style.getPropertyPriority("display") !== "important") c.style.setProperty("display", "none", "important");
+          if (!c.classList.contains("nur-hid")) c.classList.add("nur-hid");
+        } else {
+          if (c.style.getPropertyValue("display")) c.style.removeProperty("display");
+          if (c.classList.contains("nur-hid")) c.classList.remove("nur-hid");
+        }
       });
     });
   }
@@ -201,9 +208,10 @@
       var cells = wraps[w].querySelectorAll("th,td");
       for (var i = 0; i < cells.length; i++) {
         if (mob) {
-          cells[i].style.setProperty("white-space", "nowrap", "important");
-          cells[i].style.setProperty("min-width", "0", "important");
-          cells[i].style.setProperty("max-width", "none", "important");
+          var cs = cells[i].style;
+          if (cs.getPropertyValue("white-space") !== "nowrap") cs.setProperty("white-space", "nowrap", "important");
+          if (cs.getPropertyValue("min-width") !== "0px" && cs.getPropertyValue("min-width") !== "0") cs.setProperty("min-width", "0", "important");
+          if (cs.getPropertyValue("max-width") !== "none") cs.setProperty("max-width", "none", "important");
         }
       }
     }
