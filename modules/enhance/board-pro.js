@@ -470,6 +470,13 @@
       box.appendChild(b);
     });
     d.appendChild(box);
+    /* بنود القائمة مش بتفضل في الـDOM وهي مقفولة: بتتحوّل لـfragment وترجع عند الفتح */
+    var keep = document.createDocumentFragment();
+    while (box.firstChild) keep.appendChild(box.firstChild);
+    d.addEventListener("toggle", function () {
+      if (d.open) { while (keep.firstChild) box.appendChild(keep.firstChild); }
+      else { while (box.firstChild) keep.appendChild(box.firstChild); }
+    });
     return d;
   }
 
@@ -564,7 +571,7 @@
     ]);
     var addSum = addM.querySelector("summary");
     addSum.classList.add("accent", "bp-lab");
-    addSum.insertAdjacentHTML("beforeend", "<span>إدراج</span>");
+    /* الليبل «إدراج» اتشال — كان متراكب على زرار إضافة الصفحة */
     /* «MP3» بخط لاتيني زي القديم — مانسيبش محوّل الأرقام يغيّرها */
     Array.prototype.forEach.call(addM.querySelectorAll("div button"), function (b) {
       if (b.textContent.indexOf("تحويل الآيات") === 0) {
@@ -945,7 +952,8 @@
     if (!cur()) return;
     var v = S.v;
     var src = cur();
-    if (src === blankSrc() || isPlainPaper(src)) { if (!S.noGrid[S.i]) paintGrid(ctx, W, H); return; }
+    if (src === blankSrc()) { if (!S.noGrid[S.i]) paintGrid(ctx, W, H); return; }
+    /* isPlainPaper كانت بتغلط مع الخطوط الرفيعة فالصفحة بترجع فاضية بعد التراجع */
     var img = getImg(src);
     var paint = function (im) {
       if (v !== S.v) return; // المستخدم بدأ يرسم — منمسحش شغله
@@ -1120,41 +1128,49 @@
       g.restore();
     }
     function openText(p) {
-      var m = el.modal;
-      m.innerHTML = "";
-      var card = ce("div", "bp-card");
-      card.appendChild(ce("h3", "", "إضافة نص"));
-      var f = ce("label", "bp-field", "اكتب النص (عربي / English / 123):");
-      var inp = ce("input");
-      inp.type = "text";
-      inp.dir = "auto";
-      f.appendChild(inp);
-      card.appendChild(f);
-      var row = ce("div", "bp-row");
-      var ok = btn("إضافة", "إضافة النص إلى السبورة", function () {
-        var txt = (inp.value || "").trim();
-        m.classList.remove("on");
-        if (!txt) return;
+      /* تحرير مباشر على الكانفس: Enter أو ضغط برّه يثبّت النص، Escape يلغي */
+      if (el.editor) return;
+      var paper = el.paper || c.parentNode;
+      var box = ce("div", "bp-textedit");
+      box.contentEditable = "true";
+      box.dir = "auto";
+      box.spellcheck = false;
+      var cr = c.getBoundingClientRect(), pr = paper.getBoundingClientRect();
+      var fpx = Math.max(18, S.width * 8) * (cr.width / c.width);
+      box.style.cssText = "position:absolute;z-index:9;min-width:48px;min-height:" + Math.round(fpx * 1.3) + "px;outline:2px dashed rgba(183,138,46,.8);background:rgba(255,255,255,.9);color:" + S.color +
+        ";font:600 " + fpx + "px Cairo, system-ui, sans-serif;padding:2px 4px;border-radius:4px;white-space:pre;direction:rtl;text-align:right";
+      box.style.left = Math.round(cr.left - pr.left + p.x - 4) + "px";
+      box.style.top = Math.round(cr.top - pr.top + p.y - fpx) + "px";
+      paper.appendChild(box);
+      el.editor = box;
+      setTimeout(function () { try { box.focus(); } catch (e) {} }, 30);
+      var closed = false;
+      function done(save) {
+        if (closed) return;
+        closed = true;
+        var txt = (box.textContent || "").replace(/\s+$/, "");
+        if (el.editor === box) el.editor = null;
+        box.remove();
+        if (!save || !txt) return;
         pushUndo();
         var g = c.getContext("2d");
-        var scale = c.width / 1200;
+        var sc = c.width / 1200;
         g.save();
         g.fillStyle = S.color;
         g.direction = "rtl";
         g.textAlign = "right";
         g.textBaseline = "alphabetic";
-        g.font = "600 " + Math.max(18, S.width * 8) * scale + "px Cairo, system-ui, sans-serif";
+        g.font = "600 " + Math.max(18, S.width * 8) * sc + "px Cairo, system-ui, sans-serif";
         g.fillText(txt, p.x, p.y);
         g.restore();
         persist();
+        toast("تم تثبيت النص");
+      }
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); done(true); }
+        else if (e.key === "Escape") { e.preventDefault(); done(false); }
       });
-      var cancel = btn("إلغاء", "إلغاء", function () { m.classList.remove("on"); });
-      row.appendChild(ok); row.appendChild(cancel);
-      card.appendChild(row);
-      m.appendChild(card);
-      m.classList.add("on");
-      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
-      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") ok.click(); if (e.key === "Escape") cancel.click(); });
+      box.addEventListener("blur", function () { done(true); });
     }
     function commitShape() {
       if (!shape) return;
