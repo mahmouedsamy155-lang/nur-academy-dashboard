@@ -110,6 +110,8 @@
 
         /* (3) تحصيل يدوي من طالب → يزوّد paid في اشتراكه الحالي */
         if (t === "payments" && !val.__nurLedger && dialogOpen()) {
+          /* القديم: X(...) بيكتب date: today() دايماً — الصف من غير تاريخ مايبقاش يتيم */
+          if (!v.date) v.date = today();
           var amt = num(v.amount);
           var kind = String(v.kind || "");
           if (amt && kind.indexOf("تحصيل") === 0 && v.party_id && SUBS[v.party_id]) {
