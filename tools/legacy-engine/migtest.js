@@ -87,12 +87,21 @@ const base = {
     all.forEach(x => { by[x.table] = (by[x.table] || 0) + 1; });
     const flag = all.find(x => x.key === 'meta:legacy-migrated-v1');
     const legacyMarked = all.filter(x => x.table === 'legacy' && x.migrated_at).length;
-    return { by, flag: flag ? flag.value : null, legacyMarked, total: all.length };
+    const snap = all.find(x => x.key === 'meta:pre-legacy-migration-snapshot');
+    return { by, flag: flag ? flag.value : null, legacyMarked, total: all.length,
+             snap: snap ? { count: snap.value.count, rows: (snap.value.rows || []).length, at: snap.value.at } : null };
   });
   console.log('tables after:', JSON.stringify(after.by));
   console.log('flag:', JSON.stringify(after.flag));
   console.log('legacy rows marked:', after.legacyMarked);
+  console.log('snapshot:', JSON.stringify(after.snap));
+  console.log('flag counts:', JSON.stringify(after.flag && after.flag.info && after.flag.info.counts), 'total:', after.flag && after.flag.info && after.flag.info.total);
   console.log('errors:', errs.length, errs.slice(0, 5).join(' | '));
+  await page.goto('http://127.0.0.1:8099/index.html#/settings', { waitUntil: 'networkidle2', timeout: 60000 });
+  await new Promise(r => setTimeout(r, 4000));
+  const note = await page.evaluate(() => { const e = document.getElementById('nur-mig-note'); return e ? e.textContent : null; });
+  console.log('settings note:', JSON.stringify(note));
+  await page.screenshot({ path: '/downloads/shots/mig-settings.png' });
 
   // ٤) إعادة تحميل تانية: لازم مايتكررش التحويل (نفس الأعداد)
   await page.goto('http://127.0.0.1:8099/index.html', { waitUntil: 'networkidle2', timeout: 60000 });

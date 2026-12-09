@@ -16,6 +16,7 @@
   window.__nurLegacyMigrate = true;
 
   var FLAG = "meta:legacy-migrated-v1";
+  var SNAP = "meta:pre-legacy-migration-snapshot";
   var TABLES = ["legacy", "students", "teachers", "academies", "prices", "links", "subscriptions",
     "salaries", "lessons", "tasks", "followUps", "messages"];
   var WATCH = ["certificates", "bookSections", "bookLessons", "charges", "adjustments", "audit",
@@ -155,6 +156,32 @@
     return n;
   }
 
+  /* نسخة كاملة من الحالة قبل أي كتابة — لو الترحيل غلط نقدر نرجّع */
+  function snapshot() {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var tx = d.transaction("rows", "readwrite");
+        var st = tx.objectStore("rows");
+        var g = st.getAll();
+        g.onsuccess = function () {
+          var all = g.result || [];
+          var payload = { at: new Date().toISOString(), count: all.length, rows: all };
+          try { st.put({ key: SNAP, table: "meta", value: payload }); } catch (e) { }
+        };
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
+  function countNow() {
+    return readAll().then(function (all) {
+      var c = {};
+      WATCH.forEach(function (t) { if ((all[t] || []).length) c[t] = all[t].length; });
+      return c;
+    });
+  }
+
   function run() {
     if (!window.__nurKeepAll) return;
     hasFlag().then(function (done) {
@@ -163,24 +190,29 @@
         if (!(all.legacy || []).length) return;   /* مفيش حاجة مركونة: منعملش علامة، وبنشوف تاني في الفتحة الجاية */
         var built = buildInput(all);
         var before = countWatched(all);
-        var ok = false;
-        try { window.__nurKeepAll(null, built.m); ok = true; } catch (e) { ok = false; }
-        if (!ok) return;                       /* مفيش علامة → محاولة تانية بعدين */
-        /* بنستنى لحد ما التحويل يخلص ويكتب، وبعدين بنعلّم */
-        var tries = 0;
-        (function check() {
-          tries++;
-          readAll().then(function (now) {
-            var after = countWatched(now);
-            if (after > before || tries >= 6) {
-              markRows(built.legacyKeys.map(function (k) { return "legacy:" + k; })).then(function () {
-                setFlag({ keys: built.legacyKeys, before: before, after: after, tries: tries });
-              });
-            } else {
-              setTimeout(check, 900);
-            }
-          }).catch(function () { if (tries < 6) setTimeout(check, 900); });
-        })();
+        snapshot().then(function (snapped) {
+          var ok = false;
+          try { window.__nurKeepAll(null, built.m); ok = true; } catch (e) { ok = false; }
+          if (!ok) return;                       /* مفيش علامة → محاولة تانية بعدين */
+          var tries = 0;
+          (function check() {
+            tries++;
+            readAll().then(function (now) {
+              var after = countWatched(now);
+              if (after > before || tries >= 6) {
+                countNow().then(function (counts) {
+                  var total = 0;
+                  Object.keys(counts).forEach(function (k) { total += counts[k]; });
+                  markRows(built.legacyKeys.map(function (k) { return "legacy:" + k; })).then(function () {
+                    setFlag({ keys: built.legacyKeys, before: before, after: after, tries: tries, counts: counts, total: total, snapshot: snapped, at: new Date().toISOString() });
+                  });
+                });
+              } else {
+                setTimeout(check, 900);
+              }
+            }).catch(function () { if (tries < 6) setTimeout(check, 900); });
+          })();
+        });
       }).catch(function () { });
     }).catch(function () { });
   }
