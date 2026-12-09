@@ -159,12 +159,21 @@
     try {
       if (!DATA.loaded) return;
       var ids = {}, sal = 0, paidSum = 0;
-      DATA.salary.forEach(function (r) {
-        var id = String(g(r, "teacher_id", "teacherId"));
-        ids[id] = 1;
-        paidSum += Number(g(r, "paid")) || 0;
-      });
-      Object.keys(ids).forEach(function (id) { sal += salaryOf(id); });
+      if (AGREE.length) {
+        AGREE.forEach(function (a) {
+          var st = g(a, "status");
+          if (st && st !== "active") return;
+          sal += Number(g(a, "rate")) || 0;
+        });
+        PAYS.forEach(function (p) { if (String(g(p, "target")) === "salary") paidSum += Number(g(p, "amount")) || 0; });
+      } else {
+        DATA.salary.forEach(function (r) {
+          var id = String(g(r, "teacher_id", "teacherId"));
+          ids[id] = 1;
+          paidSum += Number(g(r, "paid")) || 0;
+        });
+        Object.keys(ids).forEach(function (id) { sal += salaryOf(id); });
+      }
       window.__nurSalTotals = { sal: sal, disb: paidSum, due: Math.max(0, sal - paidSum) };
     } catch (e) { }
   }
@@ -181,22 +190,48 @@
     }
     list.forEach(function (t) {
       var rec = DATA.salary.filter(function (r) { return String(g(r, "teacher_id", "teacherId")) === String(t.id); })[0] || null;
-      var due = salaryOf(t.id);
+      var ag = agreeOf(t.id);
+      /* المستحق من اتفاق الأجر، والمصروف من دفتر الصرف — نفس مصدر الكروت */
+      var rate = ag ? (Number(g(ag, "rate")) || 0) : 0;
+      var due = ag ? rate : salaryOf(t.id);
+      var paid = ag ? paidFor(g(ag, "id")) : 0;
+      var left = Math.max(0, due - paid);
+      var state = !ag ? "غير مدفوع" : (paid <= 0 ? "غير مدفوع" : (paid >= due ? "مدفوع" : "مدفوع جزئيًا"));
       var tr = ce("tr");
       tr.appendChild(ce("td", null, t.name || "بدون اسم"));
-      tr.appendChild(ce("td", null, rec ? (sName(g(rec, "student_id", "studentId")) || "—") : "—"));
-      tr.appendChild(ce("td", null, rec ? "—" : "—"));
-      tr.appendChild(ce("td", null, rec ? money(g(rec, "per_lesson_rate", "perLessonRate", "rate")) : "—"));
+      tr.appendChild(ce("td", null, ag ? (sName(g(ag, "student_id", "studentId")) || "—") : (rec ? (sName(g(rec, "student_id", "studentId")) || "—") : "—")));
+      tr.appendChild(ce("td", null, ag ? (g(ag, "type") || "—") : "—"));
+      tr.appendChild(ce("td", null, ag ? money(rate) : (rec ? money(g(rec, "per_lesson_rate", "perLessonRate", "rate")) : "—")));
       tr.appendChild(ce("td", "nst-due", money(due)));
-      tr.appendChild(ce("td", null, money(0)));
-      tr.appendChild(ce("td", "nst-left", money(due)));
-      tr.appendChild(ce("td", null, "غير مدفوع"));
+      tr.appendChild(ce("td", null, money(paid)));
+      tr.appendChild(ce("td", "nst-left", money(left)));
+      tr.appendChild(ce("td", null, state));
       tr.appendChild(ce("td", null, "—"));
       tbody.appendChild(tr);
     });
   }
   /* تاب «اشتراكات الطلاب»: ٩ أعمدة زي القديم — من سجلات subscriptions */
   var SUBS = [];
+  /* الدفتر الواحد: اتفاق أجر + صفوف الصرف — نفس مصادر القديم (X(target,recordId,amount)) */
+  var AGREE = [], PAYS = [];
+  function paidFor(recId) {
+    var sum = 0;
+    PAYS.forEach(function (p) {
+      if (String(g(p, "target")) !== "salary") return;
+      if (String(g(p, "recordId")) !== String(recId)) return;
+      sum += Number(g(p, "amount")) || 0;
+    });
+    return sum;
+  }
+  function agreeOf(tid) {
+    var list = AGREE.filter(function (a) {
+      if (String(g(a, "teacher_id", "teacherId")) !== String(tid)) return false;
+      var st = g(a, "status");
+      return !st || st === "active";
+    });
+    list.sort(function (a, b) { return String(g(b, "from_date", "fromDate") || "").localeCompare(String(g(a, "from_date", "fromDate") || "")); });
+    return list[0] || null;
+  }
   var _loadData = loadData;
   loadData = function (cb) {
     _loadData(function () {
@@ -205,8 +240,13 @@
           var tx = db.transaction("rows", "readonly"), st = tx.objectStore("rows"), q = st.getAll();
           q.onsuccess = function () {
             var rows = q.result || [];
-            SUBS = [];
-            rows.forEach(function (r) { if (r && r.table === "subscriptions" && r.value) SUBS.push(r.value); });
+            SUBS = []; AGREE = []; PAYS = [];
+            rows.forEach(function (r) {
+              if (!r || !r.value) return;
+              if (r.table === "subscriptions") SUBS.push(r.value);
+              else if (r.table === "agreements") AGREE.push(r.value);
+              else if (r.table === "payments") PAYS.push(r.value);
+            });
             if (cb) cb();
           };
         });
