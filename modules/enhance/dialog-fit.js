@@ -1,0 +1,98 @@
+/* dialog-fit.js — كل ديالوج في التطبيق لازم يقعد جوه الشاشة: عرضها، وطولها،
+   وزرار الحفظ بتاعه داخل الفيوبورت دايماً (على ٣٦٠px وعلى ٧٢٠px).
+   السبب الجذري: ديالوجات التطبيق بتتقاس على حاوية أعرض من الشاشة، فبتطلع
+   بإحداثيات سالبة (x = -402) وبطول أكبر من الشاشة (y = 1509)، فالزرار مش بيتلمس. */
+(function () {
+  "use strict";
+  if (window.__nurDialogFit) return;
+  window.__nurDialogFit = true;
+
+  var CSS = [
+    /* الإطار: مثبّت في الشاشة، متمركز، وبعرض الشاشة ناقص هامش */
+    '[role="dialog"]{position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;' +
+      'width:min(100vw - 20px,672px)!important;max-width:calc(100vw - 20px)!important;' +
+      'max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important;' +
+      'box-sizing:border-box!important;z-index:99990!important}',
+    /* المحتوى الداخلي ميتعداش الإطار */
+    '[role="dialog"] *{max-width:100%!important;box-sizing:border-box}',
+    '[role="dialog"] table{width:100%!important}',
+    /* الفوتر: ثابت أسفل الديالوج، والزرار بعرض الشاشة */
+    '[role="dialog"] .nur-dlgfoot,[role="dialog"] div.flex.justify-end{position:sticky!important;bottom:0!important;' +
+      'background:#fffdf8!important;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))!important;' +
+      'margin-top:8px!important;z-index:2!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important}',
+    '[role="dialog"] .nur-dlgfoot>button,[role="dialog"] div.flex.justify-end>button{min-height:44px!important}',
+    '@media(max-width:560px){[role="dialog"] .nur-dlgfoot>button,[role="dialog"] div.flex.justify-end>button{flex:1 1 100%!important;width:100%!important}}',
+    /* الخلفية: مفيش محتوى الشاشة اللي ورا الديالوج بيبان من جواه */
+    '[role="dialog"]{background-clip:padding-box}'
+  ].join("");
+
+  function inject() {
+    if (document.getElementById("nur-dialog-fit-css")) return;
+    var st = document.createElement("style");
+    st.id = "nur-dialog-fit-css";
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  /* بعد أي فتح: اتأكد إن زرار الحفظ جوه الشاشة فعلاً، ولو لأ قرّب له */
+  function fit() {
+    var dlg = document.querySelector('[role="dialog"]');
+    if (!dlg) return;
+    var r = dlg.getBoundingClientRect();
+    if (r.width > window.innerWidth || r.left < 0) {
+      dlg.style.setProperty("position", "fixed", "important");
+      dlg.style.setProperty("left", "0", "important");
+      dlg.style.setProperty("right", "0", "important");
+      dlg.style.setProperty("margin", "auto", "important");
+      dlg.style.setProperty("transform", "none", "important");
+    }
+    var btns = [].slice.call(dlg.querySelectorAll("button"));
+    /* الفوتر: أي حاوية فيها زرار «إلغاء» + زرار تاني = فوتر الديالوج */
+    var cancel = btns.filter(function (b) { return /^(إلغاء|رجوع|إغلاق)$/.test((b.textContent || "").trim()); })[0];
+    var foot = cancel && cancel.parentElement;
+    if (foot && foot.children.length >= 2 && foot !== dlg) {
+      foot.style.setProperty("display", "flex", "important");
+      foot.style.setProperty("flex-direction", "column", "important");
+      foot.style.setProperty("gap", "8px", "important");
+      foot.style.setProperty("position", "sticky", "important");
+      foot.style.setProperty("bottom", "0", "important");
+      foot.style.setProperty("background", "#fffdf8", "important");
+      foot.style.setProperty("padding", "8px 0 calc(8px + env(safe-area-inset-bottom,0px))", "important");
+      foot.style.setProperty("width", "100%", "important");
+      foot.style.setProperty("z-index", "3", "important");
+      [].slice.call(foot.children).forEach(function (c) {
+        c.style.setProperty("width", "100%", "important");
+        c.style.setProperty("flex", "0 0 auto", "important");
+        c.style.setProperty("height", "44px", "important");
+        c.style.setProperty("min-height", "44px", "important");
+      });
+    }
+    var save = btns.filter(function (b) {
+      return /^(حفظ|حفظ البيانات|حفظ لقطة البيانات|حفظ التعديلات|إضافة|تأكيد)$/.test((b.textContent || "").trim());
+    })[0];
+    if (!save) return;
+    var sr = save.getBoundingClientRect();
+    var outside = sr.left < 0 || sr.right > window.innerWidth + 1 || sr.bottom > window.innerHeight + 1 || sr.top < 0;
+    if (outside) {
+      var foot = save.parentElement;
+      if (foot) {
+        foot.style.setProperty("position", "sticky", "important");
+        foot.style.setProperty("bottom", "0", "important");
+        foot.style.setProperty("background", "#fffdf8", "important");
+      }
+      try { save.scrollIntoView({ block: "nearest" }); } catch (e) { }
+    }
+  }
+
+  function start() {
+    inject();
+    var t = null;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(fit, 120);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
